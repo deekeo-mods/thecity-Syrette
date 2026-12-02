@@ -64,6 +64,7 @@ public final class ClientSetup {
         });
         modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(CaseMenu.TYPE.get(), CaseScreen::new));
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
+        AnimPreview.init();
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener(new InjectAnim()));
         modBus.addListener(RegisterGuiLayersEvent.class, e ->
                 e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Syrette.ID, "case_progress"), (g, dt) -> drawProgress(g)));
@@ -105,6 +106,11 @@ public final class ClientSetup {
     }
 
     private static void drawProgress(GuiGraphics g) {
+        Minecraft mc0 = Minecraft.getInstance();
+        if (mc0.player != null) {
+            float pt = AnimPreview.progress(mc0.player.getMainHandItem());
+            if (pt >= 0f) g.drawCenteredString(mc0.font, String.format("미리보기 t = %.2f", pt), g.guiWidth() / 2, g.guiHeight() - 72, 0xFFFFE070);
+        }
         if (progLeft <= 0 || progTotal <= 0) return;
         Minecraft mc = Minecraft.getInstance();
         int w = g.guiWidth(), h = g.guiHeight();
@@ -162,6 +168,9 @@ public final class ClientSetup {
         } else if (caseInjecting()) { // 케이스 휠로 고른 주사: 손에 뭘 들었든 같은 모션
             pen = progIcon;
             prog = Mth.clamp(1f - (progLeft - e.getPartialTick()) / progTotal, 0f, 1f);
+        } else if (AnimPreview.progress(p.getMainHandItem()) >= 0f) { // 모션 만들기 미리보기(/syrette_anim)
+            pen = p.getMainHandItem();
+            prog = AnimPreview.progress(pen);
         } else return;
         e.setCanceled(true);
         if (p.isInvisible()) return;
