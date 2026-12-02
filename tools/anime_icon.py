@@ -6,14 +6,14 @@ import os, subprocess, tempfile
 SIZE = 64
 INK = "#1d2230"
 # 티어 띠 색: (어두움, 밝음, 그림자)
-BAND = {2: ("#1f9e4a", "#4fe08a", "#127336"), 3: ("#1f6fe0", "#4fa3ff", "#1550a8"),
-        4: ("#e0701f", "#ffad4f", "#a84d15"), 5: ("#8a2fd6", "#c27bff", "#5f1d99"),
+BAND = {2: ("#00c040", "#40ff80", "#008a2e"), 3: ("#0066ff", "#40a0ff", "#0040c0"),
+        4: ("#ff7a00", "#ffb040", "#c05000"), 5: ("#9a20ff", "#d080ff", "#6a00c8"),
         None: ("#596172", "#7d8698", "#3e4452")}
 
 _DEFS = """<linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9eef5"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd6e3"/></linearGradient>
 <linearGradient id="grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#596172"/><stop offset="0.4" stop-color="#7d8698"/><stop offset="1" stop-color="#3e4452"/></linearGradient>
 <linearGradient id="needle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a8f99"/><stop offset="0.5" stop-color="#f4f6fa"/><stop offset="1" stop-color="#6c717c"/></linearGradient>
-<linearGradient id="liq" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8c8c8"/><stop offset="0.4" stop-color="#ffffff"/><stop offset="1" stop-color="#8c8c8c"/></linearGradient>"""
+<linearGradient id="liq" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6e6e6"/><stop offset="0.4" stop-color="#ffffff"/><stop offset="1" stop-color="#b4b4b4"/></linearGradient>"""
 
 
 def _band_def(tier):
@@ -22,9 +22,9 @@ def _band_def(tier):
 
 
 def _svg(inner, defs=""):
-    # 512 칸에 그린 그림. 아이콘 칸에 꽉 차게 살짝 키움(가운데 기준 1.12배)
+    # 512 칸에 그린 그림. 아이콘 칸에 꽉 차게 살짝 키움(가운데 기준 1.38배, 칸에 꽉 차게)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>{_DEFS}{defs}</defs>'
-            f'<g transform="translate(256 256) scale(1.12) translate(-256 -256)"><g transform="rotate(40 256 256)">{inner}</g></g></svg>')
+            f'<g transform="translate(256 256) scale(1.38) translate(-256 -256)"><g transform="rotate(40 256 256)">{inner}</g></g></svg>')
 
 
 def base_svg(tier, liquid=True):
@@ -46,7 +46,7 @@ def base_svg(tier, liquid=True):
 
 def liquid_svg():
     return _svg('<rect x="228" y="146" width="56" height="72" rx="6" fill="url(#liq)"/>'
-                f'<rect x="270" y="146" width="14" height="72" rx="6" fill="{INK}" opacity="0.12"/>')
+                f'<rect x="270" y="146" width="14" height="72" rx="6" fill="{INK}" opacity="0.08"/>')
 
 
 def shine_svg():

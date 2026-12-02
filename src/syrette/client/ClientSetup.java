@@ -62,8 +62,8 @@ public final class ClientSetup {
             e.registerItem(new InjectMotion(), items.toArray(new Item[0]));
         });
         modBus.addListener(RegisterColorHandlersEvent.Item.class, e -> {
-            e.register((stack, layer) -> layer == 1 ? PotionInjectorItem.liquidColor(stack) : -1, ModItems.POTION_INJECTOR.get());
-            ModItems.INJECTORS.forEach((t, d) -> e.register((stack, layer) -> layer == 1 ? 0xFF000000 | t.color : -1, d.get()));
+            e.register((stack, layer) -> layer == 1 ? vivid(PotionInjectorItem.liquidColor(stack)) : -1, ModItems.POTION_INJECTOR.get());
+            ModItems.INJECTORS.forEach((t, d) -> e.register((stack, layer) -> layer == 1 ? vivid(t.color) : -1, d.get()));
         });
         modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(CaseMenu.TYPE.get(), CaseScreen::new));
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
@@ -227,5 +227,12 @@ public final class ClientSetup {
         public HumanoidModel.ArmPose getArmPose(LivingEntity e, InteractionHand hand, ItemStack stack) {
             return e.isUsingItem() && e.getUseItem() == stack ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : null;
         }
+    }
+
+    /** 아이콘 약 색을 또렷하게(0.6.3): 채도 ×1.35, 밝기 최소 0.85 */
+    static int vivid(int rgb) {
+        float[] h = java.awt.Color.RGBtoHSB((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, null);
+        float sat = Math.min(1f, h[1] * 1.35f), bri = Math.max(0.85f, h[2]);
+        return 0xFF000000 | (java.awt.Color.HSBtoRGB(h[0], sat, bri) & 0xFFFFFF);
     }
 }
