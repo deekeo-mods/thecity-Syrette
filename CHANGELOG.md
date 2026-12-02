@@ -1,5 +1,8 @@
 # Syrette 변경 기록
 
+## 0.6.6
+- D가 만든 Blockbench 주사 애니메이션(시험판)을 jar 안에 넣음(assets/syrette/player_animations/inject.animation.json). 리소스팩을 안 켜도 Player Animator 동작이 나옴 — 리소스팩이 꺼져 있어 예전 모션(오른팔 없이 펜만)이 나오던 것.
+
 ## 0.6.5
 - Blockbench 애니메이션이 도는 동안(/syrette_anim bb 포함)에는 1인칭에서 우리 '들고 있는 팔'을 안 그림 — Player Animator 팔과 겹쳐 1인칭·3인칭이 따로 놀던 것.
 
