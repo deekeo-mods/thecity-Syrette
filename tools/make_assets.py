@@ -12,7 +12,7 @@ TYPES = [  # id, tier, color  (InjectorType.java와 같게)
     ("first_aid", 2, 0xD83A3A), ("antidote", 2, 0x5BC85B), ("vaccine", 2, 0xE8E070), ("endurance", 2, 0xE0A040),
     ("painkiller", 3, 0xB0B0D8), ("stimulant", 3, 0x40B8F0), ("cleanse", 3, 0x70F0D8), ("mana", 3, 0x6A5CF0),
     ("combat", 4, 0xB01C2C), ("strong_stimulant", 4, 0x2060F0), ("berserk", 4, 0xF05020), ("focus", 4, 0xC040E0),
-    ("regen", 5, 0xF070B0), ("med", 3, 0xE04848),
+    ("regen", 5, 0xF070B0),
 ]
 TIER_CAP = {2: (150, 155, 160), 3: (70, 130, 200), 4: (200, 150, 40), 5: (170, 70, 200)}
 
@@ -378,7 +378,7 @@ def main():
     w(os.path.join(D, "syrette", "curios", "entities", "injector_case.json"), {"entities": ["player"], "slots": ["injector_case"]})
     # 해금 표(약리학 1~3) — 기본은 설정 접두사가 비어 있어 아무것도 안 막음
     w(os.path.join(D, "syrette", "syrette_unlock", "pharma.json"), {
-        "1": ["syrette:painkiller_injector", "syrette:stimulant_injector", "syrette:cleanse_injector", "syrette:mana_injector", "syrette:med_injector"],
+        "1": ["syrette:painkiller_injector", "syrette:stimulant_injector", "syrette:cleanse_injector", "syrette:mana_injector"],
         "2": ["syrette:combat_injector", "syrette:strong_stimulant_injector"],
         "3": ["syrette:berserk_injector", "syrette:focus_injector", "syrette:large_injector_case"],
     })
@@ -417,8 +417,6 @@ def recipes():
         "berserk": ["minecraft:blaze_powder", "minecraft:nether_wart", "minecraft:rabbit_foot"],
         "focus": ["minecraft:ender_pearl", "minecraft:glowstone_dust", "minecraft:spider_eye"],
         "regen": ["minecraft:ghast_tear", "minecraft:golden_apple", "minecraft:glistering_melon_slice"],
-        # Med Injector 재료 그대로(유리병 → 빈 주사기)
-        "med": ["minecraft:sugar", "minecraft:sugar", "minecraft:sugar", "minecraft:sugar", "minecraft:golden_apple", "minecraft:rabbit_foot"],
     }
     for tid, extra in table.items():
         rcp(tid + "_injector", shapeless(f"syrette:{tid}_injector", [S] + extra), "irons_spellbooks" if tid == "mana" else None)

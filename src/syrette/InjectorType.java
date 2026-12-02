@@ -29,9 +29,7 @@ public enum InjectorType {
     STRONG_STIMULANT("strong_stimulant", 4, "stim", 24, 0x2060F0, false),
     BERSERK("berserk",              4, "risk",   24, 0xF05020, true),
     FOCUS("focus",                  4, "risk",   24, 0xC040E0, true),
-    REGEN("regen",                  5, "heal",   28, 0xF070B0, false),
-    // 0.6.7: D 요청 — 모드팩의 'Med Injector'(TaCZ 장비팩 cap:medkit) 수치 그대로: 사용 31틱, 쿨타임 50틱
-    MED("med",                      3, "heal",   31, 0xE04848, false, 50);
+    REGEN("regen",                  5, "heal",   28, 0xF070B0, false);
 
     public final String id;
     public final int tier;
@@ -40,16 +38,9 @@ public enum InjectorType {
     public final int useTicks;
     public final int color;
     public final boolean highRisk;
-    /** 다 쓴 뒤 다시 쓸 수 있을 때까지(틱) */
-    public final int cooldown;
 
     InjectorType(String id, int tier, String family, int useTicks, int color, boolean highRisk) {
-        this(id, tier, family, useTicks, color, highRisk, 10);
-    }
-
-    InjectorType(String id, int tier, String family, int useTicks, int color, boolean highRisk, int cooldown) {
         this.id = id; this.tier = tier; this.family = family; this.useTicks = useTicks; this.color = color; this.highRisk = highRisk;
-        this.cooldown = cooldown;
     }
 
     public String itemId() { return id + "_injector"; }
@@ -88,12 +79,6 @@ public enum InjectorType {
             case STRONG_STIMULANT -> add(p, ModEffects.STIMULANT, 20 * 40, 1, mult);
             case BERSERK -> add(p, ModEffects.BERSERK, 20 * 20, 0, mult);
             case FOCUS -> add(p, ModEffects.FOCUS, 20 * 30, 0, mult);
-            case MED -> {   // 회복 10, 재생 I 5초, 저항 I 4초, 신속 II 9초
-                p.heal((float) (10 * mult));
-                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, scaled(100, mult), 0));
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, scaled(80, mult), 0));
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, scaled(180, mult), 1));
-            }
             case REGEN -> {
                 p.heal((float) (8 * mult));
                 p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, scaled(20 * 60, mult), 1));

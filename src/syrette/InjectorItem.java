@@ -50,8 +50,7 @@ public class InjectorItem extends Item {
         if (!level.isClientSide && e instanceof ServerPlayer p) {
             if (Inject.perform(p, s, false)) {
                 if (!p.getAbilities().instabuild) s.shrink(1);
-                InjectorType t = InjectorType.byItemId(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath());
-                p.getCooldowns().addCooldown(s.getItem(), t != null ? t.cooldown : 10);
+                p.getCooldowns().addCooldown(s.getItem(), 10);
             }
         }
         return s;
