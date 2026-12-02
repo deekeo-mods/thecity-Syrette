@@ -1,5 +1,10 @@
 # Syrette 변경 기록
 
+## 0.6.7
+- 의료 주사(Med Injector, med_injector) 추가 — 모드팩 TaCZ 장비팩의 Med Injector(cap:medkit) 수치 그대로: 회복 10, 재생 I 5초, 저항 I 4초, 신속 II 9초, 사용 31틱(1.55초), 쿨타임 50틱(2.5초). 3티어, 회복 계열, 약리학 1 해금.
+- 제작: 빈 주사기 + 설탕 4 + 황금 사과 + 토끼 발(원래 재료에서 유리병 → 빈 주사기).
+- 주사기마다 쿨타임을 따로 둘 수 있게(기본 10틱).
+
 ## 0.6.6
 - D가 만든 Blockbench 주사 애니메이션(시험판)을 jar 안에 넣음(assets/syrette/player_animations/inject.animation.json). 리소스팩을 안 켜도 Player Animator 동작이 나옴 — 리소스팩이 꺼져 있어 예전 모션(오른팔 없이 펜만)이 나오던 것.
 

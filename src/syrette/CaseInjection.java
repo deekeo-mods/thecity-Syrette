@@ -85,7 +85,8 @@ public final class CaseInjection {
         }
         if (Inject.perform(p, pd.what(), true)) {
             if (!p.getAbilities().instabuild) CaseItem.takeOne(c, pd.slot());
-            p.getCooldowns().addCooldown(pd.what().getItem(), 10);
+            InjectorType ct = InjectorType.byItemId(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(pd.what().getItem()).getPath());
+            p.getCooldowns().addCooldown(pd.what().getItem(), ct != null ? ct.cooldown : 10);
         }
     }
 

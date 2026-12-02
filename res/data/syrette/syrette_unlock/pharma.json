@@ -3,7 +3,8 @@
     "syrette:painkiller_injector",
     "syrette:stimulant_injector",
     "syrette:cleanse_injector",
-    "syrette:mana_injector"
+    "syrette:mana_injector",
+    "syrette:med_injector"
   ],
   "2": [
     "syrette:combat_injector",

@@ -62,5 +62,7 @@
   "key.categories.syrette": "Syrette",
   "subtitles.syrette.inject": "주사 놓는 소리",
   "curios.identifier.injector_case": "주사기 케이스",
-  "curios.modifiers.injector_case": "주사기 케이스 칸에 있을 때:"
+  "curios.modifiers.injector_case": "주사기 케이스 칸에 있을 때:",
+  "item.syrette.med_injector": "의료 주사",
+  "tooltip.syrette.injector.med": "체력 10 회복, 재생 5초·저항 4초·신속 II 9초."
 }

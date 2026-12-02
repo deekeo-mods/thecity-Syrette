@@ -62,5 +62,7 @@
   "key.categories.syrette": "Syrette",
   "subtitles.syrette.inject": "Syringe injects",
   "curios.identifier.injector_case": "Injector Case",
-  "curios.modifiers.injector_case": "When in injector case slot:"
+  "curios.modifiers.injector_case": "When in injector case slot:",
+  "item.syrette.med_injector": "Med Injector",
+  "tooltip.syrette.injector.med": "Heals 10 and gives Regeneration (5s), Resistance (4s) and Speed II (9s)."
 }
