@@ -1,5 +1,8 @@
 # Syrette 변경 기록
 
+## 0.6.5
+- Blockbench 애니메이션이 도는 동안(/syrette_anim bb 포함)에는 1인칭에서 우리 '들고 있는 팔'을 안 그림 — Player Animator 팔과 겹쳐 1인칭·3인칭이 따로 놀던 것.
+
 ## 0.6.4
 - 그냥 들고 있을 때 1인칭: 바닐라 맨손 팔을 그리고 그 손에 펜을 쥐어 줌(공중에 떠 있던 것). 펜 위치 = 모델 Display "3인칭 오른손/왼손"(ItemInHandLayer와 같은 자리) → Blockbench에서 손과 같이 보며 맞춤.
 

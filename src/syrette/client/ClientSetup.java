@@ -243,6 +243,8 @@ public final class ClientSetup {
     private static void idleHold(RenderHandEvent e, Minecraft mc, LocalPlayer p) {
         ItemStack s = e.getItemStack();
         if (!isPen(s) || p.isInvisible()) return;
+        // Blockbench 애니메이션이 돌 때는 Player Animator가 1인칭 팔·펜을 그림 → 우리 팔은 안 그림(0.6.5: 두 개가 따로 놀던 것)
+        if (panimUsed || (PANIM && syrette.compat.PlayerAnimHook.active(p))) return;
         if (!(mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r)) return;
         e.setCanceled(true);
         HumanoidArm arm = e.getHand() == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();

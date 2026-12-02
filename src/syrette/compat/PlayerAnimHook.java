@@ -49,6 +49,15 @@ public final class PlayerAnimHook {
 
     public static boolean playing() { return playing; }
 
+    /** 지금 이 플레이어에게 우리 애니메이션이 실제로 돌고 있나(/syrette_anim bb 처럼 혼자 끝나는 것 포함) */
+    @SuppressWarnings("unchecked")
+    public static boolean active(AbstractClientPlayer p) {
+        try {
+            ModifierLayer<IAnimation> layer = (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData(p).get(LAYER);
+            return layer != null && layer.isActive();
+        } catch (Throwable t) { return false; }
+    }
+
     /** 주사 시작: 애니메이션을 useTicks 동안 다 틀도록 속도 맞춤. 틀었으면 true */
     @SuppressWarnings("unchecked")
     public static boolean start(AbstractClientPlayer p, int useTicks) {
