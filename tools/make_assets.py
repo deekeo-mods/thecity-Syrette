@@ -195,8 +195,7 @@ def syringe_model(tier, liquid=True):
     el.sort(key=lambda e: 1 if e.get("name") in ("종류띠", "몸통뒤") else 0)
     d = src["display"]
     disp = dict(d)
-    for k in ("firstperson_righthand", "firstperson_lefthand"):   # D가 안 건드린 1인칭: 예전 모습 유지
-        disp[k] = dict(d[k]); disp[k]["rotation"] = _flipped_rot(d[k].get("rotation", [0, 0, 0]))
+    # 1인칭은 원본 그대로(0.6.1: 원본에 예전 모습이 되도록 돌린 값을 한 번 넣어 둠 → Blockbench 미리보기 = 게임)
     tr = d["thirdperson_righthand"]                                 # 3인칭 왼손 = D가 맞춘 오른손 거울
     disp["thirdperson_lefthand"] = {"rotation": [r * s for r, s in zip(tr.get("rotation", [0, 0, 0]), (1, -1, -1))],
                                     "translation": [-tr["translation"][0]] + tr["translation"][1:], "scale": tr["scale"]}
