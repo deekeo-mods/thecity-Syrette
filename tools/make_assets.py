@@ -337,15 +337,18 @@ def main():
     w(os.path.join(A, "models", "item", "syringe_3d_empty.json"), syringe_model(None, liquid=False))
     eb, _ = render(os.path.join(A, "models", "item", "syringe_3d_empty.json"), parts, view=VIEW)
     eb.save(os.path.join(tex, "item", "syringe_icon_empty.png"))
+    # 0.6.2: 아이콘은 애니풍(tools/anime_icon.py)으로 덮어씀. 위 3D 그림 아이콘은 예전 방식(남겨 둠)
+    from anime_icon import make_all
+    make_all(os.path.join(tex, "item"))
     def icon(name, layers):
         w(os.path.join(A, "models", "item", "icon", name + ".json"),
           {"parent": "minecraft:item/generated", "textures": {f"layer{i}": t for i, t in enumerate(layers)}})
     icon("empty_syringe", ["syrette:item/syringe_icon_empty"])
     combined("empty_syringe", "syrette:item/syringe_3d_empty", "syrette:item/icon/empty_syringe")
     for tid, tier, col in TYPES:
-        icon(tid + "_injector", [f"syrette:item/syringe_icon_t{tier}", "syrette:item/syringe_icon_liquid"])
+        icon(tid + "_injector", [f"syrette:item/syringe_icon_t{tier}", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine"])
         combined(tid + "_injector", f"syrette:item/syringe_3d_t{tier}", f"syrette:item/icon/{tid}_injector")
-    icon("potion_injector", ["syrette:item/syringe_icon_t3", "syrette:item/syringe_icon_liquid"])
+    icon("potion_injector", ["syrette:item/syringe_icon_t3", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine"])
     combined("potion_injector", "syrette:item/syringe_3d_t3", "syrette:item/icon/potion_injector")
     case_img(False).save(os.path.join(tex, "item", "injector_case.png"))
     case_img(True).save(os.path.join(tex, "item", "large_injector_case.png"))
