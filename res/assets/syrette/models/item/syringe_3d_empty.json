@@ -490,11 +490,16 @@
         0.55,
         0.55,
         0.55
+      ],
+      "rotation": [
+        180,
+        0,
+        0
       ]
     },
     "thirdperson_lefthand": {
       "rotation": [
-        0,
+        180,
         0,
         0
       ],
