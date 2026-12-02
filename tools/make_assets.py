@@ -10,7 +10,7 @@ D = os.path.join(ROOT, "data")
 
 TYPES = [  # id, tier, color  (InjectorType.java와 같게)
     ("first_aid", 2, 0xD83A3A), ("antidote", 2, 0x5BC85B), ("vaccine", 2, 0xE8E070), ("endurance", 2, 0xE0A040),
-    ("painkiller", 3, 0xF0F0F0), ("stimulant", 3, 0x40B8F0), ("cleanse", 3, 0x70F0D8), ("mana", 3, 0x6A5CF0),
+    ("painkiller", 3, 0xB0B0D8), ("stimulant", 3, 0x40B8F0), ("cleanse", 3, 0x70F0D8), ("mana", 3, 0x6A5CF0),
     ("combat", 4, 0xB01C2C), ("strong_stimulant", 4, 0x2060F0), ("berserk", 4, 0xF05020), ("focus", 4, 0xC040E0),
     ("regen", 5, 0xF070B0),
 ]
@@ -78,53 +78,56 @@ def syringe(liquid, cap, liquid_layer_only=False, body_only=False):
 
 
 
-TIER_CAP2 = {2: (176, 182, 190), 3: (60, 130, 210), 4: (215, 160, 40), 5: (170, 70, 210)}
+TIER_CAP2 = {2: (70, 205, 105), 3: (55, 150, 255), 4: (255, 150, 30), 5: (190, 90, 255)}
 
 
 def icon_layers(cap):
-    """아이콘(0.3.0, 펜형 자가주사기): 왼쪽 아래 버튼 → 오른쪽 위 바늘 덮개 대각선.
+    """아이콘(0.4.0, 펜형 자가주사기): 왼쪽 아래 = 누르는 버튼(티어 색), 오른쪽 위 = 투명 바늘 덮개 + 어두운 끝.
     픽셀 가운데가 펜 모양 안에 드는지로 칠하고, 바깥 테두리 1칸을 어둡게. 돌려줌: (몸통 층, 약 층)"""
     base = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     liq = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     b, l = base.load(), liq.load()
-    ax0, ax1 = (1.6, 14.4), (14.4, 1.6)
+    ax0, ax1 = (1.4, 14.6), (14.6, 1.4)
     L = math.hypot(ax1[0] - ax0[0], ax1[1] - ax0[1])
     ux, uy = (ax1[0] - ax0[0]) / L, (ax1[1] - ax0[1]) / L
-    capd = tuple(max(0, c - 70) for c in cap) + (255,)
-    capl = tuple(min(255, c + 40) for c in cap) + (255,)
+    capd = tuple(max(0, c - 80) for c in cap) + (255,)
+    capl = tuple(min(255, c + 60) for c in cap) + (255,)
     def shade(d, light, mid, dark):
         return light if d < -0.55 else (dark if d > 0.55 else mid)
     inside = [[False] * 16 for _ in range(16)]
     for y in range(16):
         for x in range(16):
             px, py = x + 0.5 - ax0[0], y + 0.5 - ax0[1]
-            t = (px * ux + py * uy) / L          # 0 = 버튼 끝, 1 = 바늘 덮개 끝
-            d = px * uy - py * ux                # 축에서 떨어진 거리(− = 위왼쪽, 밝은 쪽)
+            t = (px * ux + py * uy) / L
+            d = px * uy - py * ux
             if t < 0 or t > 1: continue
-            if t < 0.09: hw, part = 0.95, "btn"
-            elif t < 0.78: hw, part = 1.75, "body"
-            else: hw, part = 1.2, "tip"
+            if t < 0.10: hw, part = 1.3, "btn"
+            elif t < 0.80: hw, part = 1.75, "body"
+            elif t < 0.94: hw, part = 1.25, "tip"
+            else: hw, part = 1.0, "end"
             if abs(d) > hw: continue
             inside[y][x] = True
             if part == "btn":
                 c = shade(d, capl, (*cap, 255), capd)
             elif part == "tip":
-                c = shade(d, capl, (*cap, 255), capd)
+                c = shade(d, (240, 250, 255, 255), (205, 225, 235, 255), (160, 180, 192, 255))
+            elif part == "end":
+                c = (70, 74, 82, 255)
             else:
-                if 0.20 < t < 0.27:  # 손잡이 띠
-                    c = shade(d, (104, 110, 120, 255), (78, 84, 94, 255), (60, 64, 72, 255))
-                elif 0.33 < t < 0.38 or 0.43 < t < 0.70:  # 종류 띠 / 약 창
+                if 0.17 < t < 0.24:  # 손잡이 띠
+                    c = shade(d, (150, 156, 166, 255), (118, 124, 134, 255), (92, 98, 108, 255))
+                elif 0.30 < t < 0.36 or 0.42 < t < 0.73:  # 종류 띠 / 약 창
                     c = (205, 220, 230, 255)
-                    l[x, y] = shade(d, (255, 255, 255, 255), (226, 226, 226, 255), (172, 172, 172, 255))
-                    if 0.43 < t < 0.70 and abs(d) > 1.2: l[x, y] = (0, 0, 0, 0); c = (90, 96, 106, 255)  # 창 테두리
+                    l[x, y] = shade(d, (255, 255, 255, 255), (240, 240, 240, 255), (196, 196, 196, 255))
+                    if 0.42 < t < 0.73 and abs(d) > 1.2: l[x, y] = (0, 0, 0, 0); c = (120, 126, 136, 255)
                 else:
-                    c = shade(d, (252, 252, 250, 255), (230, 231, 233, 255), (192, 194, 198, 255))
+                    c = shade(d, (255, 255, 255, 255), (244, 245, 247, 255), (208, 210, 214, 255))
             b[x, y] = c
     for y in range(16):
         for x in range(16):
             if inside[y][x]: continue
             if any(0 <= x + dx < 16 and 0 <= y + dy < 16 and inside[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                b[x, y] = (40, 44, 52, 255)
+                b[x, y] = (34, 38, 46, 255)
     return base, liq
 
 
@@ -139,8 +142,10 @@ def parts_texture():
                 px[x, y] = edge if e else col
     box(0, 0, (214, 238, 248, 90), (240, 250, 255, 150))   # 창 유리(반투명)
     box(4, 0, (232, 232, 232, 255), (255, 255, 255, 255))  # 약·종류 띠(흰색, 게임이 칠함)
-    box(8, 0, (238, 238, 236, 255), (214, 215, 218, 255))  # 몸통(흰 플라스틱)
-    box(12, 0, (66, 72, 82, 255), (50, 54, 62, 255))       # 손잡이 띠(어두운 고무)
+    box(8, 0, (250, 250, 252, 255), (226, 228, 232, 255))  # 몸통(흰 플라스틱)
+    box(12, 0, (120, 126, 136, 255), (96, 102, 112, 255))  # 손잡이 띠(회색 고무)
+    box(8, 8, (70, 74, 82, 255))                           # 바늘 쪽 끝(어두움)
+    box(12, 8, (225, 240, 250, 140), (245, 252, 255, 190)) # 투명 바늘 덮개
     caps = [(8, 4), (12, 4), (0, 8), (4, 8)]
     for (x0, y0), t in zip(caps, (2, 3, 4, 5)):
         c = TIER_CAP2[t]
@@ -160,27 +165,29 @@ def cube(frm, to, uv, tint=False):
 
 
 def syringe_model(tier, liquid=True):
-    """3D 펜형 자가주사기: 세로(바늘 덮개가 +Y, 끝 = 15/16). 누르는 버튼 → 몸통 → 약 창 → 바늘 덮개"""
+    """3D 펜형 자가주사기(0.4.0): 세로, 바늘 쪽이 +Y(끝 = 17/16). 누르는 버튼(티어 색) → 몸통 → 약 창 → 투명 바늘 덮개 → 어두운 끝"""
     cap = CAP_UV[tier]
     el = [
-        cube([6.75, 0, 6.75], [9.25, 1.25, 9.25], cap),                 # 누르는 버튼
-        cube([6, 1.25, 6], [10, 7, 10], (8, 0)),                        # 몸통 뒤
-        cube([5.9, 3, 5.9], [10.1, 4, 10.1], (12, 0)),                  # 손잡이 띠
+        cube([6.5, 0, 6.5], [9.5, 1.5, 9.5], cap),                      # 누르는 버튼(크게, 티어 색)
+        cube([6, 1.5, 6], [10, 9, 10], (8, 0)),                         # 몸통 뒤(2칸 길어짐)
+        cube([5.9, 3, 5.9], [10.1, 4.25, 10.1], (12, 0)),               # 손잡이 띠
     ]
     if liquid:
-        el.append(cube([5.95, 5.5, 5.95], [10.05, 6.25, 10.05], (4, 0), tint=True))  # 종류 띠(약 색)
-        el.append(cube([6.4, 7.2, 6.4], [9.6, 10.8, 9.6], (4, 0), tint=True))       # 창 안 약
+        el.append(cube([5.95, 7.5, 5.95], [10.05, 8.25, 10.05], (4, 0), tint=True))  # 종류 띠(약 색)
+        el.append(cube([6.4, 9.2, 6.4], [9.6, 12.8, 9.6], (4, 0), tint=True))       # 창 안 약
     el += [
-        cube([6, 7, 6], [10, 11, 10], (0, 0)),                          # 약 창(유리)
-        cube([6, 11, 6], [10, 12.5, 10], (8, 0)),                       # 몸통 앞
-        cube([6.5, 12.5, 6.5], [9.5, 15, 9.5], cap),                    # 바늘 덮개
+        cube([6, 9, 6], [10, 13, 10], (0, 0)),                          # 약 창(유리)
+        cube([6, 13, 6], [10, 14.5, 10], (8, 0)),                       # 몸통 앞
+        cube([6.5, 14.5, 6.5], [9.5, 16.4, 9.5], (12, 8)),              # 투명 바늘 덮개
+        cube([6.9, 16.4, 6.9], [9.1, 17, 9.1], (8, 8)),                 # 바늘 쪽 끝(어두움)
     ]
+    fp = {"rotation": [-15, 0, 20], "translation": [1, -2.5, 0], "scale": [0.75, 0.75, 0.75]}
     disp = {
-        "firstperson_righthand": {"rotation": [-15, 0, 20], "translation": [0, 1.5, -1], "scale": [0.45, 0.45, 0.45]},
-        "firstperson_lefthand": {"rotation": [-15, 0, -20], "translation": [0, 1.5, -1], "scale": [0.45, 0.45, 0.45]},
-        "thirdperson_righthand": {"rotation": [70, 0, 0], "translation": [0, 1, 1], "scale": [0.45, 0.45, 0.45]},
-        "thirdperson_lefthand": {"rotation": [70, 0, 0], "translation": [0, 1, 1], "scale": [0.45, 0.45, 0.45]},
-        "ground": {"rotation": [0, 0, 90], "translation": [0, 2, 0], "scale": [0.4, 0.4, 0.4]},
+        "firstperson_righthand": fp,
+        "firstperson_lefthand": {"rotation": [-15, 0, -20], "translation": [-1, -2.5, 0], "scale": [0.75, 0.75, 0.75]},
+        "thirdperson_righthand": {"rotation": [70, 0, 0], "translation": [0, 1, 1], "scale": [0.55, 0.55, 0.55]},
+        "thirdperson_lefthand": {"rotation": [70, 0, 0], "translation": [0, 1, 1], "scale": [0.55, 0.55, 0.55]},
+        "ground": {"rotation": [0, 0, 90], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]},
         "head": {"rotation": [0, 0, 0], "translation": [0, 8, 0], "scale": [0.6, 0.6, 0.6]},
     }
     return {"render_type": "minecraft:translucent", "textures": {"p": "syrette:item/syringe_parts", "particle": "syrette:item/syringe_parts"},

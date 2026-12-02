@@ -127,11 +127,18 @@ public final class ClientSetup {
 
     // 팔 자세(시뮬레이터 tools/fp_sim.py로 맞춘 값): 화면 축 회전 각도, 화면 이동
     private static final float ARM_ANG = 70f, ARM_SX = 0.25f, ARM_SY = -0.5f;
-    private static final float PEN_SCALE = 0.45f;
+    /** 들고 있을 때(모델 표시값과 같게: 회전 [-15,0,±20], 이동 [±1,-2.5,0]/16, 크기 0.75) → 주사 중 크기 */
+    private static final float HOLD_SCALE = 0.75f, PEN_SCALE = 0.6f;
+    private static final float HOLD_TX = 1f / 16f, HOLD_TY = -2.5f / 16f, HOLD_TZ = 0f;
+    /** 모델 가운데에서 바늘 쪽 끝까지(모델 길이 17/16, -0.5 뒤) */
+    private static final float TIP = 9f / 16f;
 
     private static boolean injecting(LocalPlayer p) {
         return p != null && p.isUsingItem() && p.getUsedItemHand() == InteractionHand.MAIN_HAND && Inject.isInjector(p.getUseItem());
     }
+
+    /** 케이스 주사 중인가(서버가 보낸 진행) */
+    private static boolean caseInjecting() { return progLeft > 0 && progTotal > 0 && !progIcon.isEmpty(); }
 
     /** 다른 팔(팔뚝)의 자세. f = 그 팔 쪽(오른팔 1, 왼팔 -1), a = 올라온 정도 0~1. 바닐라 맨손 자세 앞에 화면 이동·회전을 붙임 */
     private static void armPose(PoseStack ps, float f, float a) {
@@ -154,11 +161,18 @@ public final class ClientSetup {
     private static void onRenderHand(RenderHandEvent e) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
-        if (!injecting(p)) return;
+        if (p == null) return;
+        ItemStack pen;
+        float prog;
+        if (injecting(p)) {
+            pen = p.getUseItem();
+            prog = useProgress(p, pen, e.getPartialTick());
+        } else if (caseInjecting()) { // 케이스 휠로 고른 주사: 손에 뭘 들었든 같은 모션
+            pen = progIcon;
+            prog = Mth.clamp(1f - (progLeft - e.getPartialTick()) / progTotal, 0f, 1f);
+        } else return;
         e.setCanceled(true);
         if (p.isInvisible()) return;
-        ItemStack pen = p.getUseItem();
-        float prog = useProgress(p, pen, e.getPartialTick());
         float a = ease(seg(prog, 0f, 0.3f));
         HumanoidArm other = p.getMainArm().getOpposite();
         float f = other == HumanoidArm.RIGHT ? 1f : -1f;
@@ -181,10 +195,10 @@ public final class ClientSetup {
         Vector3f N = armM.transformDirection(new Vector3f(-f, 0f, 0f)).normalize();
         float side = -f;
         float m = ease(seg(prog, 0.15f, 0.5f)), c = ease(seg(prog, 0.5f, 0.6f));
-        // 시작: 바닐라로 들고 있을 때와 같은 자리·기울기(표시 회전 [-15,0,±20])
+        // 시작: 들고 있을 때와 같은 자리·기울기·크기(모델 표시값)
         Quaternionf qs = new Quaternionf().rotationXYZ((float) Math.toRadians(-15), 0f, (float) Math.toRadians(side * 20));
-        Vector3f center = new Vector3f(side * 0.56f, -0.52f + 1.5f / 16f, -0.72f - 1f / 16f);
-        Vector3f st = new Vector3f(0f, 7f / 16f * PEN_SCALE, 0f).rotate(qs).add(center);
+        Vector3f center = new Vector3f(side * (0.56f + HOLD_TX), -0.52f + HOLD_TY, -0.72f + HOLD_TZ);
+        Vector3f st = new Vector3f(0f, TIP * HOLD_SCALE, 0f).rotate(qs).add(center);
         Quaternionf qc = new Quaternionf().rotationTo(new Vector3f(0f, 1f, 0f), new Vector3f(N).negate());
         Vector3f hover = new Vector3f(N).mul(0.10f).add(P);
         Vector3f tip = new Vector3f(st).lerp(hover, m).sub(new Vector3f(N).mul(0.11f * c));
@@ -193,8 +207,9 @@ public final class ClientSetup {
         ps.pushPose();
         ps.translate(tip.x, tip.y, tip.z);
         ps.mulPose(q);
-        ps.scale(PEN_SCALE, PEN_SCALE, PEN_SCALE);
-        ps.translate(0f, -7f / 16f, 0f); // 바늘 덮개 끝이 기준점
+        float k = HOLD_SCALE + (PEN_SCALE - HOLD_SCALE) * m;
+        ps.scale(k, k, k);
+        ps.translate(0f, -TIP, 0f); // 바늘 쪽 끝이 기준점
         mc.getItemRenderer().renderStatic(p, pen, ItemDisplayContext.NONE, false, ps, e.getMultiBufferSource(), p.level(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p.getId());
         ps.popPose();
     }

@@ -1,6 +1,8 @@
 package syrette;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -44,6 +46,14 @@ public final class ModItems {
                     if (t == InjectorType.MANA && !ModList.get().isLoaded("irons_spellbooks")) continue; // 마나 주사: Iron's Spells 있을 때만 보임
                     out.accept(INJECTORS.get(t).get());
                 }
+                // 포션 주사기: 효과가 있는 마시는 포션마다 한 개씩(바닐라·다른 모드 포션 전부, 아이템은 하나 + 포션 성분)
+                params.holders().lookup(Registries.POTION).ifPresent(l -> l.listElements().forEach(h -> {
+                    PotionContents pc = new PotionContents(h);
+                    if (!pc.hasEffects()) return;
+                    ItemStack st = new ItemStack(POTION_INJECTOR.get());
+                    st.set(DataComponents.POTION_CONTENTS, pc);
+                    out.accept(st);
+                }));
                 out.accept(INJECTOR_CASE.get());
                 out.accept(LARGE_INJECTOR_CASE.get());
             })

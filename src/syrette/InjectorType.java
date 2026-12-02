@@ -17,19 +17,19 @@ import java.util.List;
  */
 public enum InjectorType {
     //          id                 티어 계열     사용(틱) 색(액체)     위험
-    FIRST_AID("first_aid",          2, "heal",   30, 0xD83A3A, false),
-    ANTIDOTE("antidote",            2, "detox",  30, 0x5BC85B, false),
-    VACCINE("vaccine",              2, "detox",  30, 0xE8E070, false),
-    ENDURANCE("endurance",          2, "stim",   30, 0xE0A040, false),
-    PAINKILLER("painkiller",        3, "pain",   40, 0xF0F0F0, false),
-    STIMULANT("stimulant",          3, "stim",   40, 0x40B8F0, false),
-    CLEANSE("cleanse",              3, "detox",  40, 0x70F0D8, false),
-    MANA("mana",                    3, "mana",   40, 0x6A5CF0, false),
-    COMBAT("combat",                4, "heal",   50, 0xB01C2C, false),
-    STRONG_STIMULANT("strong_stimulant", 4, "stim", 50, 0x2060F0, false),
-    BERSERK("berserk",              4, "risk",   50, 0xF05020, true),
-    FOCUS("focus",                  4, "risk",   50, 0xC040E0, true),
-    REGEN("regen",                  5, "heal",   60, 0xF070B0, false);
+    FIRST_AID("first_aid",          2, "heal",   16, 0xD83A3A, false),
+    ANTIDOTE("antidote",            2, "detox",  16, 0x5BC85B, false),
+    VACCINE("vaccine",              2, "detox",  16, 0xE8E070, false),
+    ENDURANCE("endurance",          2, "stim",   16, 0xE0A040, false),
+    PAINKILLER("painkiller",        3, "pain",   20, 0xB0B0D8, false),
+    STIMULANT("stimulant",          3, "stim",   20, 0x40B8F0, false),
+    CLEANSE("cleanse",              3, "detox",  20, 0x70F0D8, false),
+    MANA("mana",                    3, "mana",   20, 0x6A5CF0, false),
+    COMBAT("combat",                4, "heal",   24, 0xB01C2C, false),
+    STRONG_STIMULANT("strong_stimulant", 4, "stim", 24, 0x2060F0, false),
+    BERSERK("berserk",              4, "risk",   24, 0xF05020, true),
+    FOCUS("focus",                  4, "risk",   24, 0xC040E0, true),
+    REGEN("regen",                  5, "heal",   28, 0xF070B0, false);
 
     public final String id;
     public final int tier;

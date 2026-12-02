@@ -26,7 +26,7 @@ public final class Inject {
     /** 이 주사기의 기본 사용 시간(틱, 속성 반영 전) */
     public static int baseUseTicks(ItemStack s) {
         if (s.getItem() instanceof InjectorItem i) return i.type.useTicks;
-        return 30;
+        return 16;
     }
 
     /** 속성 use_speed 반영한 사용 시간 */

@@ -59,7 +59,7 @@ def model_faces(M,modelpath,tint=(216,58,58)):
     return out
 import numpy as np, math
 ANG,SX,SY=70,0.25,-0.5
-K=0.45
+K=0.6
 def armM(a,f=-1):
     return T(-f*SX*a, SY*a-0.7*(1-a),0)@R('z',f*ANG*a)@T(f*0.64,-0.6,-0.72)@R('y',f*45)@T(f*-1,3.6,3.5)@R('z',f*120)@R('x',200)@R('y',f*-135)@T(f*5.6,0,0)
 def rot_to(a,b):
@@ -76,14 +76,14 @@ def frame(prog,f=-1):
     A=armM(a,f)
     Pl=np.array([(5+3)/16 if f==-1 else (-5-3)/16, (2+5)/16, 0, 1]); Nl=np.array([-f,0,0,0])
     P=(A@Pl)[:3]; N=(A@Nl)[:3]; N/=np.linalg.norm(N)
-    Rs=R('x',-15)@R('z',side*20)   # 들고 있을 때 기울기
-    St=np.array([side*0.42,-0.28,-0.80])
+    Rs=R("x",-15)@R("z",side*20)
+    St=np.array([side*(0.56+1/16),-0.52-2.5/16,-0.72])+Rs[:3,:3]@np.array([0,9/16*0.75,0])
     Rc=rot_to(np.array([0,1,0]),-N)
     tip=St*(1-m)+(P+N*0.10)*m - N*0.11*c
     Rr=slerp_mat(Rs,Rc,m)
-    pen=T(*tip)@Rr@S(K)@T(0,-0.4375,0)@T(-0.5,-0.5,-0.5)
+    pen=T(*tip)@Rr@S(K)@T(0,-9/16,0)@T(-0.5,-0.5,-0.5)
     F=box_faces(A@T(5/16 if f==-1 else -5/16,2/16,0),(-1/16 if f==-1 else -3/16,-2/16,-2/16),(3/16 if f==-1 else 1/16,10/16,2/16),(30,110,140,255))
-    F+=model_faces(pen,os.path.join(os.path.dirname(__file__),"..","res")+"/assets/syrette/models/item/syringe_3d_t2.json")
+    F+=model_faces(pen,os.path.join(os.path.dirname(__file__),"..","res")+"/assets/syrette/models/item/syringe_3d_t3.json")
     return F
 if __name__=="__main__":
     from PIL import Image
