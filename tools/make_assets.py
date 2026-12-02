@@ -77,6 +77,124 @@ def syringe(liquid, cap, liquid_layer_only=False, body_only=False):
     return img
 
 
+
+TIER_CAP2 = {2: (176, 182, 190), 3: (60, 130, 210), 4: (215, 160, 40), 5: (170, 70, 210)}
+
+
+def icon_layers(cap):
+    """새 아이콘(0.2.0): 대각선 주사기. u = 축 방향(누름대 -13 → 바늘 +13), v = 축에 수직(위쪽 -)
+    돌려줌: (몸통 층, 액체 층(흰색 명암, 색은 게임이 칠함))"""
+    base = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    liq = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    b, l = base.load(), liq.load()
+    OUT = (46, 52, 60, 255)
+    capd = tuple(max(0, c - 70) for c in cap) + (255,)
+    for y in range(16):
+        for x in range(16):
+            u, v = x - y, x + y - 15
+            av = abs(v)
+            c = None
+            if -13 <= u <= -11 and av <= 2:          # 누름대 끝 마개(티어 색)
+                c = capd if av == 2 or u == -13 else (*cap, 255)
+            elif -10 <= u <= -8 and av <= 1:         # 누름대 막대
+                c = (150, 156, 164, 255) if v == 1 else (205, 210, 216, 255)
+            elif -7 <= u <= -6 and av <= 4:          # 손가락 걸이
+                c = OUT if av == 4 else ((64, 70, 80, 255) if v > 0 else (96, 104, 114, 255))
+            elif -5 <= u <= 6 and av <= 2:           # 몸통(유리)
+                if av == 2 or u in (-5, 6):
+                    c = OUT
+                elif u == -4:                        # 안쪽 고무 마개
+                    c = (34, 34, 40, 255)
+                elif -3 <= u <= 3:                   # 약
+                    c = (210, 230, 240, 255)
+                    l[x, y] = (255, 255, 255, 255) if v == -1 else ((178, 178, 178, 255) if v == 1 else (228, 228, 228, 255))
+                else:                                # 빈 유리
+                    c = (236, 248, 252, 255) if v == -1 else (196, 220, 232, 255)
+                if v == -1 and u in (-1, 0, 1) and c[3] == 255 and -3 <= u <= 3:
+                    pass
+            elif 7 <= u <= 8 and av <= 1:            # 바늘 뿌리(금속)
+                c = (120, 126, 134, 255) if v == 1 else (186, 192, 200, 255)
+            elif 9 <= u <= 13 and v == 0:            # 바늘
+                c = (250, 252, 255, 255) if u == 13 else (210, 216, 224, 255)
+            if c:
+                b[x, y] = c
+    # 유리 반짝임 한 점(약 위)
+    for (x, y) in [(7, 6)]:
+        if l[x, y][3]:
+            l[x, y] = (255, 255, 255, 255)
+    return base, liq
+
+
+def parts_texture():
+    """3D 모델용 부품 그림 16×16: 4×4 칸마다 한 재료"""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    def box(x0, y0, col, edge=None):
+        for y in range(y0, y0 + 4):
+            for x in range(x0, x0 + 4):
+                e = edge and (x in (x0, x0 + 3) or y in (y0, y0 + 3))
+                px[x, y] = edge if e else col
+    box(0, 0, (214, 238, 248, 96), (240, 250, 255, 150))   # 유리(반투명)
+    box(4, 0, (232, 232, 232, 255), (255, 255, 255, 255))  # 약(흰색, 게임이 칠함)
+    box(8, 0, (186, 192, 200, 255), (150, 156, 164, 255))  # 금속
+    box(12, 0, (36, 36, 42, 255))                          # 고무
+    box(0, 4, (78, 86, 96, 255), (58, 64, 72, 255))        # 손가락 걸이(플라스틱)
+    box(4, 4, (210, 214, 220, 255), (180, 186, 192, 255))  # 누름대 막대
+    caps = [(8, 4), (12, 4), (0, 8), (4, 8)]
+    for (x0, y0), t in zip(caps, (2, 3, 4, 5)):
+        c = TIER_CAP2[t]
+        box(x0, y0, (*c, 255), tuple(max(0, v - 60) for v in c) + (255,))
+    box(8, 8, (232, 236, 242, 255))                        # 바늘
+    return img
+
+
+CAP_UV = {2: (8, 4), 3: (12, 4), 4: (0, 8), 5: (4, 8)}
+
+
+def cube(frm, to, uv, tint=False):
+    u0, v0 = uv
+    face = {"uv": [u0 + 0.5, v0 + 0.5, u0 + 3.5, v0 + 3.5], "texture": "#p"}
+    if tint:
+        face["tintindex"] = 1
+    return {"from": frm, "to": to, "faces": {d: dict(face) for d in ("north", "south", "east", "west", "up", "down")}}
+
+
+def syringe_model(tier, liquid=True):
+    """3D 주사기: 세로(바늘이 +Y). 길이 15/16칸"""
+    el = [
+        cube([6.5, 0.5, 6.5], [9.5, 1.5, 9.5], CAP_UV[tier]),          # 누름대 끝
+        cube([7.5, 1.5, 7.5], [8.5, 4.5, 8.5], (4, 4)),                 # 누름대 막대
+        cube([5.25, 4.5, 7.25], [10.75, 5.25, 8.75], (0, 4)),           # 손가락 걸이
+        cube([7.0, 5.25, 7.0], [9.0, 6.0, 9.0], (12, 0)),               # 고무 마개
+    ]
+    if liquid:
+        el.append(cube([7.05, 6.0, 7.05], [8.95, 10.5, 8.95], (4, 0), tint=True))  # 약
+    el += [
+        cube([6.75, 5.25, 6.75], [9.25, 11.75, 9.25], (0, 0)),          # 유리 몸통
+        cube([7.25, 11.75, 7.25], [8.75, 12.75, 8.75], (8, 0)),         # 바늘 뿌리
+        cube([7.85, 12.75, 7.85], [8.15, 15.75, 8.15], (8, 8)),         # 바늘
+    ]
+    disp = {
+        "firstperson_righthand": {"rotation": [-20, -10, 40], "translation": [0.5, 2.5, 0], "scale": [0.75, 0.75, 0.75]},
+        "firstperson_lefthand": {"rotation": [-20, 10, -40], "translation": [-0.5, 2.5, 0], "scale": [0.75, 0.75, 0.75]},
+        "thirdperson_righthand": {"rotation": [75, 0, 0], "translation": [0, 1.5, 1.5], "scale": [0.6, 0.6, 0.6]},
+        "thirdperson_lefthand": {"rotation": [75, 0, 0], "translation": [0, 1.5, 1.5], "scale": [0.6, 0.6, 0.6]},
+        "ground": {"rotation": [0, 0, 90], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+        "head": {"rotation": [0, 0, 0], "translation": [0, 8, 0], "scale": [0.8, 0.8, 0.8]},
+    }
+    return {"render_type": "minecraft:translucent", "textures": {"p": "syrette:item/syringe_parts", "particle": "syrette:item/syringe_parts"},
+            "elements": el, "display": disp}
+
+
+def combined(name, model3d, icon):
+    """손에 들면 3D, 인벤토리·액자에서는 아이콘 (NeoForge separate_transforms)"""
+    w(os.path.join(A, "models", "item", name + ".json"), {
+        "loader": "neoforge:separate_transforms",
+        "base": {"parent": model3d},
+        "perspectives": {"gui": {"parent": icon}, "fixed": {"parent": icon}},
+    })
+
+
 def case_img(big):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = img.load()
@@ -190,16 +308,23 @@ def item_model(name, layers):
 def main():
     tex = os.path.join(A, "textures")
     os.makedirs(os.path.join(tex, "item"), exist_ok=True)
-    # 빈 주사기
-    syringe((200, 225, 235), TIER_CAP[2], body_only=True).save(os.path.join(tex, "item", "empty_syringe.png"))
-    item_model("empty_syringe", ["syrette:item/empty_syringe"])
+    parts_texture().save(os.path.join(tex, "item", "syringe_parts.png"))
+    for t in (2, 3, 4, 5):
+        w(os.path.join(A, "models", "item", f"syringe_3d_t{t}.json"), syringe_model(t))
+        base, liq = icon_layers(TIER_CAP2[t])
+        base.save(os.path.join(tex, "item", f"syringe_icon_t{t}.png"))
+    liq.save(os.path.join(tex, "item", "syringe_icon_liquid.png"))
+    w(os.path.join(A, "models", "item", "syringe_3d_empty.json"), syringe_model(2, liquid=False))
+    def icon(name, layers):
+        w(os.path.join(A, "models", "item", "icon", name + ".json"),
+          {"parent": "minecraft:item/generated", "textures": {f"layer{i}": t for i, t in enumerate(layers)}})
+    icon("empty_syringe", ["syrette:item/syringe_icon_t2"])
+    combined("empty_syringe", "syrette:item/syringe_3d_empty", "syrette:item/icon/empty_syringe")
     for tid, tier, col in TYPES:
-        syringe(rgb(col), TIER_CAP[tier]).save(os.path.join(tex, "item", tid + "_injector.png"))
-        item_model(tid + "_injector", [f"syrette:item/{tid}_injector"])
-    # 포션 주사기: 0층 몸통(빈 유리) + 1층 액체(흰색, 포션 색으로 칠함)
-    syringe((200, 225, 235), (120, 90, 160), body_only=True).save(os.path.join(tex, "item", "potion_injector.png"))
-    syringe((255, 255, 255), (0, 0, 0), liquid_layer_only=True).save(os.path.join(tex, "item", "potion_injector_liquid.png"))
-    item_model("potion_injector", ["syrette:item/potion_injector", "syrette:item/potion_injector_liquid"])
+        icon(tid + "_injector", [f"syrette:item/syringe_icon_t{tier}", "syrette:item/syringe_icon_liquid"])
+        combined(tid + "_injector", f"syrette:item/syringe_3d_t{tier}", f"syrette:item/icon/{tid}_injector")
+    icon("potion_injector", ["syrette:item/syringe_icon_t3", "syrette:item/syringe_icon_liquid"])
+    combined("potion_injector", "syrette:item/syringe_3d_t3", "syrette:item/icon/potion_injector")
     case_img(False).save(os.path.join(tex, "item", "injector_case.png"))
     case_img(True).save(os.path.join(tex, "item", "large_injector_case.png"))
     item_model("injector_case", ["syrette:item/injector_case"])

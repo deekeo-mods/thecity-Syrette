@@ -5,7 +5,12 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -18,7 +23,7 @@ import java.util.List;
 
 /**
  * 주사기 케이스. 주사기만 들어가고, 칸마다 16개까지. 내용물은 바닐라 컨테이너 성분(minecraft:container)에 저장.
- * 넣기·빼기는 꾸러미(번들)처럼 인벤토리에서 우클릭:
+ * 넣기·빼기: 손에 들고 우클릭 = 케이스 창(CaseMenu). 인벤토리에서 꾸러미(번들)처럼 우클릭도 됨:
  *  - 케이스를 들고 주사기 칸에 우클릭 = 그 주사기를 넣음 / 빈 칸에 우클릭 = 마지막 칸을 꺼냄
  *  - 주사기를 들고 케이스에 우클릭 = 넣음 / 빈손으로 케이스에 우클릭 = 마지막 칸을 꺼냄
  * 쓰는 법: 전용 Curios 칸(또는 인벤토리 아무 데나)에 두고 휠 키 꾹 → 고르고 떼기.
@@ -30,6 +35,17 @@ public class CaseItem extends Item {
     public CaseItem(int slots, Properties props) {
         super(props.stacksTo(1));
         this.slots = slots;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+        ItemStack c = p.getItemInHand(hand);
+        if (!level.isClientSide && p instanceof ServerPlayer sp) {
+            int n = slots;
+            sp.openMenu(new SimpleMenuProvider((id, inv, pl) -> new CaseMenu(id, inv, n, hand, c), c.getHoverName()),
+                    buf -> { buf.writeVarInt(n); buf.writeBoolean(hand == InteractionHand.MAIN_HAND); });
+        }
+        return InteractionResultHolder.sidedSuccess(c, level.isClientSide);
     }
 
     public static int slotsOf(ItemStack c) { return c.getItem() instanceof CaseItem ci ? ci.slots : 0; }

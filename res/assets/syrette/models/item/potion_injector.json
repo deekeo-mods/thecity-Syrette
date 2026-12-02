@@ -1,7 +1,14 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "syrette:item/potion_injector",
-    "layer1": "syrette:item/potion_injector_liquid"
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "syrette:item/syringe_3d_t3"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "syrette:item/icon/potion_injector"
+    },
+    "fixed": {
+      "parent": "syrette:item/icon/potion_injector"
+    }
   }
 }

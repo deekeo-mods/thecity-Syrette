@@ -1,6 +1,14 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "syrette:item/first_aid_injector"
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "syrette:item/syringe_3d_t2"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "syrette:item/icon/first_aid_injector"
+    },
+    "fixed": {
+      "parent": "syrette:item/icon/first_aid_injector"
+    }
   }
 }

@@ -1,6 +1,14 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "syrette:item/empty_syringe"
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "syrette:item/syringe_3d_empty"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "syrette:item/icon/empty_syringe"
+    },
+    "fixed": {
+      "parent": "syrette:item/icon/empty_syringe"
+    }
   }
 }

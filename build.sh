@@ -8,6 +8,6 @@ rm -rf out jar
 javac --release 21 -nowarn -encoding UTF-8 -proc:none -cp "$CP" -d out $(find src -name "*.java")
 mkdir jar && cp -r res/* jar/ && cp -r out/syrette jar/
 VER=$(grep -m1 '^version' res/META-INF/neoforge.mods.toml | cut -d'"' -f2)
-rm -f syrette-*.jar
-(cd jar && zip -qr -X "../syrette-$VER.jar" .)
-echo "syrette-$VER.jar"
+rm -f syrette.jar syrette-*.jar
+(cd jar && zip -qr -X ../syrette.jar .)
+echo "syrette.jar ($VER)"

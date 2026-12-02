@@ -1,6 +1,14 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "syrette:item/cleanse_injector"
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "syrette:item/syringe_3d_t3"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "syrette:item/icon/cleanse_injector"
+    },
+    "fixed": {
+      "parent": "syrette:item/icon/cleanse_injector"
+    }
   }
 }

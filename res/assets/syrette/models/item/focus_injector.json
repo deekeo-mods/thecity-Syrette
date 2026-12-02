@@ -1,6 +1,14 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "syrette:item/focus_injector"
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "syrette:item/syringe_3d_t4"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "syrette:item/icon/focus_injector"
+    },
+    "fixed": {
+      "parent": "syrette:item/icon/focus_injector"
+    }
   }
 }
