@@ -4,7 +4,8 @@
 - 애니메이션 이름에 'inject'가 들어가야 Syrette가 찾음
 실행: python3 tools/make_player_template.py <출력 폴더>
 """
-import json, os, sys, uuid
+import base64, io, json, os, sys, uuid
+from PIL import Image
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 U = lambda: str(uuid.uuid4())
@@ -28,16 +29,41 @@ LENGTH = 1.0
 ANIM_NAME = "animation.player.inject"
 
 
-def cube(name, frm, size, uv, origin, color=0):
+# 부위마다 색(그림 64×64 안의 8×8 칸). 앞면(north)은 조금 밝게 해서 어느 쪽이 앞인지 보이게
+PART_COLOR = {"head": (226, 186, 150), "torso": (40, 150, 180), "rightArm": (60, 170, 200), "leftArm": (240, 170, 60),
+              "rightLeg": (60, 70, 150), "leftLeg": (80, 90, 170), "pen_guide": (230, 40, 40)}
+SLOT = {}
+
+
+def make_texture():
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    for i, (k, c) in enumerate(PART_COLOR.items()):
+        x0, y0 = (i % 4) * 16, (i // 4) * 16
+        SLOT[k] = (x0, y0)
+        for y in range(8):
+            for x in range(8):
+                img.putpixel((x0 + x, y0 + y), (*c, 255))                                   # 옆·위·아래
+                img.putpixel((x0 + 8 + x, y0 + y), tuple(min(255, v + 45) for v in c) + (255,))  # 앞면
+        # 앞면 가운데 표시(얼굴 쪽)
+        for y in range(3, 5):
+            for x in range(3, 5):
+                img.putpixel((x0 + 8 + x, y0 + y), (20, 20, 20, 255))
+    b = io.BytesIO(); img.save(b, "PNG")
+    return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+
+
+def cube(name, frm, size, uv, origin, color=0, part=None):
     to = [frm[i] + size[i] for i in range(3)]
-    return {"name": name, "box_uv": True, "rescale": False, "locked": False, "render_order": "default",
+    x0, y0 = SLOT[part or name]
+    side = [x0, y0, x0 + 8, y0 + 8]; front = [x0 + 8, y0, x0 + 16, y0 + 8]
+    faces = {d: {"uv": front if d == "north" else side, "texture": 0} for d in ("north", "east", "south", "west", "up", "down")}
+    return {"name": name, "box_uv": False, "rescale": False, "locked": False, "render_order": "default",
             "allow_mirror_modeling": True, "from": frm, "to": to, "autouv": 0, "color": color,
-            "origin": origin, "uv_offset": uv,
-            "faces": {d: {"uv": [0, 0, 0, 0], "texture": None} for d in ("north", "east", "south", "west", "up", "down")},
-            "type": "cube", "uuid": U()}
+            "origin": origin, "faces": faces, "type": "cube", "uuid": U()}
 
 
 def main():
+    tex_src = make_texture()
     elements, outliner, bone_uuid = [], [], {}
     for name, pivot, frm, size, uv in BONES:
         c = cube(name, frm, size, uv, pivot, color={"head": 1, "torso": 2, "rightArm": 3, "leftArm": 4}.get(name, 5))
@@ -58,12 +84,17 @@ def main():
                         "uuid": U(), "time": t, "color": -1, "interpolation": "linear"})
         animators[bone_uuid[bone]] = {"name": bone, "type": "bone", "keyframes": kfs}
     bb = {
-        "meta": {"format_version": "4.10", "model_format": "bedrock", "box_uv": True},
+        "meta": {"format_version": "4.10", "model_format": "bedrock", "box_uv": False},
         "name": "syrette_player", "model_identifier": "syrette_player",
         "visible_box": [1, 2, 0], "variable_placeholders": "", "variable_placeholder_buttons": [],
         "timeline_setups": [], "unhandled_root_fields": {},
         "resolution": {"width": 64, "height": 64},
-        "elements": elements, "outliner": outliner, "textures": [],
+        "elements": elements, "outliner": outliner,
+        "textures": [{"path": "", "name": "syrette_player.png", "folder": "", "namespace": "", "id": "0",
+                      "width": 64, "height": 64, "uv_width": 64, "uv_height": 64, "particle": False,
+                      "render_mode": "default", "render_sides": "auto", "frame_time": 1, "frame_order_type": "loop",
+                      "frame_order": "", "frame_interpolate": False, "visible": True, "internal": True,
+                      "saved": False, "uuid": U(), "relative_path": "", "source": tex_src}],
         "animations": [{"uuid": U(), "name": ANIM_NAME, "loop": "hold", "override": False, "length": LENGTH,
                         "snapping": 20, "selected": True, "anim_time_update": "", "blend_weight": "",
                         "start_delay": "", "loop_delay": "", "animators": animators}],
