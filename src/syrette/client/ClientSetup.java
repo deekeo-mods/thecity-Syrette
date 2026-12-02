@@ -7,6 +7,11 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -120,65 +125,82 @@ public final class ClientSetup {
     static float seg(float t, float a, float b) { return Mth.clamp((t - a) / (b - a), 0f, 1f); }
     static float ease(float t) { return t * t * (3 - 2 * t); }
 
-    /** 주로 쓰는 손으로 주사 중이면 그 사람의 팔뚝(다른 팔)을 화면에 올림 */
-    private static void onRenderHand(RenderHandEvent e) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer p = mc.player;
-        if (p == null || e.getHand() != InteractionHand.OFF_HAND) return;
-        if (!p.isUsingItem() || p.getUsedItemHand() != InteractionHand.MAIN_HAND || !Inject.isInjector(p.getUseItem())) return;
-        e.setCanceled(true); // 왼손에 든 것 대신 맨팔을 그림
-        if (p.isInvisible()) return;
-        float prog = useProgress(p, p.getUseItem(), e.getPartialTick());
-        float a = ease(seg(prog, 0f, 0.3f));
-        HumanoidArm arm = p.getMainArm().getOpposite();
-        float f = arm == HumanoidArm.RIGHT ? 1f : -1f;
-        PoseStack ps = e.getPoseStack();
-        ps.pushPose();
-        // 화면 아래에서 올라와 팔뚝이 화면 가로로 눕도록 화면 축으로 돌림 (나머지는 바닐라 맨손 자세와 같음)
-        ps.mulPose(Axis.ZP.rotationDegrees(f * 38f * a));
-        ps.translate(f * (0.64f - 0.10f * a), -0.6f - 0.7f * (1f - a) + 0.02f * a, -0.72f);
+    // 팔 자세(시뮬레이터 tools/fp_sim.py로 맞춘 값): 화면 축 회전 각도, 화면 이동
+    private static final float ARM_ANG = 70f, ARM_SX = 0.25f, ARM_SY = -0.5f;
+    private static final float PEN_SCALE = 0.45f;
+
+    private static boolean injecting(LocalPlayer p) {
+        return p != null && p.isUsingItem() && p.getUsedItemHand() == InteractionHand.MAIN_HAND && Inject.isInjector(p.getUseItem());
+    }
+
+    /** 다른 팔(팔뚝)의 자세. f = 그 팔 쪽(오른팔 1, 왼팔 -1), a = 올라온 정도 0~1. 바닐라 맨손 자세 앞에 화면 이동·회전을 붙임 */
+    private static void armPose(PoseStack ps, float f, float a) {
+        ps.translate(-f * ARM_SX * a, ARM_SY * a - 0.7f * (1f - a), 0f);
+        ps.mulPose(Axis.ZP.rotationDegrees(f * ARM_ANG * a));
+        ps.translate(f * 0.64f, -0.6f, -0.72f);
         ps.mulPose(Axis.YP.rotationDegrees(f * 45f));
-        ps.mulPose(Axis.XP.rotationDegrees(-12f * a)); // 손목 쪽을 살짝 위로
         ps.translate(f * -1.0f, 3.6f, 3.5f);
         ps.mulPose(Axis.ZP.rotationDegrees(f * 120f));
         ps.mulPose(Axis.XP.rotationDegrees(200f));
         ps.mulPose(Axis.YP.rotationDegrees(f * -135f));
         ps.translate(f * 5.6f, 0f, 0f);
-        if (mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r) {
-            if (arm == HumanoidArm.RIGHT) r.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
-            else r.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
-        }
-        ps.popPose();
     }
 
     /**
-     * 1인칭 꽂기 모션(팔뚝): 0~30% 다른 팔이 올라옴 → 20~60% 주사기를 팔뚝 위로 가져가며 바늘을 팔 쪽으로 기울임
-     * → 60~72% 찌름 → 72~100% 누름대를 누르는 동안 살짝 더 밀어 넣음. 안 쓸 때는 바닐라.
-     * 3인칭은 두 팔을 앞으로(쇠뇌 장전 자세).
+     * 주사 중 1인칭은 우리가 직접 그림(다른 1인칭 모드가 손 그리기를 바꿔도 같게):
+     * 다른 손 차례 = 그 팔을 화면 아래에서 올려 팔뚝을 가로로 / 주로 쓰는 손 차례 = 펜을 팔뚝 안쪽 면에 수직으로 눌러 댐.
+     * 0~30% 팔이 올라옴, 15~50% 펜이 팔 위로 이동하며 방향을 맞춤, 50~60% 눌러 댐, 그 뒤 끝까지 누른 채 유지.
      */
-    static final class InjectMotion implements IClientItemExtensions {
-        @Override
-        public boolean applyForgeHandTransform(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack stack, float pt, float equip, float swing) {
-            if (!player.isUsingItem() || player.getUseItem() != stack) return false; // 안 쓸 때는 바닐라(휘두르기 포함)
-            int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-            float prog = useProgress(player, stack, pt);
-            float move = ease(seg(prog, 0.2f, 0.6f));
-            float jab = ease(seg(prog, 0.6f, 0.72f));
-            float press = seg(prog, 0.72f, 1f);
-            pose.translate(side * 0.56f, -0.52f, -0.72f);
-            // 팔뚝 위로 이동
-            pose.translate(-side * 0.50f * move, 0.06f * move, 0.02f * move);
-            // 바늘을 팔 쪽(화면 가운데 아래)으로 기울임
-            pose.mulPose(Axis.ZP.rotationDegrees(side * 55f * move));
-            pose.mulPose(Axis.XP.rotationDegrees(-20f * move));
-            // 찌르기 + 누르는 동안 조금 더
-            float d = 0.10f * jab + 0.02f * press;
-            // 바늘 방향(모델 표시 회전 [-20,-10,40] 뒤 바늘 = 대략 (-0.64, 0.77))으로 밀기
-            pose.translate(-side * 0.64f * d, 0.77f * d, -0.15f * d);
-            if (press > 0) pose.translate(0f, (float) Math.sin(press * Math.PI * 6) * 0.003f, 0f); // 손 떨림 조금
-            return true;
+    private static void onRenderHand(RenderHandEvent e) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (!injecting(p)) return;
+        e.setCanceled(true);
+        if (p.isInvisible()) return;
+        ItemStack pen = p.getUseItem();
+        float prog = useProgress(p, pen, e.getPartialTick());
+        float a = ease(seg(prog, 0f, 0.3f));
+        HumanoidArm other = p.getMainArm().getOpposite();
+        float f = other == HumanoidArm.RIGHT ? 1f : -1f;
+        PoseStack ps = e.getPoseStack();
+        if (e.getHand() == InteractionHand.OFF_HAND) {
+            ps.pushPose();
+            armPose(ps, f, a);
+            if (mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r) {
+                if (other == HumanoidArm.RIGHT) r.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
+                else r.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
+            }
+            ps.popPose();
+            return;
         }
+        // 팔뚝 안쪽 면 가운데(팔 모델 좌표)와 그 면의 바깥 방향 → 화면 좌표
+        PoseStack tmp = new PoseStack();
+        armPose(tmp, f, a);
+        Matrix4f armM = tmp.last().pose();
+        Vector3f P = armM.transformPosition(new Vector3f(f < 0 ? 8f / 16f : -8f / 16f, 7f / 16f, 0f));
+        Vector3f N = armM.transformDirection(new Vector3f(-f, 0f, 0f)).normalize();
+        float side = -f;
+        float m = ease(seg(prog, 0.15f, 0.5f)), c = ease(seg(prog, 0.5f, 0.6f));
+        // 시작: 바닐라로 들고 있을 때와 같은 자리·기울기(표시 회전 [-15,0,±20])
+        Quaternionf qs = new Quaternionf().rotationXYZ((float) Math.toRadians(-15), 0f, (float) Math.toRadians(side * 20));
+        Vector3f center = new Vector3f(side * 0.56f, -0.52f + 1.5f / 16f, -0.72f - 1f / 16f);
+        Vector3f st = new Vector3f(0f, 7f / 16f * PEN_SCALE, 0f).rotate(qs).add(center);
+        Quaternionf qc = new Quaternionf().rotationTo(new Vector3f(0f, 1f, 0f), new Vector3f(N).negate());
+        Vector3f hover = new Vector3f(N).mul(0.10f).add(P);
+        Vector3f tip = new Vector3f(st).lerp(hover, m).sub(new Vector3f(N).mul(0.11f * c));
+        if (c >= 1f) tip.add(new Vector3f(N).mul((float) Math.sin(prog * 90) * 0.002f)); // 누르는 동안 손 떨림 조금
+        Quaternionf q = new Quaternionf(qs).slerp(qc, m);
+        ps.pushPose();
+        ps.translate(tip.x, tip.y, tip.z);
+        ps.mulPose(q);
+        ps.scale(PEN_SCALE, PEN_SCALE, PEN_SCALE);
+        ps.translate(0f, -7f / 16f, 0f); // 바늘 덮개 끝이 기준점
+        mc.getItemRenderer().renderStatic(p, pen, ItemDisplayContext.NONE, false, ps, e.getMultiBufferSource(), p.level(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p.getId());
+        ps.popPose();
+    }
 
+    /** 3인칭: 주사 중엔 두 팔을 앞으로(쇠뇌 장전 자세) */
+    static final class InjectMotion implements IClientItemExtensions {
         @Override
         public HumanoidModel.ArmPose getArmPose(LivingEntity e, InteractionHand hand, ItemStack stack) {
             return e.isUsingItem() && e.getUseItem() == stack ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : null;
