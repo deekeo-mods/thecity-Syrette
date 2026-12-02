@@ -64,6 +64,7 @@ public final class ClientSetup {
         });
         modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(CaseMenu.TYPE.get(), CaseScreen::new));
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener(new InjectAnim()));
         modBus.addListener(RegisterGuiLayersEvent.class, e ->
                 e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Syrette.ID, "case_progress"), (g, dt) -> drawProgress(g)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
@@ -125,14 +126,6 @@ public final class ClientSetup {
     static float seg(float t, float a, float b) { return Mth.clamp((t - a) / (b - a), 0f, 1f); }
     static float ease(float t) { return t * t * (3 - 2 * t); }
 
-    // 팔 자세(시뮬레이터 tools/fp_sim.py로 맞춘 값): 화면 축 회전 각도, 화면 이동
-    private static final float ARM_ANG = 70f, ARM_SX = 0.25f, ARM_SY = -0.5f;
-    /** 들고 있을 때(모델 표시값과 같게: 회전 [-15,0,±20], 이동 [±1,-2.5,0]/16, 크기 0.75) → 주사 중 크기 */
-    private static final float HOLD_SCALE = 0.75f, PEN_SCALE = 0.6f;
-    private static final float HOLD_TX = 1f / 16f, HOLD_TY = -2.5f / 16f, HOLD_TZ = 0f;
-    /** 모델 가운데에서 바늘 쪽 끝까지(모델 길이 17/16, -0.5 뒤) */
-    private static final float TIP = 9f / 16f;
-
     private static boolean injecting(LocalPlayer p) {
         return p != null && p.isUsingItem() && p.getUsedItemHand() == InteractionHand.MAIN_HAND && Inject.isInjector(p.getUseItem());
     }
@@ -142,8 +135,8 @@ public final class ClientSetup {
 
     /** 다른 팔(팔뚝)의 자세. f = 그 팔 쪽(오른팔 1, 왼팔 -1), a = 올라온 정도 0~1. 바닐라 맨손 자세 앞에 화면 이동·회전을 붙임 */
     private static void armPose(PoseStack ps, float f, float a) {
-        ps.translate(-f * ARM_SX * a, ARM_SY * a - 0.7f * (1f - a), 0f);
-        ps.mulPose(Axis.ZP.rotationDegrees(f * ARM_ANG * a));
+        ps.translate(-f * InjectAnim.shiftX * a, InjectAnim.shiftY * a - 0.7f * (1f - a), 0f);
+        ps.mulPose(Axis.ZP.rotationDegrees(f * InjectAnim.angle * a));
         ps.translate(f * 0.64f, -0.6f, -0.72f);
         ps.mulPose(Axis.YP.rotationDegrees(f * 45f));
         ps.translate(f * -1.0f, 3.6f, 3.5f);
@@ -154,9 +147,8 @@ public final class ClientSetup {
     }
 
     /**
-     * 주사 중 1인칭은 우리가 직접 그림(다른 1인칭 모드가 손 그리기를 바꿔도 같게):
-     * 다른 손 차례 = 그 팔을 화면 아래에서 올려 팔뚝을 가로로 / 주로 쓰는 손 차례 = 펜을 팔뚝 안쪽 면에 수직으로 눌러 댐.
-     * 0~30% 팔이 올라옴, 15~50% 펜이 팔 위로 이동하며 방향을 맞춤, 50~60% 눌러 댐, 그 뒤 끝까지 누른 채 유지.
+     * 주사 중 1인칭은 우리가 직접 그림(다른 1인칭 모드가 손 그리기를 바꿔도 같게).
+     * 움직임은 키프레임 파일 assets/syrette/syrette_anim/inject.json(InjectAnim)대로 — 다른 손 차례 = 팔뚝, 주로 쓰는 손 차례 = 펜.
      */
     private static void onRenderHand(RenderHandEvent e) {
         Minecraft mc = Minecraft.getInstance();
@@ -173,13 +165,12 @@ public final class ClientSetup {
         } else return;
         e.setCanceled(true);
         if (p.isInvisible()) return;
-        float a = ease(seg(prog, 0f, 0.3f));
         HumanoidArm other = p.getMainArm().getOpposite();
-        float f = other == HumanoidArm.RIGHT ? 1f : -1f;
+        float f = other == HumanoidArm.RIGHT ? 1f : -1f; // 팔뚝 쪽
         PoseStack ps = e.getPoseStack();
         if (e.getHand() == InteractionHand.OFF_HAND) {
             ps.pushPose();
-            armPose(ps, f, a);
+            armPose(ps, f, InjectAnim.raise(prog));
             if (mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r) {
                 if (other == HumanoidArm.RIGHT) r.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
                 else r.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
@@ -187,29 +178,17 @@ public final class ClientSetup {
             ps.popPose();
             return;
         }
-        // 팔뚝 안쪽 면 가운데(팔 모델 좌표)와 그 면의 바깥 방향 → 화면 좌표
-        PoseStack tmp = new PoseStack();
-        armPose(tmp, f, a);
-        Matrix4f armM = tmp.last().pose();
-        Vector3f P = armM.transformPosition(new Vector3f(f < 0 ? 8f / 16f : -8f / 16f, 7f / 16f, 0f));
-        Vector3f N = armM.transformDirection(new Vector3f(-f, 0f, 0f)).normalize();
-        float side = -f;
-        float m = ease(seg(prog, 0.15f, 0.5f)), c = ease(seg(prog, 0.5f, 0.6f));
-        // 시작: 들고 있을 때와 같은 자리·기울기·크기(모델 표시값)
-        Quaternionf qs = new Quaternionf().rotationXYZ((float) Math.toRadians(-15), 0f, (float) Math.toRadians(side * 20));
-        Vector3f center = new Vector3f(side * (0.56f + HOLD_TX), -0.52f + HOLD_TY, -0.72f + HOLD_TZ);
-        Vector3f st = new Vector3f(0f, TIP * HOLD_SCALE, 0f).rotate(qs).add(center);
-        Quaternionf qc = new Quaternionf().rotationTo(new Vector3f(0f, 1f, 0f), new Vector3f(N).negate());
-        Vector3f hover = new Vector3f(N).mul(0.10f).add(P);
-        Vector3f tip = new Vector3f(st).lerp(hover, m).sub(new Vector3f(N).mul(0.11f * c));
-        if (c >= 1f) tip.add(new Vector3f(N).mul((float) Math.sin(prog * 90) * 0.002f)); // 누르는 동안 손 떨림 조금
-        Quaternionf q = new Quaternionf(qs).slerp(qc, m);
+        InjectAnim.PenKey k = InjectAnim.penAt(prog);
+        if (k == null) return;
+        float side = -f; // 오른손잡이 = 1 (파일 값 그대로), 왼손잡이 = -1 (좌우 반전)
+        Vector3f pos = new Vector3f(k.pos());
+        Quaternionf q = new Quaternionf(k.rot());
+        if (side < 0) { pos.x = -pos.x; q.y = -q.y; q.z = -q.z; }
+        if (prog > InjectAnim.shakeFrom) pos.add(0f, (float) Math.sin(prog * 90) * InjectAnim.shake, 0f);
         ps.pushPose();
-        ps.translate(tip.x, tip.y, tip.z);
+        ps.translate(pos.x, pos.y, pos.z);
         ps.mulPose(q);
-        float k = HOLD_SCALE + (PEN_SCALE - HOLD_SCALE) * m;
-        ps.scale(k, k, k);
-        ps.translate(0f, -TIP, 0f); // 바늘 쪽 끝이 기준점
+        ps.scale(k.scale(), k.scale(), k.scale());
         mc.getItemRenderer().renderStatic(p, pen, ItemDisplayContext.NONE, false, ps, e.getMultiBufferSource(), p.level(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p.getId());
         ps.popPose();
     }

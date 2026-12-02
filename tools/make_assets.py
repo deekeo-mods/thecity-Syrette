@@ -181,10 +181,10 @@ def syringe_model(tier, liquid=True):
         cube([6.5, 14.5, 6.5], [9.5, 16.4, 9.5], (12, 8)),              # 투명 바늘 덮개
         cube([6.9, 16.4, 6.9], [9.1, 17, 9.1], (8, 8)),                 # 바늘 쪽 끝(어두움)
     ]
-    fp = {"rotation": [-15, 0, 20], "translation": [1, -2.5, 0], "scale": [0.75, 0.75, 0.75]}
+    fp = {"rotation": [-15.9, -40, 137.9], "translation": [3.5, -2.5, 0], "scale": [0.75, 0.75, 0.75]}
     disp = {
         "firstperson_righthand": fp,
-        "firstperson_lefthand": {"rotation": [-15, 0, -20], "translation": [-1, -2.5, 0], "scale": [0.75, 0.75, 0.75]},
+        "firstperson_lefthand": {"rotation": [-15.9, 40, -137.9], "translation": [-3.5, -2.5, 0], "scale": [0.75, 0.75, 0.75]},
         "thirdperson_righthand": {"rotation": [70, 0, 0], "translation": [0, 1, 1], "scale": [0.55, 0.55, 0.55]},
         "thirdperson_lefthand": {"rotation": [70, 0, 0], "translation": [0, 1, 1], "scale": [0.55, 0.55, 0.55]},
         "ground": {"rotation": [0, 0, 90], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]},
@@ -317,16 +317,23 @@ def main():
     tex = os.path.join(A, "textures")
     os.makedirs(os.path.join(tex, "item"), exist_ok=True)
     parts_texture().save(os.path.join(tex, "item", "syringe_parts.png"))
+    # 아이콘(0.5.0): 3D 모델을 빛·그림자로 그려 32×32로(tools/render_icon.py). 버튼(티어 색)이 위
+    import sys; sys.path.insert(0, os.path.dirname(__file__))
+    from render_icon import render
+    parts = os.path.join(tex, "item", "syringe_parts.png")
+    VIEW = (18, -30, 160)
     for t in (2, 3, 4, 5):
         w(os.path.join(A, "models", "item", f"syringe_3d_t{t}.json"), syringe_model(t))
-        base, liq = icon_layers(TIER_CAP2[t])
+        base, liq = render(os.path.join(A, "models", "item", f"syringe_3d_t{t}.json"), parts, view=VIEW)
         base.save(os.path.join(tex, "item", f"syringe_icon_t{t}.png"))
     liq.save(os.path.join(tex, "item", "syringe_icon_liquid.png"))
     w(os.path.join(A, "models", "item", "syringe_3d_empty.json"), syringe_model(2, liquid=False))
+    eb, _ = render(os.path.join(A, "models", "item", "syringe_3d_empty.json"), parts, view=VIEW)
+    eb.save(os.path.join(tex, "item", "syringe_icon_empty.png"))
     def icon(name, layers):
         w(os.path.join(A, "models", "item", "icon", name + ".json"),
           {"parent": "minecraft:item/generated", "textures": {f"layer{i}": t for i, t in enumerate(layers)}})
-    icon("empty_syringe", ["syrette:item/syringe_icon_t2"])
+    icon("empty_syringe", ["syrette:item/syringe_icon_empty"])
     combined("empty_syringe", "syrette:item/syringe_3d_empty", "syrette:item/icon/empty_syringe")
     for tid, tier, col in TYPES:
         icon(tid + "_injector", [f"syrette:item/syringe_icon_t{tier}", "syrette:item/syringe_icon_liquid"])
