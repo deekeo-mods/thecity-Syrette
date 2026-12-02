@@ -173,7 +173,7 @@ def _flipped_rot(rot):
 
 def syringe_model(tier, liquid=True):
     """0.6.1: D가 Blockbench로 만든 펜(tools/pen_src/pen.json, 바늘이 -Y 아래). 부품은 이름으로 찾음.
-    약띠 = 티어 색, 종류띠(유리 창) 안에 약(게임이 색 칠함), 버튼은 몸통뒤 위로(안에 묻혀 깜빡이던 것)."""
+    약띠 = 티어 색, 종류띠(유리 창) 안에 약(게임이 색 칠함), """
     src = json.load(open(os.path.join(PEN_SRC, "pen.json"), encoding="utf-8"))
     el = []
     for e in src["elements"]:
@@ -183,9 +183,6 @@ def syringe_model(tier, liquid=True):
             continue
         if n == "약띠" and tier:
             e["faces"] = _faces(_uv(CAP_PX[tier]))
-        if n == "버튼":
-            h = e["to"][1] - e["from"][1]
-            e["from"][1] = 16.5; e["to"][1] = 16.5 + h
         el.append(e)
         if n == "종류띠" and liquid:
             f, t = e["from"], e["to"]

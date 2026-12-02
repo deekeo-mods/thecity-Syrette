@@ -56,7 +56,9 @@ def render(model_path, parts_png, view=(20, -35, -22), light=(-0.4, 0.7, 0.6), f
             xs = [c[0] for c in corners]; ys = [c[1] for c in corners]
             x0, x1 = max(0, int(min(xs))), min(N - 1, int(max(xs)) + 1)
             y0, y1 = max(0, int(min(ys))), min(N - 1, int(max(ys)) + 1)
-            P = np.array([c[:2] for c in corners]); Z = np.mean([c[2] for c in corners])
+            P = np.array([c[:2] for c in corners])
+            C = np.array(corners); nn = np.cross(C[1] - C[0], C[2] - C[0])   # 면의 평면 → 점마다 깊이
+            if abs(nn[2]) < 1e-9: continue
             for yy in range(y0, y1 + 1):
                 for xx in range(x0, x1 + 1):
                     px, py = xx + 0.5, yy + 0.5
@@ -69,7 +71,9 @@ def render(model_path, parts_png, view=(20, -35, -22), light=(-0.4, 0.7, 0.6), f
                         for i in range(4):
                             ax_, ay_ = P[i]; bx_, by_ = P[(i + 1) % 4]
                             if (bx_ - ax_) * (py - ay_) - (by_ - ay_) * (px - ax_) > 0: inside = False; break
-                    if not inside or Z <= zbuf[yy, xx]: continue
+                    if not inside: continue
+                    Z = C[0][2] - (nn[0] * (px - C[0][0]) + nn[1] * (py - C[0][1])) / nn[2]
+                    if Z <= zbuf[yy, xx]: continue
                     if glass:                          # 유리: 뒤 색 위에 살짝 덮음
                         a = 0.35
                         base[yy, xx, :3] = base[yy, xx, :3] * (1 - a) + col[:3] * shade * a
