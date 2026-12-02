@@ -188,7 +188,7 @@ public final class ClientSetup {
         } else if (AnimPreview.progress(p.getMainHandItem()) >= 0f) { // 모션 만들기 미리보기(/syrette_anim)
             pen = p.getMainHandItem();
             prog = AnimPreview.progress(pen);
-        } else return;
+        } else { idleHold(e, mc, p); return; }
         if (panimUsed) return; // Blockbench 애니메이션이 팔·펜을 그림
         e.setCanceled(true);
         if (p.isInvisible()) return;
@@ -227,6 +227,53 @@ public final class ClientSetup {
         public HumanoidModel.ArmPose getArmPose(LivingEntity e, InteractionHand hand, ItemStack stack) {
             return e.isUsingItem() && e.getUseItem() == stack ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : null;
         }
+    }
+
+    /** 주사기·빈 주사기인가(케이스 빼고) */
+    static boolean isPen(ItemStack s) {
+        if (s.isEmpty()) return false;
+        ResourceLocation k = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem());
+        return Syrette.ID.equals(k.getNamespace()) && (k.getPath().endsWith("_injector") || k.getPath().equals("empty_syringe"));
+    }
+
+    /**
+     * 0.6.4: 그냥 들고 있을 때 1인칭 — 바닐라 맨손 팔을 그리고, 그 손에 3인칭처럼 펜을 쥐어 줌.
+     * 펜 위치 = 모델 Display "3인칭 오른손/왼손"(Blockbench에서 손과 같이 보이는 그 값).
+     */
+    private static void idleHold(RenderHandEvent e, Minecraft mc, LocalPlayer p) {
+        ItemStack s = e.getItemStack();
+        if (!isPen(s) || p.isInvisible()) return;
+        if (!(mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r)) return;
+        e.setCanceled(true);
+        HumanoidArm arm = e.getHand() == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();
+        float f = arm == HumanoidArm.RIGHT ? 1f : -1f;
+        float sw = e.getSwingProgress(), eq = e.getEquipProgress();
+        PoseStack ps = e.getPoseStack();
+        ps.pushPose();
+        // 바닐라 ItemInHandRenderer.renderPlayerArm 그대로
+        float sq = Mth.sqrt(sw);
+        ps.translate(f * (-0.3f * Mth.sin(sq * (float) Math.PI) + 0.64000005f),
+                0.4f * Mth.sin(sq * ((float) Math.PI * 2f)) - 0.6f + eq * -0.6f,
+                -0.4f * Mth.sin(sw * (float) Math.PI) - 0.71999997f);
+        ps.mulPose(Axis.YP.rotationDegrees(f * 45f));
+        ps.mulPose(Axis.YP.rotationDegrees(f * Mth.sin(sq * (float) Math.PI) * 70f));
+        ps.mulPose(Axis.ZP.rotationDegrees(f * Mth.sin(sw * sw * (float) Math.PI) * -20f));
+        ps.translate(f * -1.0f, 3.6f, 3.5f);
+        ps.mulPose(Axis.ZP.rotationDegrees(f * 120f));
+        ps.mulPose(Axis.XP.rotationDegrees(200f));
+        ps.mulPose(Axis.YP.rotationDegrees(f * -135f));
+        ps.translate(f * 5.6f, 0f, 0f);
+        if (arm == HumanoidArm.RIGHT) r.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
+        else r.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
+        // 바닐라 ItemInHandLayer(3인칭 손에 든 물건)와 같은 자리
+        r.getModel().translateToHand(arm, ps);
+        ps.mulPose(Axis.XP.rotationDegrees(-90f));
+        ps.mulPose(Axis.YP.rotationDegrees(180f));
+        boolean left = arm == HumanoidArm.LEFT;
+        ps.translate((left ? -1f : 1f) / 16f, 0.125f, -0.625f);
+        mc.getItemRenderer().renderStatic(p, s, left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                left, ps, e.getMultiBufferSource(), p.level(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p.getId());
+        ps.popPose();
     }
 
     /** 아이콘 약 색을 또렷하게(0.6.3): 채도 ×1.35, 밝기 최소 0.85 */
