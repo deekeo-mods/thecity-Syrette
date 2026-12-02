@@ -567,14 +567,14 @@
         0.55
       ],
       "rotation": [
-        180,
+        90,
         0,
         0
       ]
     },
     "thirdperson_lefthand": {
       "rotation": [
-        180,
+        90,
         0,
         0
       ],
