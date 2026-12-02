@@ -1,6 +1,7 @@
 """Blockbench용 플레이어 틀(.bbmodel, Bedrock 형식) + 시작용 주사 애니메이션(.animation.json)을 만듦.
 - 뼈 이름은 Player Animator가 읽는 이름: head, torso, rightArm, leftArm, rightLeg, leftLeg
-- rightArm 안에 'pen_guide'(펜 자리 표시용 큐브, 애니메이션 파일에는 안 들어감)
+- rightArm 안에 'pen' 그룹(실제 펜 모양, 0.6.4: 게임에서 손에 쥐는 자리 = 모델 Display "3인칭 오른손" 그대로.
+  애니메이션 파일에는 안 들어감 — 팔을 움직이면 같이 따라옴)
 - 애니메이션 이름에 'inject'가 들어가야 Syrette가 찾음
 실행: python3 tools/make_player_template.py <출력 폴더>
 """
@@ -32,7 +33,9 @@ ANIM_NAME = "animation.player.inject"
 
 # 부위마다 색(그림 64×64 안의 8×8 칸). 앞면(north)은 조금 밝게 해서 어느 쪽이 앞인지 보이게
 PART_COLOR = {"head": (226, 186, 150), "torso": (40, 150, 180), "rightArm": (60, 170, 200), "leftArm": (240, 170, 60),
-              "rightLeg": (60, 70, 150), "leftLeg": (80, 90, 170), "pen_guide": (230, 40, 40)}
+              "rightLeg": (60, 70, 150), "leftLeg": (80, 90, 170),
+              "바늘": (150, 150, 160), "약": (245, 245, 248), "약띠": (40, 120, 255), "종류띠": (230, 50, 70),
+              "손잡이 띠": (120, 126, 136), "버튼": (70, 74, 82)}
 SLOT = {}
 
 
@@ -63,6 +66,25 @@ def cube(name, frm, size, uv, origin, color=0, part=None):
             "origin": origin, "faces": faces, "type": "cube", "uuid": U()}
 
 
+def pen_in_hand():
+    """게임(ItemInHandLayer)에서 오른손에 쥔 펜 자리를 Blockbench 좌표로 계산.
+    자바 모델 좌표 J(픽셀, y 아래) → Blockbench B = (−x, 24−y, z)."""
+    import numpy as np
+    from scipy.spatial.transform import Rotation as Rr
+    here = os.path.dirname(__file__)
+    m = json.load(open(os.path.join(here, "pen_src", "pen.json"), encoding="utf-8"))
+    d = m["display"]["thirdperson_righthand"]
+    t = np.array(d.get("translation", [0, 0, 0]), float); sc = float(d.get("scale", [1, 1, 1])[0])
+    R = Rr.from_euler("XYZ", d.get("rotation", [0, 0, 0]), degrees=True).as_matrix()   # 마크 Display = Rx·Ry·Rz
+    H = Rr.from_euler("X", -90, degrees=True).as_matrix() @ Rr.from_euler("Y", 180, degrees=True).as_matrix()
+    P = np.array([-5.0, 2.0, 0.0])                                                        # 오른팔 피벗(자바)
+    F = np.diag([-1.0, -1.0, 1.0])
+    pivot = F @ (P + H @ (np.array([1.0, 2.0, -10.0]) + t)) + np.array([0, 24.0, 0])
+    L = F @ H @ R
+    z, y, x = Rr.from_matrix(L).as_euler("ZYX", degrees=True)                               # Blockbench 그룹 = Rz·Ry·Rx
+    return [round(float(v), 4) for v in pivot], [round(float(x), 3), round(float(y), 3), round(float(z), 3)], sc, m["elements"]
+
+
 def main():
     tex_src = make_texture()
     elements, outliner, bone_uuid = [], [], {}
@@ -70,10 +92,17 @@ def main():
         c = cube(name, frm, size, uv, pivot, color={"head": 1, "torso": 2, "rightArm": 3, "leftArm": 4}.get(name, 5))
         elements.append(c)
         children = [c["uuid"]]
-        if name == "rightArm":  # 펜 자리 표시(손끝에서 앞으로)
-            g = cube("pen_guide", [5.5, 10, -10], [1, 1, 9], [0, 0], pivot, color=0)
-            elements.append(g)
-            children.append(g["uuid"])
+        if name == "rightArm":  # 실제 펜(게임과 같은 자리)
+            pen_children = []
+            pivot_b, euler, sc, pen_el = pen_in_hand()
+            for e in pen_el:
+                frm = [pivot_b[i] + sc * (e["from"][i] - 8) for i in range(3)]
+                size = [sc * (e["to"][i] - e["from"][i]) for i in range(3)]
+                c2 = cube(e["name"], frm, size, [0, 0], pivot_b, color=0, part=e["name"] if e["name"] in SLOT else "약")
+                elements.append(c2); pen_children.append(c2["uuid"])
+            children.append({"name": "pen", "origin": pivot_b, "rotation": euler, "color": 0, "uuid": U(), "export": True,
+                             "mirror_uv": False, "isOpen": False, "locked": False, "visibility": True, "autouv": 0,
+                             "children": pen_children})
         bu = U(); bone_uuid[name] = bu
         outliner.append({"name": name, "origin": pivot, "color": 0, "uuid": bu, "export": True, "mirror_uv": False,
                          "isOpen": True, "locked": False, "visibility": True, "autouv": 0, "children": children})
