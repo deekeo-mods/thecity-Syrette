@@ -484,18 +484,13 @@
 		"thirdperson_righthand": {
 			"translation": [
 				0.5,
-				-2,
+				-3.25,
 				-0.5
 			],
 			"scale": [
 				0.55,
 				0.55,
 				0.55
-			],
-			"rotation": [
-				90,
-				0,
-				0
 			]
 		},
 		"thirdperson_lefthand": {
