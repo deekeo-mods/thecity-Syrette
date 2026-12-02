@@ -131,66 +131,77 @@ def icon_layers(cap):
     return base, liq
 
 
+PEN_SRC = os.path.join(os.path.dirname(__file__), "pen_src")
+
+
 def parts_texture():
-    """3D 모델용 부품 그림 16×16: 4×4 칸마다 한 재료"""
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    """0.6.1: D가 Blockbench로 칠한 64×64 그림(tools/pen_src/syringe_parts.png)을 그대로 쓰고,
+    빈 칸(16,0)에 2티어 띠 색만 더함(D가 (8,4)를 바늘 색으로 바꿔서)."""
+    img = Image.open(os.path.join(PEN_SRC, "syringe_parts.png")).convert("RGBA")
     px = img.load()
-    def box(x0, y0, col, edge=None):
-        for y in range(y0, y0 + 4):
-            for x in range(x0, x0 + 4):
-                e = edge and (x in (x0, x0 + 3) or y in (y0, y0 + 3))
-                px[x, y] = edge if e else col
-    box(0, 0, (214, 238, 248, 90), (240, 250, 255, 150))   # 창 유리(반투명)
-    box(4, 0, (232, 232, 232, 255), (255, 255, 255, 255))  # 약·종류 띠(흰색, 게임이 칠함)
-    box(8, 0, (250, 250, 252, 255), (226, 228, 232, 255))  # 몸통(흰 플라스틱)
-    box(12, 0, (120, 126, 136, 255), (96, 102, 112, 255))  # 손잡이 띠(회색 고무)
-    box(8, 8, (70, 74, 82, 255))                           # 바늘 쪽 끝(어두움)
-    box(12, 8, (225, 240, 250, 140), (245, 252, 255, 190)) # 투명 바늘 덮개
-    caps = [(8, 4), (12, 4), (0, 8), (4, 8)]
-    for (x0, y0), t in zip(caps, (2, 3, 4, 5)):
-        c = TIER_CAP2[t]
-        box(x0, y0, (*c, 255), tuple(max(0, v - 60) for v in c) + (255,))
+    c = TIER_CAP2[2]; edge = tuple(max(0, v - 60) for v in c) + (255,)
+    for y in range(0, 4):
+        for x in range(16, 20):
+            if px[x, y][3] == 0:
+                px[x, y] = edge if (x in (16, 19) or y in (0, 3)) else (*c, 255)
     return img
 
 
-CAP_UV = {2: (8, 4), 3: (12, 4), 4: (0, 8), 5: (4, 8)}
+# 티어 띠 색 칸(64×64 그림의 픽셀 위치)
+CAP_PX = {2: (16, 0), 3: (12, 4), 4: (0, 8), 5: (4, 8)}
+LIQ_PX = (4, 0)   # 흰색 → 게임이 약 색으로 칠함(tintindex 1)
 
 
-def cube(frm, to, uv, tint=False):
-    u0, v0 = uv
-    face = {"uv": [u0 + 0.5, v0 + 0.5, u0 + 3.5, v0 + 3.5], "texture": "#p"}
+def _uv(px0, tex=64):
+    u0, v0 = px0; k = 16 / tex
+    return [(u0 + 0.5) * k, (v0 + 0.5) * k, (u0 + 3.5) * k, (v0 + 3.5) * k]
+
+
+def _faces(uv, tint=False):
+    f = {"uv": uv, "texture": "#p"}
     if tint:
-        face["tintindex"] = 1
-    return {"from": frm, "to": to, "faces": {d: dict(face) for d in ("north", "south", "east", "west", "up", "down")}}
+        f["tintindex"] = 1
+    return {d: dict(f) for d in ("north", "east", "south", "west", "up", "down")}
+
+
+def _flipped_rot(rot):
+    """바늘이 -Y인 D 모델을 예전(+Y) 모델과 똑같이 보이게: R' = R · Rx(180)"""
+    from scipy.spatial.transform import Rotation as Rr
+    r = Rr.from_euler("XYZ", rot, degrees=True) * Rr.from_euler("X", 180, degrees=True)
+    return [round(float(v), 2) for v in r.as_euler("XYZ", degrees=True)]
 
 
 def syringe_model(tier, liquid=True):
-    """3D 펜형 자가주사기(0.4.0): 세로, 바늘 쪽이 +Y(끝 = 17/16). 누르는 버튼(티어 색) → 몸통 → 약 창 → 투명 바늘 덮개 → 어두운 끝"""
-    cap = CAP_UV[tier]
-    el = [
-        cube([6.5, 0, 6.5], [9.5, 1.5, 9.5], cap),                      # 누르는 버튼(크게, 티어 색)
-        cube([6, 1.5, 6], [10, 9, 10], (8, 0)),                         # 몸통 뒤(2칸 길어짐)
-        cube([5.9, 3, 5.9], [10.1, 4.25, 10.1], (12, 0)),               # 손잡이 띠
-    ]
-    if liquid:
-        el.append(cube([5.95, 7.5, 5.95], [10.05, 8.25, 10.05], (4, 0), tint=True))  # 종류 띠(약 색)
-        el.append(cube([6.4, 9.2, 6.4], [9.6, 12.8, 9.6], (4, 0), tint=True))       # 창 안 약
-    el += [
-        cube([6, 9, 6], [10, 13, 10], (0, 0)),                          # 약 창(유리)
-        cube([6, 13, 6], [10, 14.5, 10], (8, 0)),                       # 몸통 앞
-        cube([6.5, 14.5, 6.5], [9.5, 16.4, 9.5], (12, 8)),              # 투명 바늘 덮개
-        cube([6.9, 16.4, 6.9], [9.1, 17, 9.1], (8, 8)),                 # 바늘 쪽 끝(어두움)
-    ]
-    fp = {"rotation": [-15.9, -40, 137.9], "translation": [3.5, -2.5, 0], "scale": [0.75, 0.75, 0.75]}
-    disp = {
-        "firstperson_righthand": fp,
-        "firstperson_lefthand": {"rotation": [-15.9, 40, -137.9], "translation": [-3.5, -2.5, 0], "scale": [0.75, 0.75, 0.75]},
-        "thirdperson_righthand": {"rotation": [70, 0, 0], "translation": [0, 1, 1], "scale": [0.55, 0.55, 0.55]},
-        "thirdperson_lefthand": {"rotation": [70, 0, 0], "translation": [0, 1, 1], "scale": [0.55, 0.55, 0.55]},
-        "ground": {"rotation": [0, 0, 90], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]},
-        "head": {"rotation": [0, 0, 0], "translation": [0, 8, 0], "scale": [0.6, 0.6, 0.6]},
-    }
-    return {"render_type": "minecraft:translucent", "textures": {"p": "syrette:item/syringe_parts", "particle": "syrette:item/syringe_parts"},
+    """0.6.1: D가 Blockbench로 만든 펜(tools/pen_src/pen.json, 바늘이 -Y 아래). 부품은 이름으로 찾음.
+    약띠 = 티어 색, 종류띠(유리 창) 안에 약(게임이 색 칠함), 버튼은 몸통뒤 위로(안에 묻혀 깜빡이던 것)."""
+    src = json.load(open(os.path.join(PEN_SRC, "pen.json"), encoding="utf-8"))
+    el = []
+    for e in src["elements"]:
+        e = json.loads(json.dumps(e))
+        n = e.get("name")
+        if n == "창 안 약":
+            continue
+        if n == "약띠" and tier:
+            e["faces"] = _faces(_uv(CAP_PX[tier]))
+        if n == "버튼":
+            h = e["to"][1] - e["from"][1]
+            e["from"][1] = 16.5; e["to"][1] = 16.5 + h
+        el.append(e)
+        if n == "종류띠" and liquid:
+            f, t = e["from"], e["to"]
+            el.append({"name": "창 안 약", "from": [f[0] + 0.2, f[1] + 0.2, f[2] + 0.2], "to": [t[0] - 0.2, t[1] - 0.2, t[2] - 0.2],
+                       "faces": _faces(_uv(LIQ_PX), tint=True)})
+    # 약 → 유리 순서(반투명 그리기)
+    el.sort(key=lambda e: 1 if e.get("name") in ("종류띠", "몸통뒤") else 0)
+    d = src["display"]
+    disp = dict(d)
+    for k in ("firstperson_righthand", "firstperson_lefthand"):   # D가 안 건드린 1인칭: 예전 모습 유지
+        disp[k] = dict(d[k]); disp[k]["rotation"] = _flipped_rot(d[k].get("rotation", [0, 0, 0]))
+    tr = d["thirdperson_righthand"]                                 # 3인칭 왼손 = D가 맞춘 오른손 거울
+    disp["thirdperson_lefthand"] = {"rotation": [r * s for r, s in zip(tr.get("rotation", [0, 0, 0]), (1, -1, -1))],
+                                    "translation": [-tr["translation"][0]] + tr["translation"][1:], "scale": tr["scale"]}
+    return {"credit": "D (Blockbench) / syrette", "render_type": "minecraft:translucent", "texture_size": [64, 64],
+            "textures": {"p": "syrette:item/syringe_parts", "particle": "syrette:item/syringe_parts"},
             "elements": el, "display": disp}
 
 
@@ -327,7 +338,7 @@ def main():
         base, liq = render(os.path.join(A, "models", "item", f"syringe_3d_t{t}.json"), parts, view=VIEW)
         base.save(os.path.join(tex, "item", f"syringe_icon_t{t}.png"))
     liq.save(os.path.join(tex, "item", "syringe_icon_liquid.png"))
-    w(os.path.join(A, "models", "item", "syringe_3d_empty.json"), syringe_model(2, liquid=False))
+    w(os.path.join(A, "models", "item", "syringe_3d_empty.json"), syringe_model(None, liquid=False))
     eb, _ = render(os.path.join(A, "models", "item", "syringe_3d_empty.json"), parts, view=VIEW)
     eb.save(os.path.join(tex, "item", "syringe_icon_empty.png"))
     def icon(name, layers):

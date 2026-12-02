@@ -15,7 +15,8 @@ def _rot(rx, ry, rz):
         return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
     return R('x', rx) @ R('y', ry) @ R('z', rz)
 
-def render(model_path, parts_png, view=(20, -35, -22), light=(-0.4, 0.7, 0.6)):
+def render(model_path, parts_png, view=(20, -35, -22), light=(-0.4, 0.7, 0.6), flip=True):
+    """flip: 바늘이 -Y인 모델(0.6.1 D 모델)을 X축 180° 돌려 예전과 같은 방향으로"""
     m = json.load(open(model_path))
     tex = Image.open(parts_png).convert("RGBA")
     Rm = _rot(*view)
@@ -24,12 +25,18 @@ def render(model_path, parts_png, view=(20, -35, -22), light=(-0.4, 0.7, 0.6)):
     zbuf = np.full((N, N), -1e9)
     base = np.zeros((N, N, 4)); liq = np.zeros((N, N, 4))
     # 모델 크기: y 0~17, x·z 6~10 → 가운데(8, 8.5, 8)
-    center = np.array([8, 8.5, 8.0]); scale = N / 17.2
+    k = tex.width / 16.0                               # 그림 크기(64면 4) — uv는 16 기준
+    if flip:
+        for e in m["elements"]:
+            f, t = e["from"], e["to"]
+            e["from"], e["to"] = [f[0], 16 - t[1], 16 - t[2]], [t[0], 16 - f[1], 16 - f[2]]
+    lo = np.min([e["from"] for e in m["elements"]], axis=0); hi = np.max([e["to"] for e in m["elements"]], axis=0)
+    center = (lo + hi) / 2; scale = N / ((hi[1] - lo[1]) + 0.2)
     faces = {"north": ((0, 0, -1)), "south": ((0, 0, 1)), "east": ((1, 0, 0)), "west": ((-1, 0, 0)), "up": ((0, 1, 0)), "down": ((0, -1, 0))}
     for e in m["elements"]:
         f, t = np.array(e["from"], float), np.array(e["to"], float)
         fc = list(e["faces"].values())[0]
-        u0, v0 = int(fc["uv"][0]), int(fc["uv"][1])
+        u0, v0 = int(fc["uv"][0] * k), int(fc["uv"][1] * k)
         col = np.array(tex.getpixel((u0 + 1, v0 + 1)), float)
         tint = "tintindex" in fc
         glass = col[3] < 200

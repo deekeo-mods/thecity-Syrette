@@ -34,6 +34,8 @@ public final class InjectAnim implements ResourceManagerReloadListener {
     static volatile List<ArmKey> arm = List.of(new ArmKey(0f, 0f), new ArmKey(0.3f, 1f), new ArmKey(1f, 1f));
     static volatile List<PenKey> pen = List.of();
     static volatile float angle = 70f, shiftX = 0.25f, shiftY = -0.5f, shake = 0.002f, shakeFrom = 0.6f;
+    /** 펜 모델의 바늘이 -Y(아래)쪽이면 true: 그릴 때 X축으로 180° 돌림(0.6.1, D가 Blockbench로 만든 펜) */
+    static volatile boolean penFlip = true;
 
     @Override
     public void onResourceManagerReload(ResourceManager rm) {
@@ -52,6 +54,7 @@ public final class InjectAnim implements ResourceManagerReloadListener {
             }
             shake = f(m.get("shake"), shake);
             shakeFrom = f(m.get("shake_from"), shakeFrom);
+            penFlip = !(m.get("pen_flip") instanceof Boolean bo) || bo;
             List<ArmKey> a = new ArrayList<>();
             List<Object> al = JsonLite.arr(m, "arm");
             if (al != null) for (Object o : al) if (o instanceof Map<?, ?> k) a.add(new ArmKey(f(k.get("t"), 0), f(k.get("raise"), 0)));

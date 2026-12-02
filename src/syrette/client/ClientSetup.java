@@ -216,6 +216,7 @@ public final class ClientSetup {
         ps.translate(pos.x, pos.y, pos.z);
         ps.mulPose(q);
         ps.scale(k.scale(), k.scale(), k.scale());
+        if (InjectAnim.penFlip) ps.mulPose(Axis.XP.rotationDegrees(180f));
         mc.getItemRenderer().renderStatic(p, pen, ItemDisplayContext.NONE, false, ps, e.getMultiBufferSource(), p.level(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p.getId());
         ps.popPose();
     }
