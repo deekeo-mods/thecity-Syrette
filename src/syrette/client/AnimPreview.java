@@ -16,6 +16,7 @@ import static net.minecraft.commands.Commands.literal;
  *  /syrette_anim play [속도]  — 주사 모션을 계속 반복(속도 0.25 = 4배 느리게). 효과는 안 들어감
  *  /syrette_anim at <t>       — t(0~1) 순간에서 멈춰 보기
  *  /syrette_anim stop         — 끄기
+ *  /syrette_anim bb [틱]      — Blockbench로 만든 주사 애니메이션(player_animations)을 [틱] 동안 한 번 틂(기본 60틱 = 3초, 20틱 = 1초)
  * 화면 아래에 지금 t 값이 나옴. 파일을 고친 뒤 F3+T 하면 미리보기에도 바로 반영.
  */
 public final class AnimPreview {
@@ -34,7 +35,21 @@ public final class AnimPreview {
                     say("미리보기: t = " + at + " 에서 멈춤 (주사기를 손에 드세요)");
                     return 1;
                 })))
-                .then(literal("stop").executes(c -> { mode = 0; say("미리보기 끔"); return 1; }))));
+                .then(literal("stop").executes(c -> { mode = 0; say("미리보기 끔"); return 1; }))
+                .then(literal("bb").executes(c -> bb(60))
+                        .then(argument("ticks", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 2000))
+                                .executes(c -> bb(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "ticks")))))));
+    }
+
+    private static int bb(int ticks) {
+        var p = Minecraft.getInstance().player;
+        if (p == null) return 0;
+        if (!net.neoforged.fml.ModList.get().isLoaded("playeranimator")) { say("Player Animator 모드가 없음"); return 0; }
+        if (!syrette.compat.PlayerAnimHook.available()) { say("Blockbench 주사 애니메이션 파일을 못 찾음: assets/syrette/player_animations/ 안, 이름에 inject"); return 0; }
+        mode = 0;
+        syrette.compat.PlayerAnimHook.start(p, ticks);
+        say("Blockbench 애니메이션 " + ticks + "틱(" + (ticks / 20f) + "초) 동안 틂 — F5로 3인칭에서도 보기");
+        return 1;
     }
 
     private static int play(float s) {

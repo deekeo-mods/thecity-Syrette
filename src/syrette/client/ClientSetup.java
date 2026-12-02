@@ -44,6 +44,9 @@ import java.util.List;
 public final class ClientSetup {
     public static final KeyMapping WHEEL = new KeyMapping("key.syrette.wheel", InputConstants.Type.KEYSYM, InputConstants.KEY_H, "key.categories.syrette");
     private static final int HOLD_TICKS = 4;
+    /** Player Animator가 있나 / 지금 주사 중인가 / Blockbench 애니메이션을 틀었나(틀었으면 우리 1인칭 그리기는 끔) */
+    private static final boolean PANIM = net.neoforged.fml.ModList.get().isLoaded("playeranimator");
+    private static boolean panimOn, panimUsed;
     private static int held;
     private static ItemStack progIcon = ItemStack.EMPTY;
     private static int progTotal, progLeft;
@@ -65,6 +68,7 @@ public final class ClientSetup {
         modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(CaseMenu.TYPE.get(), CaseScreen::new));
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
         AnimPreview.init();
+        if (PANIM) syrette.compat.PlayerAnimHook.init();
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener(new InjectAnim()));
         modBus.addListener(RegisterGuiLayersEvent.class, e ->
                 e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Syrette.ID, "case_progress"), (g, dt) -> drawProgress(g)));
@@ -79,6 +83,19 @@ public final class ClientSetup {
         LocalPlayer p = mc.player;
         if (p == null) return;
         if (progLeft > 0) { progLeft--; CaseInjection.clientLeft = progLeft; }
+        // Blockbench 주사 애니메이션(Player Animator 있을 때): 손 주사·케이스 주사 시작/끝에 맞춰 틀고 끔
+        if (PANIM) {
+            boolean now = injecting(p) || caseInjecting();
+            if (now && !panimOn) {
+                int dur = injecting(p) ? p.getUseItem().getUseDuration(p) : progTotal;
+                panimOn = true;
+                panimUsed = syrette.compat.PlayerAnimHook.start(p, dur);
+            } else if (!now && panimOn) {
+                panimOn = false;
+                panimUsed = false;
+                syrette.compat.PlayerAnimHook.stop(p);
+            }
+        }
         // 진통제: 맞았을 때 화면 기울어짐 없음
         if (p.hasEffect(ModEffects.PAINKILLER)) p.hurtTime = 0;
         // 휠 키 꾹
@@ -172,6 +189,7 @@ public final class ClientSetup {
             pen = p.getMainHandItem();
             prog = AnimPreview.progress(pen);
         } else return;
+        if (panimUsed) return; // Blockbench 애니메이션이 팔·펜을 그림
         e.setCanceled(true);
         if (p.isInvisible()) return;
         HumanoidArm other = p.getMainArm().getOpposite();

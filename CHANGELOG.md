@@ -1,5 +1,10 @@
 # Syrette 변경 기록
 
+## 0.6.0 (2026-12-02)
+- **Blockbench 애니메이션 지원**(Player Animator가 있을 때만, Better Combat이 쓰는 라이브러리): `assets/syrette/player_animations/` 안에 이름에 `inject`가 들어간 애니메이션이 있으면 주사할 때 그걸 틂 — 1인칭·3인칭 둘 다, 펜은 손에 들린 채 따라감. 길이는 사용 시간에 맞춰 자동으로 늘이고 줄임. 파일이 없으면 기존 1인칭 모션
+- `/syrette_anim bb [틱]`: Blockbench 애니메이션을 천천히 한 번 틀어 보기
+- `tools/make_player_template.py`: Blockbench 플레이어 틀(.bbmodel, 뼈 이름 맞춤 + 펜 자리 표시) + 시작용 애니메이션
+
 ## 0.5.1 (2026-12-02)
 - 모션 만들기 미리보기(내 화면만): `/syrette_anim play [속도]` 반복 재생, `/syrette_anim at <t>` 그 순간에서 멈춤, `/syrette_anim stop`. 화면 아래에 지금 t 값 표시
 
