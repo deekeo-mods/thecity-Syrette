@@ -1,0 +1,18 @@
+{
+  "values": [
+    "syrette:first_aid_injector",
+    "syrette:antidote_injector",
+    "syrette:vaccine_injector",
+    "syrette:endurance_injector",
+    "syrette:painkiller_injector",
+    "syrette:stimulant_injector",
+    "syrette:cleanse_injector",
+    "syrette:mana_injector",
+    "syrette:combat_injector",
+    "syrette:strong_stimulant_injector",
+    "syrette:berserk_injector",
+    "syrette:focus_injector",
+    "syrette:regen_injector",
+    "syrette:potion_injector"
+  ]
+}

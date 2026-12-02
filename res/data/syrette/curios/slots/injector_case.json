@@ -1,0 +1,8 @@
+{
+  "size": 1,
+  "order": 185,
+  "icon": "syrette:slot/injector_case",
+  "validators": [
+    "curios:tag"
+  ]
+}

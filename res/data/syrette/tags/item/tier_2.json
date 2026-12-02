@@ -1,0 +1,8 @@
+{
+  "values": [
+    "syrette:first_aid_injector",
+    "syrette:antidote_injector",
+    "syrette:vaccine_injector",
+    "syrette:endurance_injector"
+  ]
+}

@@ -1,0 +1,288 @@
+"""Syrette 그림·소리·모델·데이터 JSON 생성기 (전부 자체 제작, 외부 그림 없음).
+실행: python3 tools/make_assets.py  (syrette 폴더에서) → res/ 아래에 파일을 씀.
+"""
+import json, math, os, random, struct, subprocess, wave
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "res")
+A = os.path.join(ROOT, "assets", "syrette")
+D = os.path.join(ROOT, "data")
+
+TYPES = [  # id, tier, color  (InjectorType.java와 같게)
+    ("first_aid", 2, 0xD83A3A), ("antidote", 2, 0x5BC85B), ("vaccine", 2, 0xE8E070), ("endurance", 2, 0xE0A040),
+    ("painkiller", 3, 0xF0F0F0), ("stimulant", 3, 0x40B8F0), ("cleanse", 3, 0x70F0D8), ("mana", 3, 0x6A5CF0),
+    ("combat", 4, 0xB01C2C), ("strong_stimulant", 4, 0x2060F0), ("berserk", 4, 0xF05020), ("focus", 4, 0xC040E0),
+    ("regen", 5, 0xF070B0),
+]
+TIER_CAP = {2: (150, 155, 160), 3: (70, 130, 200), 4: (200, 150, 40), 5: (170, 70, 200)}
+
+
+def w(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def rgb(c):
+    return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
+
+
+def dist_seg(px, py, ax, ay, bx, by):
+    vx, vy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)))
+    cx, cy = ax + t * vx, ay + t * vy
+    return math.hypot(px - cx, py - cy), t
+
+
+def syringe(liquid, cap, liquid_layer_only=False, body_only=False):
+    """16x16 주사기: 왼쪽 아래 누름대 → 오른쪽 위 바늘(바닐라 도구처럼 대각선)"""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    A0, B0 = (5.0, 10.0), (10.6, 4.4)  # 몸통 축
+    for y in range(16):
+        for x in range(16):
+            cx, cy = x + 0.5, y + 0.5
+            d, t = dist_seg(cx, cy, *A0, *B0)
+            if d <= 2.05:
+                if d > 1.3:   # 테두리(유리)
+                    c = (60, 66, 74, 255)
+                elif t < 0.12:  # 몸통 끝 마개
+                    c = (110, 116, 124, 255)
+                else:          # 안쪽: 액체(앞 75%) / 빈 유리
+                    c = (*liquid, 255) if t < 0.78 else (200, 225, 235, 170)
+                if liquid_layer_only:
+                    if d <= 1.3 and 0.12 <= t < 0.78:
+                        px[x, y] = (255, 255, 255, 255)
+                    continue
+                if body_only and d <= 0.95 and 0.12 <= t < 0.78:
+                    c = (200, 225, 235, 170)
+                px[x, y] = c
+    if liquid_layer_only:
+        return img
+    # 바늘
+    for (x, y) in [(11, 4), (12, 3), (13, 2), (14, 1)]:
+        px[x, y] = (205, 210, 215, 255)
+    px[14, 1] = (240, 240, 245, 255)
+    # 손잡이 날개(몸통 끝에 수직)
+    for (x, y) in [(3, 9), (4, 9), (6, 12), (6, 11)]:
+        px[x, y] = (70, 76, 84, 255)
+    # 누름대 막대 + 끝 마개(티어 색)
+    for (x, y) in [(4, 11), (3, 12)]:
+        px[x, y] = (150, 156, 164, 255)
+    for (x, y) in [(1, 13), (2, 13), (2, 14), (3, 14), (1, 12)]:
+        px[x, y] = (*cap, 255)
+    # 유리 반짝임
+    px[8, 6] = (255, 255, 255, 200)
+    return img
+
+
+def case_img(big):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    x0, y0, x1, y1 = (1, 3, 14, 13) if big else (2, 4, 13, 12)
+    body = (52, 70, 58) if big else (70, 74, 82)
+    edge = (26, 34, 28) if big else (34, 36, 42)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            e = x in (x0, x1) or y in (y0, y1)
+            px[x, y] = (*(edge if e else body), 255)
+    for x in range(x0 + 1, x1):  # 뚜껑 줄
+        px[x, y0 + 2] = (*edge, 255)
+    for x in range(6, 10):  # 손잡이
+        px[x, y0 - 1] = (*edge, 255)
+    px[6, y0 - 2] = px[9, y0 - 2] = (*edge, 255)
+    for x in range(7, 9):
+        px[x, y0 - 2] = (*edge, 255)
+    cx, cy = (x0 + x1) // 2, (y0 + 3 + y1) // 2  # 흰 바탕 빨간 십자
+    for y in range(cy - 2, cy + 3):
+        for x in range(cx - 2, cx + 3):
+            px[x, y] = (235, 235, 235, 255)
+    for d in range(-1, 2):
+        px[cx + d, cy] = (210, 40, 40, 255)
+        px[cx, cy + d] = (210, 40, 40, 255)
+    if big:
+        for x in (x0 + 2, x1 - 2):  # 큰 케이스: 옆 띠
+            for y in range(y0 + 3, y1):
+                px[x, y] = (*edge, 255)
+    return img
+
+
+def slot_icon():
+    img = syringe((0, 0, 0), (0, 0, 0)).convert("LA")
+    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    src, dst = img.load(), out.load()
+    for y in range(16):
+        for x in range(16):
+            if src[x, y][1] > 0:
+                dst[x, y] = (139, 139, 139, 110)
+    return out
+
+
+def effect_icon(color, shape):
+    img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    px = img.load()
+    c = (*rgb(color), 255)
+    dark = tuple(max(0, v - 90) for v in rgb(color)) + (255,)
+    for y in range(18):
+        for x in range(18):
+            dx, dy = x - 8.5, y - 8.5
+            r = math.hypot(dx, dy)
+            on = False
+            if shape == "drop":
+                on = (r < 5.5 and dy > -2) or (abs(dx) < (dy + 8) * 0.45 and -7 <= dy <= -1)
+            elif shape == "bolt":
+                on = abs((x - 9) + (y - 9) * 0.5) < 2 and 2 <= y <= 15
+            elif shape == "shield":
+                on = abs(dx) < 6 - max(0, dy) * 0.6 and -6 <= dy <= 7
+            elif shape == "eye":
+                on = abs(dy) < 4 - abs(dx) * 0.4 and abs(dx) < 8
+            elif shape == "flame":
+                on = r < 6 and dy > -6 or (abs(dx) < 2 and -8 < dy < -4)
+            elif shape == "cross":
+                on = (abs(dx) < 2 and abs(dy) < 7) or (abs(dy) < 2 and abs(dx) < 7)
+            else:
+                on = r < 6.5
+            if on:
+                px[x, y] = c
+    # 테두리
+    for y in range(18):
+        for x in range(18):
+            if px[x, y][3] == 0 and any(0 <= x + a < 18 and 0 <= y + b < 18 and px[x + a, y + b][3] == 255 and px[x + a, y + b] != dark
+                                        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[x, y] = dark
+    return img
+
+
+def make_sound(path):
+    """주사 소리: 짧은 '딸깍' + 압축 공기 '쉬익' (합성)"""
+    sr = 44100
+    n = int(sr * 0.42)
+    rnd = random.Random(7)
+    s = []
+    lp = 0.0
+    for i in range(n):
+        t = i / sr
+        v = 0.0
+        if t < 0.012:  # 딸깍
+            v += math.sin(2 * math.pi * 2400 * t) * (1 - t / 0.012) * 0.7
+        if 0.05 < t:   # 쉬익(걸러진 잡음, 점점 작게)
+            noise = rnd.uniform(-1, 1)
+            lp += (noise - lp) * 0.35
+            env = min(1.0, (t - 0.05) / 0.03) * math.exp(-(t - 0.05) * 7)
+            v += lp * env * 0.55
+        s.append(max(-1, min(1, v)))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    wav = path.replace(".ogg", ".wav")
+    with wave.open(wav, "wb") as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr)
+        f.writeframes(b"".join(struct.pack("<h", int(x * 32000)) for x in s))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "4", path], check=True)
+    os.remove(wav)
+
+
+def item_model(name, layers):
+    m = {"parent": "minecraft:item/generated", "textures": {f"layer{i}": t for i, t in enumerate(layers)}}
+    w(os.path.join(A, "models", "item", name + ".json"), m)
+
+
+def main():
+    tex = os.path.join(A, "textures")
+    os.makedirs(os.path.join(tex, "item"), exist_ok=True)
+    # 빈 주사기
+    syringe((200, 225, 235), TIER_CAP[2], body_only=True).save(os.path.join(tex, "item", "empty_syringe.png"))
+    item_model("empty_syringe", ["syrette:item/empty_syringe"])
+    for tid, tier, col in TYPES:
+        syringe(rgb(col), TIER_CAP[tier]).save(os.path.join(tex, "item", tid + "_injector.png"))
+        item_model(tid + "_injector", [f"syrette:item/{tid}_injector"])
+    # 포션 주사기: 0층 몸통(빈 유리) + 1층 액체(흰색, 포션 색으로 칠함)
+    syringe((200, 225, 235), (120, 90, 160), body_only=True).save(os.path.join(tex, "item", "potion_injector.png"))
+    syringe((255, 255, 255), (0, 0, 0), liquid_layer_only=True).save(os.path.join(tex, "item", "potion_injector_liquid.png"))
+    item_model("potion_injector", ["syrette:item/potion_injector", "syrette:item/potion_injector_liquid"])
+    case_img(False).save(os.path.join(tex, "item", "injector_case.png"))
+    case_img(True).save(os.path.join(tex, "item", "large_injector_case.png"))
+    item_model("injector_case", ["syrette:item/injector_case"])
+    item_model("large_injector_case", ["syrette:item/large_injector_case"])
+    os.makedirs(os.path.join(tex, "slot"), exist_ok=True)
+    slot_icon().save(os.path.join(tex, "slot", "injector_case.png"))
+    os.makedirs(os.path.join(tex, "mob_effect"), exist_ok=True)
+    for name, col, shape in [("painkiller", 0xE0E0E0, "shield"), ("stimulant", 0x40B8F0, "bolt"), ("berserk", 0xF05020, "flame"),
+                             ("focus", 0xC040E0, "eye"), ("endurance", 0xE0A040, "drop"), ("immunized", 0xE8E070, "shield"),
+                             ("mana_surge", 0x6A5CF0, "drop")]:
+        effect_icon(col, shape).save(os.path.join(tex, "mob_effect", name + ".png"))
+    # 소리
+    make_sound(os.path.join(A, "sounds", "inject.ogg"))
+    w(os.path.join(A, "sounds.json"), {"inject": {"subtitle": "subtitles.syrette.inject", "sounds": ["syrette:inject"]}})
+
+    # ---------------- 데이터
+    ids = [f"syrette:{t[0]}_injector" for t in TYPES]
+    w(os.path.join(D, "syrette", "tags", "item", "injectors.json"), {"values": ids + ["syrette:potion_injector"]})
+    for tier in (2, 3, 4, 5):
+        w(os.path.join(D, "syrette", "tags", "item", f"tier_{tier}.json"),
+          {"values": [f"syrette:{t[0]}_injector" for t in TYPES if t[1] == tier]})
+    w(os.path.join(D, "syrette", "tags", "item", "cases.json"), {"values": ["syrette:injector_case", "syrette:large_injector_case"]})
+    w(os.path.join(D, "curios", "tags", "item", "injector_case.json"), {"values": ["#syrette:cases"]})
+    w(os.path.join(D, "syrette", "curios", "slots", "injector_case.json"),
+      {"size": 1, "order": 185, "icon": "syrette:slot/injector_case", "validators": ["curios:tag"]})
+    w(os.path.join(D, "syrette", "curios", "entities", "injector_case.json"), {"entities": ["player"], "slots": ["injector_case"]})
+    # 해금 표(약리학 1~3) — 기본은 설정 접두사가 비어 있어 아무것도 안 막음
+    w(os.path.join(D, "syrette", "syrette_unlock", "pharma.json"), {
+        "1": ["syrette:painkiller_injector", "syrette:stimulant_injector", "syrette:cleanse_injector", "syrette:mana_injector"],
+        "2": ["syrette:combat_injector", "syrette:strong_stimulant_injector"],
+        "3": ["syrette:berserk_injector", "syrette:focus_injector", "syrette:large_injector_case"],
+    })
+    recipes()
+
+
+def rcp(name, data, mod=None):
+    if mod:
+        data["neoforge:conditions"] = [{"type": "neoforge:mod_loaded", "modid": mod}]
+    w(os.path.join(D, "syrette", "recipe", name + ".json"), data)
+
+
+def shapeless(out, items, count=1):
+    return {"type": "minecraft:crafting_shapeless", "category": "misc",
+            "ingredients": [{"item": i} if not i.startswith("#") else {"tag": i[1:]} for i in items],
+            "result": {"id": out, "count": count}}
+
+
+def recipes():
+    # 임시 제작법(5단계 밸런스에서 바꿈). 바닐라 재료만 씀
+    S = "syrette:empty_syringe"
+    rcp("empty_syringe", {"type": "minecraft:crafting_shaped", "category": "misc",
+                          "pattern": ["  N", " G ", "I  "],
+                          "key": {"N": {"item": "minecraft:iron_nugget"}, "G": {"item": "minecraft:glass_pane"}, "I": {"item": "minecraft:iron_ingot"}},
+                          "result": {"id": S, "count": 4}})
+    table = {
+        "first_aid": ["minecraft:glistering_melon_slice", "minecraft:paper"],
+        "antidote": ["minecraft:milk_bucket"],
+        "vaccine": ["minecraft:rotten_flesh", "minecraft:glistering_melon_slice"],
+        "endurance": ["minecraft:sugar", "minecraft:bread"],
+        "painkiller": ["minecraft:poppy", "minecraft:glowstone_dust"],
+        "stimulant": ["minecraft:sugar", "minecraft:redstone"],
+        "cleanse": ["minecraft:milk_bucket", "minecraft:glowstone_dust"],
+        "mana": ["minecraft:lapis_lazuli", "minecraft:amethyst_shard"],
+        "combat": ["minecraft:golden_apple", "minecraft:iron_ingot"],
+        "berserk": ["minecraft:blaze_powder", "minecraft:nether_wart", "minecraft:rabbit_foot"],
+        "focus": ["minecraft:ender_pearl", "minecraft:glowstone_dust", "minecraft:spider_eye"],
+        "regen": ["minecraft:ghast_tear", "minecraft:golden_apple", "minecraft:glistering_melon_slice"],
+    }
+    for tid, extra in table.items():
+        rcp(tid + "_injector", shapeless(f"syrette:{tid}_injector", [S] + extra), "irons_spellbooks" if tid == "mana" else None)
+    rcp("strong_stimulant_injector", shapeless("syrette:strong_stimulant_injector",
+                                               ["syrette:stimulant_injector", "minecraft:blaze_powder", "minecraft:redstone"]))
+    rcp("potion_injector", {"type": "syrette:potion_injector", "category": "misc"})
+    rcp("injector_case", {"type": "minecraft:crafting_shaped", "category": "equipment",
+                          "pattern": ["LIL", "LSL", "LLL"],
+                          "key": {"L": {"item": "minecraft:leather"}, "I": {"item": "minecraft:iron_ingot"}, "S": {"item": S}},
+                          "result": {"id": "syrette:injector_case", "count": 1}})
+    rcp("large_injector_case", {"type": "minecraft:crafting_shaped", "category": "equipment",
+                                "pattern": ["ICI", "GXG", "III"],
+                                "key": {"I": {"item": "minecraft:iron_ingot"}, "C": {"item": "syrette:injector_case"},
+                                        "G": {"item": "minecraft:gold_ingot"}, "X": {"item": "minecraft:chest"}},
+                                "result": {"id": "syrette:large_injector_case", "count": 1}})
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,8 @@
+{
+  "inject": {
+    "subtitle": "subtitles.syrette.inject",
+    "sounds": [
+      "syrette:inject"
+    ]
+  }
+}

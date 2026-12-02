@@ -1,0 +1,120 @@
+package syrette;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.*;
+
+/**
+ * 효과 중 속성만으로 안 되는 것들(이벤트로 처리) + 효과 지우기 도우미.
+ * 진통제: 받는 피해 ×0.8 / 집중: 내가 쏜 투사체(총알 포함) 피해 ×1.2 / 면역(백신): 감염 계열 효과가 안 걸림
+ * 지구력: 배고픔 소모(exhaustion) 절반 / 마나 주사: Iron's Spells 마나 회복 속성 +300% (그 모드가 있을 때만)
+ */
+public final class Effects {
+    private static final Map<UUID, Float> LAST_EXHAUSTION = new HashMap<>();
+    private static final ResourceLocation MANA_MOD = ResourceLocation.fromNamespaceAndPath(Syrette.ID, "mana_surge");
+    private static final ResourceLocation MANA_REGEN = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "mana_regen");
+
+    private Effects() {}
+
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener(LivingIncomingDamageEvent.class, Effects::onDamage);
+        NeoForge.EVENT_BUS.addListener(MobEffectEvent.Applicable.class, Effects::onApplicable);
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, Effects::onTick);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> LAST_EXHAUSTION.remove(e.getEntity().getUUID()));
+    }
+
+    static String keyOf(Holder<MobEffect> h) {
+        ResourceLocation k = BuiltInRegistries.MOB_EFFECT.getKey(h.value());
+        return k == null ? "" : k.toString().toLowerCase(Locale.ROOT);
+    }
+
+    static boolean matches(Holder<MobEffect> h, List<String> keywords) {
+        String k = keyOf(h);
+        for (String w : keywords) if (k.contains(w)) return true;
+        return false;
+    }
+
+    /** 이름에 키워드가 들어간 효과 지우기. 지운 개수 */
+    public static int removeMatching(LivingEntity e, List<String> keywords, boolean anyCategory) {
+        int n = 0;
+        for (MobEffectInstance i : new ArrayList<>(e.getActiveEffects())) {
+            if (!matches(i.getEffect(), keywords)) continue;
+            if (!anyCategory && i.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL) continue;
+            if (e.removeEffect(i.getEffect())) { n++; Log.debug("효과 지움 " + keyOf(i.getEffect())); }
+        }
+        return n;
+    }
+
+    public static int removeAllHarmful(LivingEntity e) {
+        int n = 0;
+        for (MobEffectInstance i : new ArrayList<>(e.getActiveEffects())) {
+            if (i.getEffect().value().getCategory() == MobEffectCategory.HARMFUL && e.removeEffect(i.getEffect())) n++;
+        }
+        return n;
+    }
+
+    private static void onDamage(LivingIncomingDamageEvent e) {
+        LivingEntity t = e.getEntity();
+        float before = e.getAmount();
+        if (t.hasEffect(ModEffects.PAINKILLER)) e.setAmount(e.getAmount() * 0.8f);
+        if (e.getSource().getEntity() instanceof LivingEntity a && a.hasEffect(ModEffects.FOCUS)
+                && e.getSource().getDirectEntity() != null && e.getSource().getDirectEntity() != a) {
+            e.setAmount(e.getAmount() * 1.2f);
+        }
+        if (before != e.getAmount()) Log.debug("피해 " + before + " → " + e.getAmount() + " (" + t.getName().getString() + ")");
+    }
+
+    private static void onApplicable(MobEffectEvent.Applicable e) {
+        if (!e.getEntity().hasEffect(ModEffects.IMMUNIZED)) return;
+        Holder<MobEffect> h = e.getEffectInstance().getEffect();
+        if (matches(h, Cfg.infectionKeywords())) {
+            e.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            Log.debug("면역: " + keyOf(h) + " 막음");
+        }
+    }
+
+    private static void onTick(PlayerTickEvent.Post e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        // 지구력: 이번 틱에 늘어난 exhaustion을 절반으로
+        FoodData fd = p.getFoodData();
+        float cur = fd.getExhaustionLevel();
+        Float last = LAST_EXHAUSTION.get(p.getUUID());
+        if (p.hasEffect(ModEffects.ENDURANCE) && last != null && cur > last) {
+            cur = last + (cur - last) * 0.5f;
+            fd.setExhaustion(cur);
+        }
+        LAST_EXHAUSTION.put(p.getUUID(), cur);
+        if (p.tickCount % 10 == 0) manaSurge(p);
+    }
+
+    /** 마나 주사: 효과가 있는 동안 irons_spellbooks:mana_regen 에 +300% 수정치 */
+    private static void manaSurge(Player p) {
+        Optional<Holder.Reference<Attribute>> h = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceKey.create(Registries.ATTRIBUTE, MANA_REGEN));
+        if (h.isEmpty()) return;
+        AttributeInstance ai = p.getAttribute(h.get());
+        if (ai == null) return;
+        boolean want = p.hasEffect(ModEffects.MANA_SURGE);
+        boolean has = ai.hasModifier(MANA_MOD);
+        if (want && !has) ai.addTransientModifier(new AttributeModifier(MANA_MOD, 3.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        else if (!want && has) ai.removeModifier(MANA_MOD);
+    }
+}

@@ -1,0 +1,133 @@
+package syrette.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Matrix4f;
+import syrette.CaseInjection;
+
+import java.util.List;
+
+/**
+ * 케이스 휠(원형). 휠 키를 꾹 누르면 열리고, 마우스를 움직인 방향의 칸을 고름 → 키를 떼거나 클릭하면 그 주사를 놓기 시작.
+ * 가운데에서 떼면 그냥 닫힘(주사 중이었으면 취소). 게임은 멈추지 않음.
+ * (모양·고르는 방식은 thecity_compat 0.5.1 탄 고르기 휠과 같은 코드, 같은 저자)
+ */
+public class WheelScreen extends Screen {
+    private static final float INNER = 34f, OUTER = 92f, DEAD = 18f;
+    private final List<ItemStack> contents;
+    private final List<Integer> slots;
+    private final boolean busy;
+    private int hover = -1;
+
+    WheelScreen(List<ItemStack> contents, List<Integer> slots, boolean busy) {
+        super(Component.translatable("screen.syrette.wheel"));
+        this.contents = contents;
+        this.slots = slots;
+        this.busy = busy;
+    }
+
+    private int n() { return slots.size(); }
+    private double angleOf(int i) { return -Math.PI / 2 + i * 2 * Math.PI / n(); }
+
+    private int pick(double mx, double my) {
+        if (n() == 0) return -1;
+        double dx = mx - this.width / 2.0, dy = my - this.height / 2.0;
+        if (dx * dx + dy * dy < DEAD * DEAD) return -1;
+        double a = Math.atan2(dy, dx) + Math.PI / 2 + Math.PI / n();
+        a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        return (int) (a / (2 * Math.PI / n())) % n();
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+        g.fill(0, 0, this.width, this.height, 0x40000000);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g, mx, my, pt);
+        float cx = this.width / 2f, cy = this.height / 2f;
+        hover = pick(mx, my);
+        int n = n();
+        if (n > 0) {
+            double step = 2 * Math.PI / n;
+            Matrix4f m = g.pose().last().pose();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            for (int i = 0; i < n; i++) {
+                double a0 = angleOf(i) - step / 2 + 0.015, a1 = angleOf(i) + step / 2 - 0.015;
+                sector(m, cx, cy, INNER, i == hover ? OUTER + 6 : OUTER, a0, a1, i == hover ? 0xB0E8E8E8 : 0xA0181C22);
+            }
+            RenderSystem.disableBlend();
+            for (int i = 0; i < n; i++) {
+                double a = angleOf(i);
+                float r = (INNER + OUTER) / 2f + (i == hover ? 3 : 0);
+                int ix = (int) (cx + Math.cos(a) * r) - 8, iy = (int) (cy + Math.sin(a) * r) - 12;
+                ItemStack s = contents.get(slots.get(i));
+                g.renderItem(s, ix, iy);
+                String cnt = String.valueOf(s.getCount());
+                g.drawString(this.font, cnt, ix + 8 - this.font.width(cnt) / 2, iy + 18, i == hover ? 0xFF202020 : 0xFFFFFFFF, i != hover);
+            }
+        }
+        if (hover >= 0) {
+            ItemStack s = contents.get(slots.get(hover));
+            g.drawCenteredString(this.font, this.font.plainSubstrByWidth(s.getHoverName().getString(), 180), (int) cx, (int) (cy + OUTER + 12), 0xFFFFFFFF);
+        } else if (busy) {
+            g.drawCenteredString(this.font, Component.translatable("screen.syrette.wheel.cancel"), (int) cx, (int) cy - 4, 0xFFFF9090);
+        }
+    }
+
+    private static void sector(Matrix4f m, float cx, float cy, float r0, float r1, double a0, double a1, int argb) {
+        int segs = Math.max(4, (int) Math.ceil((a1 - a0) / 0.08));
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        for (int s = 0; s <= segs; s++) {
+            double a = a0 + (a1 - a0) * s / segs;
+            float c = (float) Math.cos(a), sn = (float) Math.sin(a);
+            b.addVertex(m, cx + c * r1, cy + sn * r1, 0).setColor(argb);
+            b.addVertex(m, cx + c * r0, cy + sn * r0, 0).setColor(argb);
+        }
+        MeshData md = b.build();
+        if (md != null) BufferUploader.drawWithShader(md);
+    }
+
+    private void choose() {
+        int h = hover;
+        onClose();
+        if (h >= 0) PacketDistributor.sendToServer(new CaseInjection.UseSlot(slots.get(h)));
+        else if (busy) PacketDistributor.sendToServer(new CaseInjection.UseSlot(-1));
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (ClientSetup.WHEEL.matchesMouse(button)) return true;
+        hover = pick(mx, my);
+        choose();
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (ClientSetup.WHEEL.matchesMouse(button)) { hover = pick(mx, my); choose(); return true; }
+        return super.mouseReleased(mx, my, button);
+    }
+
+    @Override
+    public boolean keyReleased(int key, int scan, int mods) {
+        if (ClientSetup.WHEEL.matches(key, scan)) { choose(); return true; }
+        return super.keyReleased(key, scan, mods);
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+}

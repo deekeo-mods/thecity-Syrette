@@ -1,0 +1,8 @@
+{
+  "values": [
+    "syrette:painkiller_injector",
+    "syrette:stimulant_injector",
+    "syrette:cleanse_injector",
+    "syrette:mana_injector"
+  ]
+}

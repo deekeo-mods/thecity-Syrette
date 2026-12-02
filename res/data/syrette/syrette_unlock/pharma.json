@@ -1,0 +1,17 @@
+{
+  "1": [
+    "syrette:painkiller_injector",
+    "syrette:stimulant_injector",
+    "syrette:cleanse_injector",
+    "syrette:mana_injector"
+  ],
+  "2": [
+    "syrette:combat_injector",
+    "syrette:strong_stimulant_injector"
+  ],
+  "3": [
+    "syrette:berserk_injector",
+    "syrette:focus_injector",
+    "syrette:large_injector_case"
+  ]
+}

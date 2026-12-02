@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "syrette:item/potion_injector",
+    "layer1": "syrette:item/potion_injector_liquid"
+  }
+}

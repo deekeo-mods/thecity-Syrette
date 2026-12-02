@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/Dev-D-CHO/thecity-mods/issues"
+
+[[mods]]
+modId = "syrette"
+version = "0.1.0"
+displayName = "Syrette"
+authors = "D"
+description = '''Syringes and medicine: 13 injectors, potion-to-injector crafting, injector cases with a radial wheel and their own Curios slot, and drug tolerance.'''
+
+[[dependencies.syrette]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.syrette]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.syrette]]
+modId = "curios"
+type = "optional"
+versionRange = "[9,)"
+ordering = "NONE"
+side = "BOTH"

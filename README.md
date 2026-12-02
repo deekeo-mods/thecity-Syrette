@@ -1,0 +1,42 @@
+# Syrette
+
+주사기·의약품 모드 (Minecraft 1.21.1 · NeoForge 21.1, MIT). the city 모드팩용이지만 단독으로도 씀.
+주사기 13종 · 포션 → 주사기 · 케이스(전용 Curios 칸·휠) · 약물 내성 · 제작 해금 표(기본 꺼짐).
+애드온 Frayed가 `Inject.Pre/Post` 이벤트에 붙음. 변경 기록은 `CHANGELOG.md`.
+
+## 파일 안내
+
+| 파일 | 역할 |
+|---|---|
+| `Syrette` | 시작점. 등록·각 기능 init |
+| `Cfg` | 설정 `config/syrette.properties` (debug, unlock_tag_prefix, 효과 이름 키워드, 내성 수치) |
+| `InjectorType` | 주사기 13종 정의(티어·계열·사용 시간·색)와 효과 |
+| `InjectorItem` · `PotionInjectorItem` | 손에 든 주사기 사용(우클릭 꾹) |
+| `PotionInjectorRecipe` | 빈 주사기 + 마시는 포션 → 포션 주사기(효과·시간 그대로, 병 돌려줌) |
+| `CaseItem` | 케이스 6칸/9칸, 칸당 16개, 번들처럼 우클릭 넣기·빼기 |
+| `CaseFinder` · `compat/CuriosHook` | 케이스 찾기: Curios `injector_case` 칸 → 왼손 → 인벤토리 |
+| `CaseInjection` | 휠로 고른 주사(서버가 사용 시간 뒤에 놓음) + 패킷 |
+| `Inject` | 주사 한 번(효과·내성·소리). `Inject.Pre`(취소 가능)·`Inject.Post` 이벤트 = 애드온(Frayed) 연결점 |
+| `Tolerance` | 약물 내성(계열별, 시간 따라 줄어듦, 죽으면 0) |
+| `ModEffects` · `Effects` | 상태 효과 7종과 이벤트 처리 |
+| `ModAttributes` | `syrette:use_speed` · `tolerance_decay` · `tolerance_cap` (퍽이 코드 없이 올림) |
+| `Unlock` | 제작 해금 표 `data/*/syrette_unlock/*.json` (접두사 설정이 비면 꺼짐) |
+| `Commands` | `/syrette tolerance [reset]`, `/syrette rank` |
+| `client/ClientSetup` · `client/WheelScreen` | 휠 키(기본 H), 꽂기 모션, 진행 막대, 포션 색, 진통제·집중 화면 효과 |
+
+데이터: 태그 `syrette:injectors` · `tier_2`~`tier_5` · `cases`, Curios 칸 `injector_case`, 해금 표 `syrette_unlock/pharma.json`.
+
+## 빌드 (Gradle 없이 javac)
+1. 컴파일용 jar를 한 폴더에 모음(jar에 넣지 않음). D PC `curseforge\minecraft\Install\libraries`와 인스턴스 `mods`에서:
+   `client-1.21.1-20240808.144430-srg.jar`(이름은 srg지만 모장 이름), `neoforge-21.1.265-client.jar`, `neoforge-21.1.265-universal.jar`,
+   `bus-8.0.5`, `loader-4.0.45`, `mergetool-2.0.0-api`, brigadier 1.3.10, datafixerupper 8.0.16, authlib 6.0.54, logging 1.2.7,
+   guava 32.1.2, netty buffer·common·transport·codec 4.1.97, fastutil 8.5.12, slf4j-api 2.0.9, joml 1.10.5, commons-lang3 3.14.0,
+   `curios-neoforge-9.6.1-1.21.1.jar`
+   (gson은 폴더가 깊어 못 가져옴 → JSON은 자체 파서 JsonLite)
+2. `./build.sh <jar 폴더>` → `syrette-<버전>.jar`
+3. 그림·소리·데이터 JSON은 `tools/make_assets.py`로 다시 만들 수 있음(PIL·ffmpeg 필요)
+
+## 규칙
+- 버전을 올리면 `res/META-INF/neoforge.mods.toml` version, `Syrette.VERSION`, CHANGELOG를 같이 고침
+- 다른 모드는 선택 연동(없어도 안 튕김). Curios·Iron's Spells는 있을 때만
+- 외부 그림·소리·이름을 넣지 않음(출처 규칙: 프로젝트 문서 `새모드-출처-규칙`). 참고한 코드는 `THIRD_PARTY_NOTICES`에
