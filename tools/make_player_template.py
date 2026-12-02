@@ -22,12 +22,23 @@ BONES = [
     ("leftLeg", [-1.9, 12, 0], [-3.9, 0, -2], [4, 12, 4], [16, 48]),
 ]
 
-# 시작용 주사 동작(대충 잡은 값 — Blockbench에서 고치는 게 목적). 시간(초): [x, y, z] 회전(도)
+# 시작용 주사 동작(0.6.6, D 요청 B안): 흐름만 TaCZ 장비팩 Med Injector 'use'(1.92초)를 참고 — 숫자는 우리 것.
+# 최종 자세는 D가 만든 시험 애니메이션 값(파일 좌표: 오른팔 안쪽 = y 음수, 왼팔 안쪽 = y 양수).
+# 0~0.25 두 팔 올림 → 0.29 뚜껑 톡 → 0.38 뒤로 살짝 → 0.5 찌르기(조금 지나침) → 0.6 자리 → 0.875 꾹 누름
+# → 1.375까지 버팀 → 1.5 뽑기 → 1.92 내림. 시간(초): [x, y, z] 회전(도)
 START_ANIM = {
-    "leftArm": {0.0: [0, 0, 0], 0.25: [-75, -30, 0], 1.0: [-75, -30, 0]},
-    "rightArm": {0.0: [0, 0, 0], 0.25: [-60, 20, 0], 0.5: [-75, 35, 0], 0.6: [-85, 40, 0], 1.0: [-85, 40, 0]},
+    "leftArm": {0.0: [0, 0, 0], 0.25: [-63, 32, 18], 1.45: [-63, 32, 18], 1.7: [-25, 10, 5], 1.92: [0, 0, 0]},
+    "rightArm": {0.0: [0, 0, 0], 0.2: [-45, -5, -5], 0.29: [-42, -2, -15], 0.38: [-55, -12, -8],
+                 0.5: [-66, -26, -14], 0.6: [-64, -24, -14], 0.875: [-66, -25, -14], 1.0: [-64, -24, -14],
+                 1.375: [-64, -24, -14], 1.5: [-50, -10, -5], 1.7: [-25, 0, 0], 1.92: [0, 0, 0]},
 }
-LENGTH = 1.0
+LENGTH = 1.92
+# D가 처음 만든 시험 애니메이션(보관용, 이름에 inject가 없어서 게임은 안 씀)
+D_TEST = {
+    "leftArm": {0.0: [0, 0, 0], 0.85: [-63.3185, 32.4029, 18.2031]},
+    "rightArm": {0.0: [0, 0, 0], 0.1: [-37.5, 0, 0], 0.2: [-36.5453, -9.0652, -12.0011], 0.4: [-43.1675, -9.0652, -12.0011],
+                 0.75: [-64.0357, -24.2447, -14.2992]},
+}
 ANIM_NAME = "animation.player.inject"
 
 
@@ -106,13 +117,15 @@ def main():
         bu = U(); bone_uuid[name] = bu
         outliner.append({"name": name, "origin": pivot, "color": 0, "uuid": bu, "export": True, "mirror_uv": False,
                          "isOpen": True, "locked": False, "visibility": True, "autouv": 0, "children": children})
-    animators = {}
-    for bone, keys in START_ANIM.items():
-        kfs = []
-        for t, r in keys.items():
-            kfs.append({"channel": "rotation", "data_points": [{"x": str(r[0]), "y": str(r[1]), "z": str(r[2])}],
-                        "uuid": U(), "time": t, "color": -1, "interpolation": "linear"})
-        animators[bone_uuid[bone]] = {"name": bone, "type": "bone", "keyframes": kfs}
+    def animators_of(anim):
+        out = {}
+        for bone, keys in anim.items():
+            kfs = []
+            for t, r in keys.items():
+                kfs.append({"channel": "rotation", "data_points": [{"x": str(r[0]), "y": str(r[1]), "z": str(r[2])}],
+                            "uuid": U(), "time": t, "color": -1, "interpolation": "linear"})
+            out[bone_uuid[bone]] = {"name": bone, "type": "bone", "keyframes": kfs}
+        return out
     bb = {
         "meta": {"format_version": "4.10", "model_format": "bedrock", "box_uv": False},
         "name": "syrette_player", "model_identifier": "syrette_player",
@@ -126,14 +139,17 @@ def main():
                       "frame_order": "", "frame_interpolate": False, "visible": True, "internal": True,
                       "saved": False, "uuid": U(), "relative_path": "", "source": tex_src}],
         "animations": [{"uuid": U(), "name": ANIM_NAME, "loop": "hold", "override": False, "length": LENGTH,
-                        "snapping": 20, "selected": True, "anim_time_update": "", "blend_weight": "",
-                        "start_delay": "", "loop_delay": "", "animators": animators}],
+                        "snapping": 24, "selected": True, "anim_time_update": "", "blend_weight": "",
+                        "start_delay": "", "loop_delay": "", "animators": animators_of(START_ANIM)},
+                       {"uuid": U(), "name": "animation.player.d_test", "loop": "hold", "override": False, "length": 0.85,
+                        "snapping": 20, "selected": False, "anim_time_update": "", "blend_weight": "",
+                        "start_delay": "", "loop_delay": "", "animators": animators_of(D_TEST)}],
     }
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "syrette_player.bbmodel"), "w", encoding="utf-8") as f:
         json.dump(bb, f, indent=1)
     # 게임이 읽는 파일(= Blockbench의 '애니메이션 내보내기' 결과와 같은 모양)
-    bones = {b: {"rotation": {f"{t:.2f}": r for t, r in keys.items()}} for b, keys in START_ANIM.items()}
+    bones = {b: {"rotation": {str(t): r for t, r in keys.items()}} for b, keys in START_ANIM.items()}
     anim = {"format_version": "1.8.0", "animations": {ANIM_NAME: {"loop": "hold_on_last_frame", "animation_length": LENGTH, "bones": bones}}}
     with open(os.path.join(OUT, "inject.animation.json"), "w", encoding="utf-8") as f:
         json.dump(anim, f, indent=1)

@@ -1,5 +1,9 @@
 # Syrette 변경 기록
 
+## 0.6.6 (덧붙임)
+- 기본 주사 애니메이션을 새 시작판으로(1.92초: 올림 → 뚜껑 → 찌르기 → 누름 → 뽑기 → 내림). 흐름만 TaCZ 장비팩 Med Injector 참고, 숫자는 직접. 최종 자세는 D 시험판 값.
+- Blockbench 틀에 D 시험판을 animation.player.d_test로 보관.
+
 ## 0.6.6
 - D가 만든 Blockbench 주사 애니메이션(시험판)을 jar 안에 넣음(assets/syrette/player_animations/inject.animation.json). 리소스팩을 안 켜도 Player Animator 동작이 나옴 — 리소스팩이 꺼져 있어 예전 모션(오른팔 없이 펜만)이 나오던 것.
 
