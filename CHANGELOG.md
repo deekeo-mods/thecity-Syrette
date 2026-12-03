@@ -1,5 +1,10 @@
 # Syrette 변경 기록
 
+## 0.6.8
+- JEI: 포션 주사기 특수 제작법을 포션마다 보여 줌(빈 주사기 + 마시는 포션 → 포션 주사기). 보기용 — 실제 제작은 그대로.
+- (0.6.7 의료 주사는 D 요청으로 되돌려서 번호만 건너뜀)
+- 확인: 팩의 감염·출혈·독 효과 = More Potion Effects `virus`·`bleeding`·`highly_toxic` → 기본 키워드(virus / bleed / toxic)에 이미 걸림. 설정 안 바꿔도 됨.
+
 ## 0.6.6 (덧붙임)
 - 기본 주사 애니메이션을 새 시작판으로(1.92초: 올림 → 뚜껑 → 찌르기 → 누름 → 뽑기 → 내림). 흐름만 TaCZ 장비팩 Med Injector 참고, 숫자는 직접. 최종 자세는 D 시험판 값.
 - Blockbench 틀에 D 시험판을 animation.player.d_test로 보관.
