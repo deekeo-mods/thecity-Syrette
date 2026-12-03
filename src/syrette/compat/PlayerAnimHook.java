@@ -68,12 +68,8 @@ public final class PlayerAnimHook {
             if (layer == null) return false;
             int length = anim instanceof KeyframeAnimation ka ? Math.max(1, ka.endTick) : useTicks;
             IActualAnimation<?> a = anim.playAnimation();
-            if (syrette.client.FpAnim.available()) {
-                a.setFirstPersonMode(FirstPersonMode.DISABLED); // 1인칭은 Syrette가 1인칭 전용 애니메이션으로 그림(0.7.0)
-            } else {
-                a.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
-                a.setFirstPersonConfiguration(new FirstPersonConfiguration(true, true, true, false));
-            }
+            a.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
+            a.setFirstPersonConfiguration(new FirstPersonConfiguration(true, true, true, false));
             while (layer.size() > 0) layer.removeModifier(0);
             layer.addModifierBefore(new SpeedModifier(length / (float) Math.max(1, useTicks)));
             layer.setAnimation(a);

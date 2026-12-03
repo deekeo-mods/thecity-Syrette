@@ -69,7 +69,7 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
         AnimPreview.init();
         if (PANIM) syrette.compat.PlayerAnimHook.init();
-        modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> { e.registerReloadListener(new InjectAnim()); e.registerReloadListener(new FpAnim()); });
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener(new InjectAnim()));
         modBus.addListener(RegisterGuiLayersEvent.class, e ->
                 e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Syrette.ID, "case_progress"), (g, dt) -> drawProgress(g)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
@@ -189,12 +189,6 @@ public final class ClientSetup {
             pen = p.getMainHandItem();
             prog = AnimPreview.progress(pen);
         } else { idleHold(e, mc, p); return; }
-        if (FpAnim.available()) { // 0.7.0: 1인칭 전용 팔 애니메이션(Blockbench 팔 틀) — 오른손 차례에 팔 둘 + 주사기를 한 번에
-            e.setCanceled(true);
-            if (e.getHand() == InteractionHand.MAIN_HAND && !p.isInvisible())
-                FpAnim.render(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), p, pen, prog);
-            return;
-        }
         if (panimUsed) return; // Blockbench 애니메이션이 팔·펜을 그림
         e.setCanceled(true);
         if (p.isInvisible()) return;

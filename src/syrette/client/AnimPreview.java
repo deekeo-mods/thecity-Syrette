@@ -20,8 +20,7 @@ import static net.minecraft.commands.Commands.literal;
  * 화면 아래에 지금 t 값이 나옴. 파일을 고친 뒤 F3+T 하면 미리보기에도 바로 반영.
  */
 public final class AnimPreview {
-    static int mode; // 0 꺼짐, 1 반복, 2 멈춤, 3 Blockbench 한 번(bb)
-    static int bbTicks = 60;
+    static int mode; // 0 꺼짐, 1 반복, 2 멈춤
     static float speed = 1f, at = 0f;
     static long start;
 
@@ -45,10 +44,10 @@ public final class AnimPreview {
     private static int bb(int ticks) {
         var p = Minecraft.getInstance().player;
         if (p == null) return 0;
-        boolean pa = net.neoforged.fml.ModList.get().isLoaded("playeranimator") && syrette.compat.PlayerAnimHook.available();
-        if (!pa && !FpAnim.available()) { say("Blockbench 주사 애니메이션 파일을 못 찾음: assets/syrette/player_animations/ 안, 이름에 inject"); return 0; }
-        mode = 3; bbTicks = ticks; start = System.currentTimeMillis(); // 1인칭 전용 애니메이션도 같은 시간 동안
-        if (pa) syrette.compat.PlayerAnimHook.start(p, ticks);
+        if (!net.neoforged.fml.ModList.get().isLoaded("playeranimator")) { say("Player Animator 모드가 없음"); return 0; }
+        if (!syrette.compat.PlayerAnimHook.available()) { say("Blockbench 주사 애니메이션 파일을 못 찾음: assets/syrette/player_animations/ 안, 이름에 inject"); return 0; }
+        mode = 0;
+        syrette.compat.PlayerAnimHook.start(p, ticks);
         say("Blockbench 애니메이션 " + ticks + "틱(" + (ticks / 20f) + "초) 동안 틂 — F5로 3인칭에서도 보기");
         return 1;
     }
@@ -68,11 +67,6 @@ public final class AnimPreview {
     static float progress(ItemStack stack) {
         if (mode == 0 || !Inject.isInjector(stack)) return -1f;
         if (mode == 2) return at;
-        if (mode == 3) {
-            float tt = (System.currentTimeMillis() - start) / (bbTicks * 50f);
-            if (tt > 1f) { mode = 0; return -1f; }
-            return tt;
-        }
         float durMs = Inject.baseUseTicks(stack) * 50f / speed;
         float cycle = durMs * 1.4f; // 끝난 뒤 잠깐 멈췄다가 다시
         float tt = ((System.currentTimeMillis() - start) % (long) cycle) / durMs;
