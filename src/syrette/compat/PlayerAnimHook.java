@@ -92,7 +92,7 @@ public final class PlayerAnimHook {
                         for (Map.Entry<?, ?> k : keys.entrySet()) {
                             String key = String.valueOf(k.getKey());
                             try { key = String.valueOf(Double.parseDouble(key) * FINE); } catch (NumberFormatException ex) { /* 시간이 아닌 칸은 그대로 */ }
-                            nk.put(key, k.getValue());
+                            nk.put(key, smooth(k.getValue()));
                         }
                         nc.put(String.valueOf(c.getKey()), nk);
                     } else nc.put(String.valueOf(c.getKey()), c.getValue());
@@ -102,6 +102,26 @@ public final class PlayerAnimHook {
             a.put("bones", nb);
         }
         return a;
+    }
+
+    /**
+     * 0.6.11: Player Animator는 Blockbench가 내보낸 "시간": [x,y,z] 꼴 키프레임을 '멈춤(CONSTANT)'으로 읽어서
+     * 다음 키까지 자세가 그대로 있다가 뚝 바뀜(= 끊김의 진짜 원인). 직선(linear)으로 이어지게 바꿔 줌.
+     * Blockbench에서 Catmull-Rom 등을 고른 키({"post":..., "lerp_mode":...})는 그 값 그대로.
+     */
+    @SuppressWarnings("unchecked")
+    private static Object smooth(Object kv) {
+        if (kv instanceof java.util.List<?> l) {
+            Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("vector", l); m.put("easing", "linear");
+            return m;
+        }
+        if (kv instanceof Map<?, ?> km && !km.containsKey("lerp_mode") && !km.containsKey("easing")) {
+            Map<String, Object> m = new java.util.LinkedHashMap<>((Map<String, Object>) km);
+            m.put("lerp_mode", "linear");
+            return m;
+        }
+        return kv;
     }
 
     /** 주사 애니메이션 찾기(이름에 inject가 들어간 것) */
@@ -171,15 +191,17 @@ public final class PlayerAnimHook {
     static final class ClockModifier extends dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier {
         private final long start = System.nanoTime();
         private final double ticksPerSecond; // 애니메이션 틱(잘게 나눈 것) / 실제 초
+        private final int length;            // 끝에서 멈춤(끝난 뒤 기본 자세로 되돌아가는 구간은 안 틂)
         private int done;
         private float frac;
 
         ClockModifier(int animLength, int useTicks) {
             this.ticksPerSecond = animLength / Math.max(0.05, useTicks / 20.0);
+            this.length = animLength;
         }
 
         private void advance() {
-            double t = (System.nanoTime() - start) / 1e9 * ticksPerSecond;
+            double t = Math.min((System.nanoTime() - start) / 1e9 * ticksPerSecond, length - 0.001);
             int target = (int) t;
             while (done < target && anim != null && anim.isActive()) { super.tick(); done++; }
             frac = (float) (t - target);

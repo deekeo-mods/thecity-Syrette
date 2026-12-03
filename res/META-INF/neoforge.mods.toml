@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/Dev-D-CHO/thecity-mods/issues"
 
 [[mods]]
 modId = "syrette"
-version = "0.6.10"
+version = "0.6.11"
 displayName = "Syrette"
 authors = "D"
 description = '''Syringes and medicine: 13 injectors, potion-to-injector crafting, injector cases with a radial wheel and their own Curios slot, and drug tolerance.'''
