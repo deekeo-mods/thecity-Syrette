@@ -142,7 +142,7 @@ public final class PlayerAnimHook {
             a.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
             a.setFirstPersonConfiguration(new FirstPersonConfiguration(true, true, true, false));
             while (layer.size() > 0) layer.removeModifier(0);
-            layer.addModifierBefore(new SpeedModifier(length / (float) Math.max(1, useTicks)));
+            layer.addModifierBefore(new ClockModifier(length, useTicks));
             layer.setAnimation(a);
             playing = true;
             Log.debug("Blockbench 주사 애니메이션 시작: 길이 " + length + "틱 → " + useTicks + "틱");
@@ -161,5 +161,35 @@ public final class PlayerAnimHook {
             ModifierLayer<IAnimation> layer = (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData(p).get(LAYER);
             if (layer != null) layer.setAnimation(null);
         } catch (Throwable ignored) {}
+    }
+
+    /**
+     * 0.6.10: 시계로 진행하는 속도 조절. 기본 SpeedModifier는 '지난번 프레임 이후 흐른 틱'을 그리기 호출에서 받아 진행하는데,
+     * 그리기 호출이 한 프레임에 여러 번·다른 값으로 오면(1인칭 몸 그리기, 그림자, 인벤토리 미리보기 등) 시간이 튀어 버벅였음.
+     * 여기서는 시작한 실제 시각부터 흐른 시간으로 애니메이션 위치를 정함 → 몇 번 불려도 같은 프레임엔 같은 자세.
+     */
+    static final class ClockModifier extends dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier {
+        private final long start = System.nanoTime();
+        private final double ticksPerSecond; // 애니메이션 틱(잘게 나눈 것) / 실제 초
+        private int done;
+        private float frac;
+
+        ClockModifier(int animLength, int useTicks) {
+            this.ticksPerSecond = animLength / Math.max(0.05, useTicks / 20.0);
+        }
+
+        private void advance() {
+            double t = (System.nanoTime() - start) / 1e9 * ticksPerSecond;
+            int target = (int) t;
+            while (done < target && anim != null && anim.isActive()) { super.tick(); done++; }
+            frac = (float) (t - target);
+        }
+
+        @Override public void tick() { advance(); }
+        @Override public void setupAnim(float tickDelta) { advance(); super.setupAnim(frac); }
+        @Override public dev.kosmx.playerAnim.core.util.Vec3f get3DTransform(String model, dev.kosmx.playerAnim.api.TransformType type,
+                                                                               float tickDelta, dev.kosmx.playerAnim.core.util.Vec3f v) {
+            return super.get3DTransform(model, type, frac, v);
+        }
     }
 }
