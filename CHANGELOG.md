@@ -1,5 +1,11 @@
 # Syrette 변경 기록
 
+## 0.7.0
+- **1인칭 전용 팔 애니메이션을 Syrette가 직접 그림**(다른 모드 필요 없음): `assets/syrette/fp_animations/*.animation.json`(Blockbench 팔 틀, Bedrock/AzureLib 형식) 중 이름에 `inject`가 들어간 것. 뼈 `fp_player_arms`·`rightArm`·`leftArm`·`fp_r_item`(주사기). 있으면 주사할 때 1인칭은 이걸로, 3인칭은 지금처럼 Player Animator(1인칭은 끔). 없으면 예전 방식 그대로.
+- 계산은 First Person PAL Expansion(MIT)과 같게 맞춰서, 그 모드의 Blockbench 1인칭 카메라 플러그인 화면 = 게임. 출처 THIRD_PARTY_NOTICES.
+- `/syrette_anim bb [틱]`이 1인칭 전용 애니메이션도 같이 틂.
+- 만들기 도구: `tools/blockbench/fp/`(팔 틀 + 주사기 모양 + 시작 동작 `animation.syrette.inject_fp`, 카메라 플러그인), `tools/make_fp_rig.py`.
+
 ## 0.6.8
 - JEI: 포션 주사기 특수 제작법을 포션마다 보여 줌(빈 주사기 + 마시는 포션 → 포션 주사기). 보기용 — 실제 제작은 그대로.
 - (0.6.7 의료 주사는 D 요청으로 되돌려서 번호만 건너뜀)
