@@ -18,7 +18,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @Mod(Syrette.ID)
 public final class Syrette {
     public static final String ID = "syrette";
-    public static final String VERSION = "0.6.8";
+    public static final String VERSION = "0.6.9";
 
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, ID);
     public static final DeferredHolder<SoundEvent, SoundEvent> INJECT_SOUND = SOUNDS.register("inject",

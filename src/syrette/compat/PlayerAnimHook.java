@@ -34,8 +34,79 @@ public final class PlayerAnimHook {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1500, p -> new ModifierLayer<>());
     }
 
+    /**
+     * 0.6.9: 시간을 잘게 나눠 다시 읽은 주사 애니메이션. Player Animator는 키프레임 시간을 1/20초(틱) 단위 정수로 반올림해서,
+     * Blockbench의 1/24초 키프레임이 고르지 않게 밀리고(짧게 줄여 틀 때 더 티 남) 툭툭 끊겨 보였음
+     * → 파일을 직접 읽어 시간 ×{@value #FINE}로 늘린 뒤(1/100초 단위) 같은 속도 조절로 틂. 모양·움직임은 파일 그대로.
+     */
+    static final int FINE = 5;
+    private static volatile IPlayable fine;
+
+    public static void reload(net.minecraft.server.packs.resources.ResourceManager rm) {
+        IPlayable found = null;
+        try {
+            for (Map.Entry<ResourceLocation, net.minecraft.server.packs.resources.Resource> e
+                    : rm.listResources("player_animations", id -> id.getPath().endsWith(".json")).entrySet()) {
+                if (!Syrette.ID.equals(e.getKey().getNamespace())) continue;
+                String text;
+                try (java.io.Reader r = e.getValue().openAsReader()) {
+                    StringBuilder sb = new StringBuilder(); char[] buf = new char[4096]; int n;
+                    while ((n = r.read(buf)) > 0) sb.append(buf, 0, n);
+                    text = sb.toString();
+                }
+                Object root = syrette.JsonLite.parse(text);
+                Map<String, Object> anims = syrette.JsonLite.obj(root, "animations");
+                if (anims == null) continue;
+                for (Map.Entry<String, Object> a : anims.entrySet()) {
+                    if (!a.getKey().toLowerCase().contains("inject")) continue;
+                    Object scaled = scaleAnim(a.getValue());
+                    Map<String, Object> out = new java.util.LinkedHashMap<>();
+                    if (root instanceof Map<?, ?> rm0 && rm0.get("format_version") != null) out.put("format_version", rm0.get("format_version"));
+                    out.put("animations", Map.of(a.getKey(), scaled));
+                    java.util.List<KeyframeAnimation> list = dev.kosmx.playerAnim.core.data.gson.AnimationSerializing
+                            .deserializeAnimation(new java.io.StringReader(syrette.JsonLite.toJson(out)));
+                    if (!list.isEmpty()) { found = list.get(0); break; }
+                }
+                if (found != null) { Log.info("주사 애니메이션(잘게 나눔) 읽음: " + e.getKey()); break; }
+            }
+        } catch (Throwable t) {
+            Log.error("주사 애니메이션 잘게 나눠 읽기 실패 — 원래 방식으로 틂: " + t);
+            found = null;
+        }
+        fine = found;
+    }
+
+    /** 애니메이션 하나의 시간(animation_length, 키프레임 시간)을 FINE배로 */
+    @SuppressWarnings("unchecked")
+    private static Object scaleAnim(Object anim) {
+        Map<String, Object> a = new java.util.LinkedHashMap<>((Map<String, Object>) anim);
+        if (a.get("animation_length") instanceof Number n) a.put("animation_length", n.doubleValue() * FINE);
+        if (a.get("bones") instanceof Map<?, ?> bones) {
+            Map<String, Object> nb = new java.util.LinkedHashMap<>();
+            for (Map.Entry<?, ?> b : bones.entrySet()) {
+                if (!(b.getValue() instanceof Map<?, ?> chans)) { nb.put(String.valueOf(b.getKey()), b.getValue()); continue; }
+                Map<String, Object> nc = new java.util.LinkedHashMap<>();
+                for (Map.Entry<?, ?> c : chans.entrySet()) {
+                    if (c.getValue() instanceof Map<?, ?> keys) {
+                        Map<String, Object> nk = new java.util.LinkedHashMap<>();
+                        for (Map.Entry<?, ?> k : keys.entrySet()) {
+                            String key = String.valueOf(k.getKey());
+                            try { key = String.valueOf(Double.parseDouble(key) * FINE); } catch (NumberFormatException ex) { /* 시간이 아닌 칸은 그대로 */ }
+                            nk.put(key, k.getValue());
+                        }
+                        nc.put(String.valueOf(c.getKey()), nk);
+                    } else nc.put(String.valueOf(c.getKey()), c.getValue());
+                }
+                nb.put(String.valueOf(b.getKey()), nc);
+            }
+            a.put("bones", nb);
+        }
+        return a;
+    }
+
     /** 주사 애니메이션 찾기(이름에 inject가 들어간 것) */
     private static IPlayable find() {
+        if (fine != null) return fine;
         Map<String, IPlayable> m = PlayerAnimationRegistry.getModAnimations(Syrette.ID);
         if (m == null) return null;
         for (Map.Entry<String, IPlayable> e : m.entrySet()) if (e.getKey().toLowerCase().contains("inject")) return e.getValue();

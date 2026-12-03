@@ -69,7 +69,10 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
         AnimPreview.init();
         if (PANIM) syrette.compat.PlayerAnimHook.init();
-        modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener(new InjectAnim()));
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> {
+            e.registerReloadListener(new InjectAnim());
+            if (PANIM) e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) syrette.compat.PlayerAnimHook::reload);
+        });
         modBus.addListener(RegisterGuiLayersEvent.class, e ->
                 e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Syrette.ID, "case_progress"), (g, dt) -> drawProgress(g)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
