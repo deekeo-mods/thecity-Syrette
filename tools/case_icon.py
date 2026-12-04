@@ -1,55 +1,61 @@
-"""0.9.0(D 12-04): 주사기 케이스 아이콘 — 필통(지퍼 파우치) 모양, 주사기 아이콘과 같은 그림체(굵은 테두리 + 단순 명암, 직접 그린 SVG → 64×64).
-6칸 = 청록 파우치 / 9칸 = 더 크고 짙은 남색 파우치(주황 띠, 지퍼 두 줄). 둘 다 지퍼 틈으로 주사기 끝이 보이고 가운데에 흰 십자 패치."""
+"""0.9.0(D 12-04 15:58): 주사기 케이스 아이콘 — 열린 하드 케이스(안경집 모양), 주사기와 같은 그림체(굵은 테두리 + 단순 명암, 직접 그린 SVG → 64×64).
+뚜껑이 뒤로 열려 있고, 회색 스펀지 안에 주사기가 누워 있음. 6칸 = 짙은 회색(주사기 2개), 9칸 = 남색 + 주황 줄(주사기 3개). 앞면에 흰 십자.
+(D가 보여 준 안경집 사진은 모양 참고만, 그림은 직접 그림)"""
 import os
 import anime_icon as A
 
 INK = A.INK
 
 
-def pouch_svg(big):
+def pen(x, y, length, band):
+    """누운 주사기(같은 그림체 단순판): 회색 손잡이 · 흰 몸통 · 색 띠 · 바늘"""
+    s = f'stroke="{INK}" stroke-width="6" stroke-linejoin="round"'
+    return (f'<g {s}>'
+            f'<path d="M{x + length} {y + 9} L{x + length + 34} {y + 13} L{x + length} {y + 17} Z" fill="#dfe3ea" stroke-width="4"/>'
+            f'<rect x="{x}" y="{y}" width="34" height="26" rx="8" fill="url(#grip)"/>'
+            f'<rect x="{x + 30}" y="{y + 1}" width="{length - 30}" height="24" rx="10" fill="#f4f7fb"/>'
+            f'<rect x="{x + 30 + (length - 30) * 0.45:.0f}" y="{y - 2}" width="26" height="30" rx="7" fill="{band}"/></g>'
+            f'<rect x="{x + 40}" y="{y + 5}" width="{(length - 50) * 0.4:.0f}" height="5" rx="2.5" fill="#ffffff"/>')
+
+
+def case_svg(big):
     if big:
         c0, c1, c2 = "#2f4a7a", "#4f6fa8", "#1f3358"     # 남색
-        x, y, w, h = 70, 170, 372, 210
-        band = '<rect x="70" y="318" width="372" height="30" fill="#ff8a1c" stroke="%s" stroke-width="7"/>' % INK
+        bands, stripe = ["#ff7a00", "#0066ff", "#00c040"], True
     else:
-        c0, c1, c2 = "#1f9a8c", "#45c9b6", "#147064"     # 청록
-        x, y, w, h = 96, 196, 320, 176
-        band = ""
-    s = f'stroke="{INK}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"'
-    zip_y = y + 26
-    teeth = "".join(f'<rect x="{x + 34 + i * 18}" y="{zip_y - 5}" width="8" height="10" rx="2" fill="#c9ced8"/>' for i in range((w - 90) // 18))
-    second = ""
+        c0, c1, c2 = "#4a515e", "#6b7383", "#323843"     # 짙은 회색
+        bands, stripe = ["#ff7a00", "#0066ff"], False
+    s = f'stroke="{INK}" stroke-width="9" stroke-linejoin="round"'
+    # 뚜껑(뒤, 열림): 바깥 껍데기 + 안쪽 스펀지(홈 몇 개)
+    lid = (f'<rect x="78" y="96" width="356" height="150" rx="66" fill="url(#shell)" {s}/>'
+           f'<rect x="100" y="114" width="312" height="112" rx="50" fill="url(#foam)" stroke="{INK}" stroke-width="6"/>'
+           + "".join(f'<path d="M{150 + i * 70} 150 l22 26 l-44 0 Z" fill="#b9bec8" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>' for i in range(3)))
+    # 바닥(앞): 껍데기 + 위가 열린 스펀지 홈 + 주사기
+    base = (f'<rect x="58" y="228" width="396" height="176" rx="80" fill="url(#shell)" {s}/>'
+            f'<rect x="84" y="240" width="344" height="92" rx="44" fill="url(#foam)" stroke="{INK}" stroke-width="6"/>')
+    ys = [250, 278, 306][:len(bands)] if big else [258, 292]
+    pens = "".join(pen(112, y, 220, b) for y, b in zip(ys, bands))
     if big:
-        second = "".join(f'<rect x="{x + 34 + i * 18}" y="{zip_y + 30}" width="8" height="10" rx="2" fill="#c9ced8"/>' for i in range((w - 90) // 18))
-        second = f'<path d="M{x + 24} {zip_y + 35} L{x + w - 24} {zip_y + 35}" stroke="{INK}" stroke-width="6"/>' + second
-    # 지퍼 틈으로 보이는 주사기 끝 두 개(같은 그림체: 회색 손잡이 + 티어 띠)
-    s7 = s.replace('stroke-width="9"', 'stroke-width="7"')
-    s6 = s.replace('stroke-width="9"', 'stroke-width="6"')
-    peek = (f'<g {s7}>'
-            f'<rect x="{x + 70}" y="{y - 84}" width="40" height="96" rx="10" fill="url(#grip)" transform="rotate(-12 {x + 90} {y})"/>'
-            f'<rect x="{x + 66}" y="{y - 6}" width="48" height="18" rx="6" fill="#ff7a00" transform="rotate(-12 {x + 90} {y})"/>'
-            f'<rect x="{x + 132}" y="{y - 70}" width="40" height="84" rx="10" fill="url(#grip)" transform="rotate(8 {x + 152} {y})"/>'
-            f'<rect x="{x + 128}" y="{y - 4}" width="48" height="18" rx="6" fill="#0066ff" transform="rotate(8 {x + 152} {y})"/></g>')
-    cx, cy = x + w / 2 + (30 if big else 20), y + h / 2 + (14 if big else 18)
-    cross = (f'<rect x="{cx - 40}" y="{cy - 40}" width="80" height="80" rx="14" fill="#ffffff" stroke="{INK}" stroke-width="7"/>'
-             f'<path d="M{cx - 12} {cy - 28} h24 v16 h16 v24 h-16 v16 h-24 v-16 h-16 v-24 h16 Z" fill="#e8343a"/>')
+        pens = "".join(pen(104 + i * 6, 246 + i * 27, 212, b) for i, b in enumerate(bands))
+    front = ""
+    if stripe:
+        front += f'<rect x="64" y="350" width="384" height="18" fill="#ff8a1c" stroke="{INK}" stroke-width="5"/>'
+    cx, cy = 256, 372 if not big else 384
+    front += (f'<rect x="{cx - 26}" y="{cy - 22}" width="52" height="44" rx="10" fill="#ffffff" stroke="{INK}" stroke-width="5"/>'
+              f'<path d="M{cx - 7} {cy - 15} h14 v8 h9 v14 h-9 v8 h-14 v-8 h-9 v-14 h9 Z" fill="#e8343a"/>')
+    shine = f'<rect x="96" y="104" width="160" height="10" rx="5" fill="#ffffff" opacity="0.25"/>'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
-<linearGradient id="pouch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="0.45" stop-color="{c0}"/><stop offset="1" stop-color="{c2}"/></linearGradient>
-<linearGradient id="grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#596172"/><stop offset="0.4" stop-color="#7d8698"/><stop offset="1" stop-color="#3e4452"/></linearGradient></defs>
-<g transform="translate(256 270) scale(1.32) translate(-256 -256)"><g transform="rotate(-8 256 256)">
-{peek}
-<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h // 2.6:.0f}" fill="url(#pouch)" {s}/>
-{band}
-<path d="M{x + 24} {zip_y} L{x + w - 24} {zip_y}" stroke="{INK}" stroke-width="6"/>{teeth}{second}
-<g {s6}><rect x="{x + w - 70}" y="{zip_y - 10}" width="34" height="20" rx="6" fill="#c9ced8"/><rect x="{x + w - 62}" y="{zip_y + 8}" width="18" height="34" rx="6" fill="#9aa1ad"/></g>
-<rect x="{x + 22}" y="{y + 50}" width="{w * 0.5:.0f}" height="12" rx="6" fill="#ffffff" opacity="0.35"/>
-{cross}
+<linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="0.5" stop-color="{c0}"/><stop offset="1" stop-color="{c2}"/></linearGradient>
+<linearGradient id="foam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ced6"/><stop offset="1" stop-color="#e6e9ee"/></linearGradient>
+<linearGradient id="grip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8698"/><stop offset="1" stop-color="#3e4452"/></linearGradient></defs>
+<g transform="translate(256 256) scale(1.24) translate(-256 -256)"><g transform="rotate(-10 256 256)">
+{lid}{shine}{base}{pens}{front}
 </g></g></svg>'''
 
 
 def make_all(tex_item_dir):
-    A.render(pouch_svg(False), os.path.join(tex_item_dir, "injector_case.png"))
-    A.render(pouch_svg(True), os.path.join(tex_item_dir, "large_injector_case.png"))
+    A.render(case_svg(False), os.path.join(tex_item_dir, "injector_case.png"))
+    A.render(case_svg(True), os.path.join(tex_item_dir, "large_injector_case.png"))
 
 
 if __name__ == "__main__":
