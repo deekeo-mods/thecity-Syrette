@@ -29,6 +29,9 @@ public final class Cfg {
         DEF.put("drop_empty_syringe", "true");
         DEF.put("drop_empty_syringe_seconds", "1.5");
         DEF.put("refill_seconds", "2");
+        DEF.put("focus_recoil_reduction", "0.25");
+        DEF.put("advanced_stimulant_reload_bonus", "0.25");
+        DEF.put("endurance_thirst", "true");
     }
     private static final Map<String, String> V = new HashMap<>(DEF);
 

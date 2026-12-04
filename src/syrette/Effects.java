@@ -103,7 +103,73 @@ public final class Effects {
             fd.setExhaustion(cur);
         }
         LAST_EXHAUSTION.put(p.getUUID(), cur);
-        if (p.tickCount % 10 == 0) manaSurge(p);
+        thirst(p);
+        if (p.tickCount % 10 == 0) { manaSurge(p); gunsmith(p); }
+    }
+
+    // ---- 0.9.1: 지구력 → 갈증(Thirst Was Reclaimed)도 절반. 그 모드를 컴파일에 안 넣으려고 리플렉션으로 씀
+    private static final Map<java.util.UUID, Float> LAST_THIRST = new HashMap<>();
+    private static Object thirstType; // AttachmentType (없으면 Boolean.FALSE)
+    private static java.lang.reflect.Method getEx, setEx;
+
+    private static void thirst(ServerPlayer p) {
+        if (thirstType == Boolean.FALSE || !Cfg.bool("endurance_thirst")) return;
+        try {
+            if (thirstType == null) {
+                thirstType = Boolean.FALSE;
+                if (!net.neoforged.fml.ModList.get().isLoaded("thirst")) return;
+                Object t = net.neoforged.neoforge.registries.NeoForgeRegistries.ATTACHMENT_TYPES.get(ResourceLocation.fromNamespaceAndPath("thirst", "player_thirst"));
+                if (t == null) { Log.info("갈증 연동: thirst:player_thirst 없음 → 끔"); return; }
+                thirstType = t;
+                Log.info("갈증 연동 켬(지구력 = 갈증도 절반)");
+            }
+            @SuppressWarnings("unchecked")
+            Object data = p.getData((net.neoforged.neoforge.attachment.AttachmentType<Object>) thirstType);
+            if (data == null) return;
+            if (getEx == null) {
+                getEx = data.getClass().getMethod("getExhaustion");
+                setEx = data.getClass().getMethod("setExhaustion", float.class);
+            }
+            float cur = (Float) getEx.invoke(data);
+            Float last = LAST_THIRST.get(p.getUUID());
+            if (p.hasEffect(ModEffects.ENDURANCE) && last != null && cur > last) {
+                cur = last + (cur - last) * 0.5f;
+                setEx.invoke(data, cur);
+            }
+            LAST_THIRST.put(p.getUUID(), cur);
+        } catch (Throwable t) {
+            thirstType = Boolean.FALSE;
+            Log.error("갈증 연동 실패 → 끔: " + t);
+        }
+    }
+
+    // ---- 0.9.1: TaCZ 총 — Gunsmith Lib 속성으로(그 모드가 없으면 아무것도 안 함)
+    private static final ResourceLocation FOCUS_V = ResourceLocation.fromNamespaceAndPath(Syrette.ID, "focus_vert_recoil");
+    private static final ResourceLocation FOCUS_H = ResourceLocation.fromNamespaceAndPath(Syrette.ID, "focus_horz_recoil");
+    private static final ResourceLocation STIM_RELOAD = ResourceLocation.fromNamespaceAndPath(Syrette.ID, "advanced_stimulant_reload");
+
+    private static void gunsmith(Player p) {
+        boolean focus = p.hasEffect(ModEffects.FOCUS);
+        MobEffectInstance st = p.getEffect(ModEffects.STIMULANT);
+        boolean fast = st != null && st.getAmplifier() >= 1; // 고급 자극제 = 자극 2단계
+        double r = -Math.abs(Cfg.num("focus_recoil_reduction"));
+        attr(p, "vert_recoil", FOCUS_V, r, focus);
+        attr(p, "horz_recoil", FOCUS_H, r, focus);
+        attr(p, "reload_speed", STIM_RELOAD, Cfg.num("advanced_stimulant_reload_bonus"), fast);
+    }
+
+    private static void attr(Player p, String path, ResourceLocation id, double amount, boolean want) {
+        Optional<Holder.Reference<Attribute>> h = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceKey.create(Registries.ATTRIBUTE, ResourceLocation.fromNamespaceAndPath("gunsmithlib", path)));
+        if (h.isEmpty()) return;
+        AttributeInstance ai = p.getAttribute(h.get());
+        if (ai == null) return;
+        AttributeModifier cur = ai.getModifier(id);
+        if (want && amount != 0) {
+            if (cur == null || cur.amount() != amount) {
+                ai.removeModifier(id);
+                ai.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+        } else if (cur != null) ai.removeModifier(id);
     }
 
     /** 마나 주사: 효과가 있는 동안 irons_spellbooks:mana_regen 에 +300% 수정치 */

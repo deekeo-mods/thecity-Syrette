@@ -1,6 +1,11 @@
 # Syrette 변경 기록
 
 
+## 0.9.1 (2026-12-04)
+- **집중 주사기 → 총 반동 −25%**(세로·가로), **고급 자극제 → 재장전 속도 +25%**: TaCZ + **Gunsmith Lib**가 있을 때 그 모드의 속성(`gunsmithlib:vert_recoil`·`horz_recoil`·`reload_speed`)에 효과가 있는 동안만 수정치(×기본값)를 붙임. 없으면 아무것도 안 함. 설정 `focus_recoil_reduction`·`advanced_stimulant_reload_bonus`
+- **지구력 → 갈증도 절반**(Thirst Was Reclaimed 있을 때): 그 모드의 갈증 소모(exhaustion)가 늘어난 만큼의 절반만 남김. 설정 `endurance_thirst`
+- 선택 의존에 gunsmithlib·thirst 추가, 설명칸 문구
+
 ## 0.9.0 (2026-12-04) — 첫 공개 베타
 - **기본 주사 애니메이션 = D가 Blockbench로 만든 것**(리소스팩 `syrette_player.animation.json`, 1.92초) — jar 안 `player_animations/inject.animation.json`
 - **주사가 끝나면 빈 주사기를 버림**(D): 손 쪽에서 옆·앞으로 튕겨 떨어지고 1.5초 뒤 연기처럼 사라짐(주울 수 없음, 다른 플레이어도 보임). 설정 `drop_empty_syringe`(true/false)·`drop_empty_syringe_seconds`
