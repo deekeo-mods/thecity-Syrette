@@ -67,6 +67,8 @@ public final class ClientSetup {
         });
         modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(CaseMenu.TYPE.get(), CaseScreen::new));
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre.class, ClientSetup::swapPenIn);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post.class, ClientSetup::swapPenOut);
         AnimPreview.init();
         if (PANIM) syrette.compat.PlayerAnimHook.init();
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> {
@@ -157,6 +159,26 @@ public final class ClientSetup {
     }
 
     /** 케이스 주사 중인가(서버가 보낸 진행) */
+    /**
+     * 0.9.0: 케이스 휠 주사 + Blockbench 애니메이션 — Player Animator는 '손에 실제로 든 물건'을 그려서 펜이 손에 없었음(D: 손은 안 보이고 펜만 떠다님).
+     * 내 캐릭터를 그리는 동안에만 주손 물건을 고른 주사기로 잠깐 바꿨다가 그리기가 끝나면 바로 되돌림(서버엔 안 보냄, 화면에만).
+     */
+    private static ItemStack swapped;
+
+    private static void swapPenIn(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (e.getEntity() != mc.player || !caseInjecting() || !panimUsed || swapped != null) return;
+        swapped = mc.player.getMainHandItem();
+        mc.player.getInventory().items.set(mc.player.getInventory().selected, progIcon);
+    }
+
+    private static void swapPenOut(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (swapped == null || e.getEntity() != mc.player) return;
+        mc.player.getInventory().items.set(mc.player.getInventory().selected, swapped);
+        swapped = null;
+    }
+
     private static boolean caseInjecting() { return progLeft > 0 && progTotal > 0 && !progIcon.isEmpty(); }
 
     /** 다른 팔(팔뚝)의 자세. f = 그 팔 쪽(오른팔 1, 왼팔 -1), a = 올라온 정도 0~1. 바닐라 맨손 자세 앞에 화면 이동·회전을 붙임 */
@@ -208,6 +230,25 @@ public final class ClientSetup {
             ps.popPose();
             return;
         }
+        // 0.9.0: 주손 차례 — 다른 손이 비어 있으면 바닐라가 그 손 차례를 안 불러서 팔뚝이 안 보였음 → 여기서 같이 그림
+        if (p.getOffhandItem().isEmpty() && mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r0) {
+            ps.pushPose();
+            armPose(ps, f, InjectAnim.raise(prog));
+            if (other == HumanoidArm.RIGHT) r0.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
+            else r0.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
+            ps.popPose();
+        }
+        // 0.9.0: 펜만 떠다니지 않게 — 펜을 쥔 주손 팔을 그리고, 팔을 다른 팔뚝 쪽으로 가져감(들기 자세 + 주사 진행)
+        if (mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r1) {
+            float a = InjectAnim.raise(prog);
+            float stab = prog > 0.55f ? Mth.clamp((prog - 0.55f) / 0.15f, 0f, 1f) : 0f;
+            ps.pushPose();
+            ps.translate(f * 0.55f * a, 0.12f * a, -0.15f * a - 0.08f * stab);
+            ps.mulPose(Axis.ZP.rotationDegrees(-f * 28f * a));
+            heldArm(ps, mc, p, r1, p.getMainArm(), pen, e);
+            ps.popPose();
+        }
+        if (true) return;
         InjectAnim.PenKey k = InjectAnim.penAt(prog);
         if (k == null) return;
         float side = -f; // 오른손잡이 = 1 (파일 값 그대로), 왼손잡이 = -1 (좌우 반전)
@@ -251,9 +292,13 @@ public final class ClientSetup {
         if (!(mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r)) return;
         e.setCanceled(true);
         HumanoidArm arm = e.getHand() == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();
+        heldArm(e.getPoseStack(), mc, p, r, arm, s, e);
+    }
+
+    /** 바닐라 맨손 팔 + 그 손에 3인칭 자리로 펜(idleHold·0.9.0 주사 대체 모션 공용) */
+    private static void heldArm(PoseStack ps, Minecraft mc, LocalPlayer p, PlayerRenderer r, HumanoidArm arm, ItemStack s, RenderHandEvent e) {
         float f = arm == HumanoidArm.RIGHT ? 1f : -1f;
         float sw = e.getSwingProgress(), eq = e.getEquipProgress();
-        PoseStack ps = e.getPoseStack();
         ps.pushPose();
         // 바닐라 ItemInHandRenderer.renderPlayerArm 그대로
         float sq = Mth.sqrt(sw);
