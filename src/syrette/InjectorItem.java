@@ -50,7 +50,9 @@ public class InjectorItem extends Item {
         if (!level.isClientSide && e instanceof ServerPlayer p) {
             if (Inject.perform(p, s, false)) {
                 if (!p.getAbilities().instabuild) s.shrink(1);
-                p.getCooldowns().addCooldown(s.getItem(), 10);
+                // 0.9.0: 남은 게 있으면 '주머니에서 하나 더 꺼내는' 시간 — 그동안 손에서 안 보이고(클라이언트) 못 씀
+                int refill = (int) Math.round(Cfg.num("refill_seconds") * 20);
+                p.getCooldowns().addCooldown(s.getItem(), !s.isEmpty() && refill > 0 ? refill : 10);
             }
         }
         return s;

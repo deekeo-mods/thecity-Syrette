@@ -167,7 +167,13 @@ public final class ClientSetup {
 
     private static void swapPenIn(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance();
-        if (e.getEntity() != mc.player || !caseInjecting() || !panimUsed || swapped != null) return;
+        if (e.getEntity() != mc.player || swapped != null) return;
+        if (refillT(mc.player, e.getPartialTick()) >= 0f) { // 0.9.0: 꺼내는 중엔 3인칭 손에서도 안 보이게
+            swapped = mc.player.getMainHandItem();
+            mc.player.getInventory().items.set(mc.player.getInventory().selected, ItemStack.EMPTY);
+            return;
+        }
+        if (!caseInjecting() || !panimUsed) return;
         swapped = mc.player.getMainHandItem();
         mc.player.getInventory().items.set(mc.player.getInventory().selected, progIcon);
     }
@@ -177,6 +183,25 @@ public final class ClientSetup {
         if (swapped == null || e.getEntity() != mc.player) return;
         mc.player.getInventory().items.set(mc.player.getInventory().selected, swapped);
         swapped = null;
+    }
+
+    /**
+     * 0.9.0: 주사 뒤 '주머니에서 하나 더 꺼내는' 중인가 — 손에 든 주사기에 쿨다운이 걸려 있으면(서버가 refill_seconds만큼 검).
+     * 반환 = 진행 0~1(0 = 막 버림, 1 = 다 꺼냄), 아니면 -1. 바로 주사 중이면 -1.
+     */
+    static float refillT(net.minecraft.world.entity.player.Player p, float pt) {
+        if (p == null || p.isUsingItem()) return -1f;
+        ItemStack s = p.getMainHandItem();
+        if (!Inject.isInjector(s)) return -1f;
+        float c = p.getCooldowns().getCooldownPercent(s.getItem(), pt);
+        return c > 0f ? 1f - c : -1f;
+    }
+
+    /** 꺼내는 동안의 팔 높이(바닐라 '바꿔 들기' 값, 0 = 제자리, 1 = 화면 아래로 내려감): 앞 15% 내리고, 숨겼다가, 뒤 25% 올림 */
+    static float refillDrop(float t) {
+        if (t < 0.15f) return ease(t / 0.15f);
+        if (t > 0.75f) return ease((1f - t) / 0.25f);
+        return 1f;
     }
 
     private static boolean caseInjecting() { return progLeft > 0 && progTotal > 0 && !progIcon.isEmpty(); }
@@ -245,7 +270,7 @@ public final class ClientSetup {
             ps.pushPose();
             ps.translate(f * 0.55f * a, 0.12f * a, -0.15f * a - 0.08f * stab);
             ps.mulPose(Axis.ZP.rotationDegrees(-f * 28f * a));
-            heldArm(ps, mc, p, r1, p.getMainArm(), pen, e);
+            heldArm(ps, mc, p, r1, p.getMainArm(), pen, e, e.getEquipProgress());
             ps.popPose();
         }
         if (true) return;
@@ -292,13 +317,18 @@ public final class ClientSetup {
         if (!(mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r)) return;
         e.setCanceled(true);
         HumanoidArm arm = e.getHand() == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();
-        heldArm(e.getPoseStack(), mc, p, r, arm, s, e);
+        float eq = e.getEquipProgress();
+        if (e.getHand() == InteractionHand.MAIN_HAND) {
+            float t = refillT(p, e.getPartialTick());
+            if (t >= 0f) { eq = refillDrop(t); if (eq >= 0.999f) return; } // 0.9.0: 버리고 → 손 내림 → 꺼내 올림
+        }
+        heldArm(e.getPoseStack(), mc, p, r, arm, s, e, eq);
     }
 
     /** 바닐라 맨손 팔 + 그 손에 3인칭 자리로 펜(idleHold·0.9.0 주사 대체 모션 공용) */
-    private static void heldArm(PoseStack ps, Minecraft mc, LocalPlayer p, PlayerRenderer r, HumanoidArm arm, ItemStack s, RenderHandEvent e) {
+    private static void heldArm(PoseStack ps, Minecraft mc, LocalPlayer p, PlayerRenderer r, HumanoidArm arm, ItemStack s, RenderHandEvent e, float eq) {
         float f = arm == HumanoidArm.RIGHT ? 1f : -1f;
-        float sw = e.getSwingProgress(), eq = e.getEquipProgress();
+        float sw = e.getSwingProgress();
         ps.pushPose();
         // 바닐라 ItemInHandRenderer.renderPlayerArm 그대로
         float sq = Mth.sqrt(sw);
