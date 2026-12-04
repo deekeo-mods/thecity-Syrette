@@ -73,3 +73,10 @@ type = "optional"
 versionRange = "*"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.syrette]]
+modId = "farmersdelight"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

@@ -94,17 +94,25 @@ public final class Effects {
 
     private static void onTick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        // 지구력: 이번 틱에 늘어난 exhaustion을 절반으로
+        // 0.9.1 지구력: 배고픔 안 닳음. Farmer's Delight가 있으면 그 '영양 만점'(nourishment) 버프가 맡고(주사 때 같이 줌),
+        // 없으면 여기서 같은 규칙으로 막음 — 이번 틱에 늘어난 exhaustion을 되돌림(포화로 체력이 차는 중이면 그건 그대로 닳음)
         FoodData fd = p.getFoodData();
         float cur = fd.getExhaustionLevel();
         Float last = LAST_EXHAUSTION.get(p.getUUID());
-        if (p.hasEffect(ModEffects.ENDURANCE) && last != null && cur > last) {
-            cur = last + (cur - last) * 0.5f;
+        if (p.hasEffect(ModEffects.ENDURANCE) && last != null && cur > last && nourishment() == null
+                && !(p.getHealth() < p.getMaxHealth() && fd.getSaturationLevel() > 0f)) {
+            cur = last;
             fd.setExhaustion(cur);
         }
         LAST_EXHAUSTION.put(p.getUUID(), cur);
         thirst(p);
         if (p.tickCount % 10 == 0) { manaSurge(p); gunsmith(p); }
+    }
+
+    /** Farmer's Delight '영양 만점'(farmersdelight:nourishment) — 없으면 null */
+    public static Holder<MobEffect> nourishment() {
+        return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT,
+                ResourceLocation.fromNamespaceAndPath("farmersdelight", "nourishment"))).map(h -> (Holder<MobEffect>) h).orElse(null);
     }
 
     // ---- 0.9.1: 지구력 → 갈증(Thirst Was Reclaimed)도 절반. 그 모드를 컴파일에 안 넣으려고 리플렉션으로 씀
@@ -121,7 +129,7 @@ public final class Effects {
                 Object t = net.neoforged.neoforge.registries.NeoForgeRegistries.ATTACHMENT_TYPES.get(ResourceLocation.fromNamespaceAndPath("thirst", "player_thirst"));
                 if (t == null) { Log.info("갈증 연동: thirst:player_thirst 없음 → 끔"); return; }
                 thirstType = t;
-                Log.info("갈증 연동 켬(지구력 = 갈증도 절반)");
+                Log.info("갈증 연동 켬(지구력 = 갈증 안 닳음)");
             }
             @SuppressWarnings("unchecked")
             Object data = p.getData((net.neoforged.neoforge.attachment.AttachmentType<Object>) thirstType);
@@ -133,7 +141,7 @@ public final class Effects {
             float cur = (Float) getEx.invoke(data);
             Float last = LAST_THIRST.get(p.getUUID());
             if (p.hasEffect(ModEffects.ENDURANCE) && last != null && cur > last) {
-                cur = last + (cur - last) * 0.5f;
+                cur = last; // 0.9.1: 갈증도 안 닳음
                 setEx.invoke(data, cur);
             }
             LAST_THIRST.put(p.getUUID(), cur);

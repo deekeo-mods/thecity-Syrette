@@ -63,7 +63,11 @@ public enum InjectorType {
                 Effects.removeMatching(p, Cfg.poisonKeywords(), false);
             }
             case VACCINE -> add(p, ModEffects.IMMUNIZED, 20 * 60 * 5, 0, mult);
-            case ENDURANCE -> add(p, ModEffects.ENDURANCE, 20 * 60 * 3, 0, mult);
+            case ENDURANCE -> {
+                add(p, ModEffects.ENDURANCE, 20 * 60 * 3, 0, mult); // 갈증 쪽 + (Farmer's Delight 없을 때) 배고픔 쪽 표시
+                Holder<MobEffect> n = Effects.nourishment();
+                if (n != null) add(p, n, 20 * 60 * 3, 0, mult);   // 0.9.1: 배고픔은 Farmer's Delight 영양 만점 버프로
+            }
             case PAINKILLER -> add(p, ModEffects.PAINKILLER, 20 * 45, 0, mult);
             case STIMULANT -> add(p, ModEffects.STIMULANT, 20 * 30, 0, mult);
             case CLEANSE -> {

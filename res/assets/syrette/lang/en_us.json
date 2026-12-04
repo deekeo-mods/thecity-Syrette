@@ -12,7 +12,7 @@
   "item.syrette.vaccine_injector": "Vaccine Injector",
   "tooltip.syrette.injector.vaccine": "Blocks infections for a while.",
   "item.syrette.endurance_injector": "Endurance Injector",
-  "tooltip.syrette.injector.endurance": "You get hungry (and thirsty, with Thirst Was Reclaimed) half as fast.",
+  "tooltip.syrette.injector.endurance": "No hunger loss for 3 minutes (Farmer's Delight Nourishment if installed), and no thirst loss with Thirst Was Reclaimed.",
   "item.syrette.painkiller_injector": "Painkiller Injector",
   "tooltip.syrette.injector.painkiller": "Less damage taken, no knockback, no hurt shake.",
   "item.syrette.stimulant_injector": "Stimulant Injector",

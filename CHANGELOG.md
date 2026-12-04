@@ -3,7 +3,7 @@
 
 ## 0.9.1 (2026-12-04)
 - **집중 주사기 → 총 반동 −25%**(세로·가로), **고급 자극제 → 재장전 속도 +25%**: TaCZ + **Gunsmith Lib**가 있을 때 그 모드의 속성(`gunsmithlib:vert_recoil`·`horz_recoil`·`reload_speed`)에 효과가 있는 동안만 수정치(×기본값)를 붙임. 없으면 아무것도 안 함. 설정 `focus_recoil_reduction`·`advanced_stimulant_reload_bonus`
-- **지구력 → 갈증도 절반**(Thirst Was Reclaimed 있을 때): 그 모드의 갈증 소모(exhaustion)가 늘어난 만큼의 절반만 남김. 설정 `endurance_thirst`
+- **지구력 = 3분 동안 배고픔·갈증이 안 닳음**(D: 스태미나 시스템이 없으니 절반은 의미가 약함 → 아예 안 닳게): 배고픔은 **Farmer's Delight '영양 만점'(nourishment) 버프를 같이 줌**(포화로 체력이 찰 때만 닳는 그 모드 규칙), Farmer's Delight가 없으면 Syrette가 같은 규칙으로 막음. 갈증은 Thirst Was Reclaimed의 갈증 소모를 막음. 설정 `endurance_thirst`. 선택 의존에 farmersdelight 추가
 - 선택 의존에 gunsmithlib·thirst 추가, 설명칸 문구
 
 ## 0.9.0 (2026-12-04) — 첫 공개 베타
