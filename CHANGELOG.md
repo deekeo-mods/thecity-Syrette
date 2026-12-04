@@ -3,6 +3,7 @@
 
 ## 0.9.0 (2026-12-04) — 첫 공개 베타
 - **기본 주사 애니메이션 = D가 Blockbench로 만든 것**(리소스팩 `syrette_player.animation.json`, 1.92초) — jar 안 `player_animations/inject.animation.json`
+- **케이스 그림 = 필통(지퍼 파우치)**(D): 주사기와 같은 애니풍(굵은 테두리·단순 명암, `tools/case_icon.py`) — 6칸 청록, 9칸 짙은 남색 + 주황 띠·지퍼 두 줄, 지퍼 틈으로 주사기 끝, 흰 십자 패치
 - 배포 준비: 버전 0.9.0, 모드 로고(`logo.png`, `tools/make_logo.py` — 직접 그린 아이콘 2개), 모드 설명(기능·선택 모드·"수치 미정"), 저장소·이슈 주소 `deekeo-mods/thecity-Syrette`, 선택 의존 JEI·Iron's Spells 표시, CurseForge 소개 글 `docs/CURSEFORGE.md`(영/한)
 - 전용 서버 확인(정적 검사): 클라이언트 전용 클래스를 쓰는 곳은 `Syrette`(클라이언트일 때만 ClientSetup)·`CaseInjection$ClientBridge`(클라이언트 패킷에서만) 두 곳뿐, 선택 모드(Curios·Player Animator·Iron's·JEI) 코드는 모드가 있을 때만 불림
 
