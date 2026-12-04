@@ -54,7 +54,7 @@ public final class Inject {
                 else p.addEffect(new MobEffectInstance(inst));
             });
         }
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), Syrette.INJECT_SOUND.get(), SoundSource.PLAYERS, 0.3f, 0.95f + p.getRandom().nextFloat() * 0.1f);
+        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), Syrette.INJECT_SOUND.get(), SoundSource.PLAYERS, 0.15f, 0.95f + p.getRandom().nextFloat() * 0.1f);
         Log.debug("주사 " + p.getName().getString() + " " + one.getItem() + (fromCase ? " (케이스)" : "") + " 배율 " + String.format("%.2f", mult) + (overdose ? " 과다" : ""));
         NeoForge.EVENT_BUS.post(new Post(p, one, fromCase, mult, overdose));
         return true;

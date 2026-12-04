@@ -5,7 +5,7 @@
 - **기본 주사 애니메이션 = D가 Blockbench로 만든 것**(리소스팩 `syrette_player.animation.json`, 1.92초) — jar 안 `player_animations/inject.animation.json`
 - **케이스 그림 = 열린 하드 케이스(안경집 모양)**(D: 필통 → 안경집): 주사기와 같은 애니풍(`tools/case_icon.py`) — 뚜껑이 뒤로 열리고 회색 스펀지 안에 주사기가 누워 있음, 6칸 짙은 회색(주사기 2개), 9칸 남색 + 주황 줄(주사기 3개), 앞면 흰 십자
 - **케이스 휠 주사 때 손 없이 펜만 떠다니던 것 고침**(D): ① Blockbench 애니메이션이 돌 때 Player Animator는 '손에 실제로 든 물건'을 그려서 펜이 손에 없었음 → 내 캐릭터를 그리는 동안만 주손 물건을 고른 주사기로 잠깐 바꿨다가 바로 되돌림(화면만) ② Player Animator가 없을 때의 대체 모션도 펜만 그렸음(다른 손이 비면 바닐라가 그 손 차례를 안 부름) → 펜을 쥔 주손 팔 + 다른 팔뚝을 같이 그림
-- **주사 소리(뾱) 줄임**(D): 소리 크기 0.8 → 0.3
+- **주사 소리(뾱) 줄임**(D): 소리 크기 0.8 → 0.15(고음이라 크게 들림)
 - README 맨 위에 영어 설명(D)
 - 배포 준비: 버전 0.9.0, 모드 로고(`logo.png`, `tools/make_logo.py` — 직접 그린 아이콘 2개), 모드 설명(기능·선택 모드·"수치 미정"), 저장소·이슈 주소 `deekeo-mods/thecity-Syrette`, 선택 의존 JEI·Iron's Spells 표시, CurseForge 소개 글 `docs/CURSEFORGE.md`(영/한)
 - 전용 서버 확인(정적 검사): 클라이언트 전용 클래스를 쓰는 곳은 `Syrette`(클라이언트일 때만 ClientSetup)·`CaseInjection$ClientBridge`(클라이언트 패킷에서만) 두 곳뿐, 선택 모드(Curios·Player Animator·Iron's·JEI) 코드는 모드가 있을 때만 불림
