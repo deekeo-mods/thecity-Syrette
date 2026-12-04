@@ -1,0 +1,8 @@
+Syrette 0.9.0 - first public beta
+
+- 13 auto-injectors in four tiers, potion -> injector crafting, 6/9-slot injector cases with a hold-H radial wheel
+- Drug tolerance per injector family
+- Blockbench injection animation (Player Animator, optional); built-in motion without it
+- Empty syringe is tossed after injecting and vanishes; with more in hand you take a new one out after 2 seconds (configurable)
+- Optional support: Curios (case slot), JEI (potion injector recipes), Iron's Spells 'n Spellbooks (mana injector)
+- Recipes and numbers are not final yet
