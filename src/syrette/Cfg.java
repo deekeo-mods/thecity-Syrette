@@ -26,6 +26,8 @@ public final class Cfg {
         DEF.put("tolerance_decay_per_second", "1.0");
         DEF.put("tolerance_min_effect", "0.5");
         DEF.put("overdose_ratio", "0.8");
+        DEF.put("drop_empty_syringe", "true");
+        DEF.put("drop_empty_syringe_seconds", "1.5");
     }
     private static final Map<String, String> V = new HashMap<>(DEF);
 

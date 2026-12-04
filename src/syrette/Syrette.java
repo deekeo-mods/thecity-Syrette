@@ -34,6 +34,7 @@ public final class Syrette {
         Tolerance.init(modBus);
         CaseInjection.init(modBus);
         Effects.init();
+        Litter.init();
         Unlock.init();
         Commands.init();
         if (FMLEnvironment.dist == Dist.CLIENT) syrette.client.ClientSetup.init(modBus);
