@@ -1,5 +1,11 @@
 # Syrette 변경 기록
 
+
+## 0.9.0 (2026-12-04) — 첫 공개 베타
+- **기본 주사 애니메이션 = D가 Blockbench로 만든 것**(리소스팩 `syrette_player.animation.json`, 1.92초) — jar 안 `player_animations/inject.animation.json`
+- 배포 준비: 버전 0.9.0, 모드 로고(`logo.png`, `tools/make_logo.py` — 직접 그린 아이콘 2개), 모드 설명(기능·선택 모드·"수치 미정"), 저장소·이슈 주소 `deekeo-mods/thecity-Syrette`, 선택 의존 JEI·Iron's Spells 표시, CurseForge 소개 글 `docs/CURSEFORGE.md`(영/한)
+- 전용 서버 확인(정적 검사): 클라이언트 전용 클래스를 쓰는 곳은 `Syrette`(클라이언트일 때만 ClientSetup)·`CaseInjection$ClientBridge`(클라이언트 패킷에서만) 두 곳뿐, 선택 모드(Curios·Player Animator·Iron's·JEI) 코드는 모드가 있을 때만 불림
+
 ## 0.6.11
 - **끊김의 진짜 원인**: Player Animator는 Blockbench가 내보내는 `"시간": [x,y,z]` 꼴 키프레임을 '멈춤(CONSTANT)'으로 읽어서, 키 사이에 자세가 그대로 있다가 다음 키에서 뚝 바뀜(오프라인 시험으로 확인: 4틱 동안 −72° 그대로 → −80°로 점프). 읽을 때 직선(linear)으로 이어지게 바꿈. Blockbench에서 Catmull-Rom 등을 고른 키는 그대로.
 - 끝 자세에서 멈춤(끝난 뒤 기본 자세로 되돌아가는 구간을 틀지 않음).

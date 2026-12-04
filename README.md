@@ -1,6 +1,6 @@
 # Syrette
 
-주사기·의약품 모드 (Minecraft 1.21.1 · NeoForge 21.1, MIT). the city 모드팩용이지만 단독으로도 씀.
+주사기·의약품 모드 (Minecraft 1.21.1 · NeoForge 21.1, MIT). the city 모드팩용이지만 단독으로도 씀. **0.9.0 = 첫 공개 베타**, CurseForge 소개 글은 `docs/CURSEFORGE.md`, 로고 `res/logo.png`(`tools/make_logo.py`).
 주사기 13종 · 포션 → 주사기 · 케이스(전용 Curios 칸·휠) · 약물 내성 · 제작 해금 표(기본 꺼짐).
 애드온 Frayed가 `Inject.Pre/Post` 이벤트에 붙음. 변경 기록은 `CHANGELOG.md`.
 
