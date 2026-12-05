@@ -87,10 +87,12 @@ public class WheelScreen extends Screen {
             g.drawCenteredString(this.font, this.font.plainSubstrByWidth(s.getHoverName().getString(), 180), (int) cx, ty, 0xFFFFFFFF);
             // 0.9.1(D 12-05): 이름 아래에 효과 줄(설명칸과 같은 내용, 이름 줄은 빼고). 화면 아래로 넘치면 거기까지만
             if (this.minecraft != null && this.minecraft.player != null) {
-                java.util.List<Component> tip = s.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(this.minecraft.level),
-                        this.minecraft.player, net.minecraft.world.item.TooltipFlag.NORMAL);
+                // 우리 아이템 설명만(다른 모드가 설명칸에 붙이는 줄 — 예: 영어 원래 이름 — 은 빼려고 getTooltipLines를 안 씀)
+                java.util.List<Component> tip = new java.util.ArrayList<>();
+                s.getItem().appendHoverText(s, net.minecraft.world.item.Item.TooltipContext.of(this.minecraft.level), tip,
+                        net.minecraft.world.item.TooltipFlag.NORMAL);
                 int y = ty + 12;
-                for (int k = 1; k < tip.size() && y + 9 <= this.height - 2; k++, y += 10) {
+                for (int k = 0; k < tip.size() && y + 9 <= this.height - 2; k++, y += 10) {
                     Component c = tip.get(k);
                     int w = this.font.width(c);
                     g.fill((int) cx - w / 2 - 2, y - 1, (int) cx + w / 2 + 2, y + 9, 0x90000000);

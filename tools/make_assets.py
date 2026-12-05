@@ -357,10 +357,15 @@ def main():
           {"parent": "minecraft:item/generated", "textures": {f"layer{i}": t for i, t in enumerate(layers)}})
     icon("empty_syringe", ["syrette:item/syringe_icon_empty"])
     combined("empty_syringe", "syrette:item/syringe_3d_empty", "syrette:item/icon/empty_syringe")
+    # 0.9.1(D 12-05): 왼쪽 위 종류 배지(주사기끼리 구분) — tools/badge_icon.py
+    import badge_icon
+    badge_icon.make_all(os.path.join(tex, "item"), TYPES)
     for tid, tier, col in TYPES:
-        icon(tid + "_injector", [f"syrette:item/syringe_icon_t{tier}", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine"])
+        icon(tid + "_injector", [f"syrette:item/syringe_icon_t{tier}", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine",
+                                 f"syrette:item/syringe_badge_{tid}"])
         combined(tid + "_injector", f"syrette:item/syringe_3d_t{tier}", f"syrette:item/icon/{tid}_injector")
-    icon("potion_injector", ["syrette:item/syringe_icon_t3", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine"])
+    icon("potion_injector", ["syrette:item/syringe_icon_t3", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine",
+                             "syrette:item/syringe_badge_potion"])
     combined("potion_injector", "syrette:item/syringe_3d_t3", "syrette:item/icon/potion_injector")
     # 0.9.0(D 12-04): 케이스 = 필통(지퍼 파우치) 모양, 주사기와 같은 애니풍 그림체 (옛 점 그림 case_img는 안 씀)
     import case_icon
