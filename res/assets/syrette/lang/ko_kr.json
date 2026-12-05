@@ -135,5 +135,7 @@
   "tooltip.syrette.family.none": "내성 없음",
   "tooltip.syrette.needs_mod": "필요한 모드: %s",
   "tooltip.syrette.fx.remove_poison_like": "다른 독·맹독·부패 효과도 제거",
-  "tooltip.syrette.fx.remove_infection": "감염 효과 제거"
+  "tooltip.syrette.fx.remove_infection": "감염 효과 제거",
+  "screen.syrette.wheel.empty": "빈 칸",
+  "tooltip.syrette.tier_only": "%s티어"
 }

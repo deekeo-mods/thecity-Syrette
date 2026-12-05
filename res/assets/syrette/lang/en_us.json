@@ -135,5 +135,7 @@
   "tooltip.syrette.family.none": "no tolerance",
   "tooltip.syrette.needs_mod": "Needs the mod: %s",
   "tooltip.syrette.fx.remove_poison_like": "Removes other poison, venom and rot effects",
-  "tooltip.syrette.fx.remove_infection": "Removes infection effects"
+  "tooltip.syrette.fx.remove_infection": "Removes infection effects",
+  "screen.syrette.wheel.empty": "Empty",
+  "tooltip.syrette.tier_only": "Tier %s"
 }

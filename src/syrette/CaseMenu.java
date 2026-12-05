@@ -39,6 +39,18 @@ public class CaseMenu extends AbstractContainerMenu {
         return new CaseMenu(id, inv, size, hand, ItemStack.EMPTY);
     }
 
+    /** 창 크기(케이스 칸이 원으로 놓여서 바닐라 상자 창보다 큼) */
+    public static final int WIDTH = 176, HEIGHT = 194, INV_Y = 112, RING_CX = 88, RING_CY = 56, RING_R = 31;
+
+    /** i번 칸의 왼쪽 위(아이템 16×16 자리). 0번 = 12시, 시계 방향으로 size등분 — WheelScreen과 같은 각도 */
+    /** 이 창을 연 손(클라이언트에서 가운데 케이스 그림용) */
+    public InteractionHand hand() { return hand; }
+
+    public static int[] ringPos(int i, int size) {
+        double a = -Math.PI / 2 + i * 2 * Math.PI / size;
+        return new int[]{(int) Math.round(RING_CX + Math.cos(a) * RING_R) - 8, (int) Math.round(RING_CY + Math.sin(a) * RING_R) - 8};
+    }
+
     public CaseMenu(int id, Inventory inv, int size, InteractionHand hand, ItemStack caseStack) {
         super(TYPE.get(), id);
         this.size = size;
@@ -53,8 +65,8 @@ public class CaseMenu extends AbstractContainerMenu {
             for (int i = 0; i < size; i++) box.setItem(i, l.get(i));
         }
         for (int i = 0; i < size; i++) {
-            int col = i % 3, row = i / 3;
-            addSlot(new Slot(box, i, 62 + col * 18, 17 + row * 18) {
+            int[] xy = ringPos(i, size); // 0.9.1(D 12-05): 칸을 원 둘레에(6칸 = 6방향, 9칸 = 9방향) — H 휠과 같은 방향
+            addSlot(new Slot(box, i, xy[0], xy[1]) {
                 @Override public boolean mayPlace(ItemStack s) { return Inject.isInjector(s); }
                 @Override public int getMaxStackSize(ItemStack s) { return Math.min(CaseItem.PER_SLOT, s.getMaxStackSize()); }
             });
@@ -63,15 +75,15 @@ public class CaseMenu extends AbstractContainerMenu {
         int held = hand == InteractionHand.MAIN_HAND ? inv.selected : -1;
         for (int r = 0; r < 3; r++)
             for (int c = 0; c < 9; c++)
-                addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
+                addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, INV_Y + r * 18));
         for (int c = 0; c < 9; c++) {
             if (c == held) {
                 locked = slots.size();
-                addSlot(new Slot(inv, c, 8 + c * 18, 142) {
+                addSlot(new Slot(inv, c, 8 + c * 18, INV_Y + 58) {
                     @Override public boolean mayPickup(Player p) { return false; }
                     @Override public boolean mayPlace(ItemStack s) { return false; }
                 });
-            } else addSlot(new Slot(inv, c, 8 + c * 18, 142));
+            } else addSlot(new Slot(inv, c, 8 + c * 18, INV_Y + 58));
         }
         this.lockedSlot = locked;
     }

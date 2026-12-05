@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
+ * 0.9.1(D 12-05): **내성 기능은 뺌**(불편하기만 하고 신경 쓸 게 많아서). 아래 설명은 예전(0.9.0) 기능 기록 — 코드는 남겨 두지만 부르지 않음.
  * 약물 내성. 계열(heal·detox·stim·pain·risk·mana)마다 0 ~ 한도(tolerance_cap 속성, 기본 100).
  * 같은 계열을 쓰면 오르고(고위험 계열은 더 많이), 1초마다 tolerance_decay_per_second × tolerance_decay 속성만큼 내려감.
  * 효과 배율 = 1 - (1 - tolerance_min_effect) × 내성/한도 → 한도에서 기본 50%.
@@ -33,9 +34,9 @@ public final class Tolerance {
     private Tolerance() {}
 
     static void init(IEventBus modBus) {
-        REG.register(modBus);
+        REG.register(modBus); // 0.9.1(D 12-05): 내성은 뺌 — 예전 세이브의 데이터를 읽을 수 있게 저장 칸만 남기고, 줄어드는 틱·사용은 안 함
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, e -> {
-            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 0) decay(p);
+            if (e.getEntity() instanceof ServerPlayer p && p.tickCount % 200 == 0 && !p.getData(DATA).isEmpty()) p.setData(DATA, new HashMap<>());
         });
     }
 

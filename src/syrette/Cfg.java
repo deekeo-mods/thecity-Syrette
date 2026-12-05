@@ -21,11 +21,6 @@ public final class Cfg {
         DEF.put("bleed_keywords", "bleed");
         DEF.put("poison_keywords", "poison,venom,toxic,rot,decay");
         DEF.put("infection_keywords", "infect,zombif,virus,plague");
-        DEF.put("tolerance_gain", "25");
-        DEF.put("tolerance_gain_high_risk", "40");
-        DEF.put("tolerance_decay_per_second", "1.0");
-        DEF.put("tolerance_min_effect", "0.5");
-        DEF.put("overdose_ratio", "0.8");
         DEF.put("drop_empty_syringe", "true");
         DEF.put("drop_empty_syringe_seconds", "1.5");
         DEF.put("refill_seconds", "2");

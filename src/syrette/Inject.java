@@ -44,9 +44,8 @@ public final class Inject {
         boolean overdose = false;
         if (one.getItem() instanceof InjectorItem i && !i.type.available()) return false; // 0.9.1: 필요한 모드 없음
         if (one.getItem() instanceof InjectorItem i) {
-            mult = i.type.family == null ? 1.0 : Tolerance.multiplier(p, i.type.family);
+            mult = 1.0; // 0.9.1(D 12-05): 내성 뺌 — 항상 그대로
             i.type.apply(p, mult);
-            overdose = Tolerance.onUse(p, i.type);
         } else if (one.getItem() instanceof PotionInjectorItem) {
             PotionContents pc = one.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
             pc.forEachEffect(inst -> {

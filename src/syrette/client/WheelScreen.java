@@ -37,7 +37,9 @@ public class WheelScreen extends Screen {
         this.busy = busy;
     }
 
-    private int n() { return slots.size(); }
+    /** 0.9.1(D 12-05): 칸 수 = 케이스 칸 수로 고정(6 또는 9), 방향 = 케이스 창의 칸 자리와 같음. 빈 칸은 '빈 칸'으로 보임 */
+    private int n() { return contents.size(); }
+    private boolean empty(int i) { return contents.get(i).isEmpty(); }
     private double angleOf(int i) { return -Math.PI / 2 + i * 2 * Math.PI / n(); }
 
     private int pick(double mx, double my) {
@@ -68,22 +70,27 @@ public class WheelScreen extends Screen {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             for (int i = 0; i < n; i++) {
                 double a0 = angleOf(i) - step / 2 + 0.015, a1 = angleOf(i) + step / 2 - 0.015;
-                sector(m, cx, cy, INNER, i == hover ? OUTER + 6 : OUTER, a0, a1, i == hover ? 0xB0E8E8E8 : 0xA0181C22);
+                boolean hv = i == hover && !empty(i);
+                sector(m, cx, cy, INNER, hv ? OUTER + 6 : OUTER, a0, a1, hv ? 0xB0E8E8E8 : empty(i) ? 0x60181C22 : 0xA0181C22);
             }
             RenderSystem.disableBlend();
             for (int i = 0; i < n; i++) {
                 double a = angleOf(i);
-                float r = (INNER + OUTER) / 2f + (i == hover ? 3 : 0);
+                float r = (INNER + OUTER) / 2f + (i == hover && !empty(i) ? 3 : 0);
                 int ix = (int) (cx + Math.cos(a) * r) - 8, iy = (int) (cy + Math.sin(a) * r) - 12;
-                ItemStack s = contents.get(slots.get(i));
+                if (empty(i)) {
+                    g.drawCenteredString(this.font, Component.translatable("screen.syrette.wheel.empty"), ix + 8, iy + 8, 0x90FFFFFF);
+                    continue;
+                }
+                ItemStack s = contents.get(i);
                 g.renderItem(s, ix, iy);
                 PotionBadge.draw(g, s, ix, iy); // 포션 주사기면 버프 아이콘 + 병(휠은 칸 장식 호출을 안 거쳐서 직접)
                 String cnt = String.valueOf(s.getCount());
                 g.drawString(this.font, cnt, ix + 8 - this.font.width(cnt) / 2, iy + 18, i == hover ? 0xFF202020 : 0xFFFFFFFF, i != hover);
             }
         }
-        if (hover >= 0) {
-            ItemStack s = contents.get(slots.get(hover));
+        if (hover >= 0 && !empty(hover)) {
+            ItemStack s = contents.get(hover);
             int ty = (int) (cy + OUTER + 12);
             g.drawCenteredString(this.font, this.font.plainSubstrByWidth(s.getHoverName().getString(), 180), (int) cx, ty, 0xFFFFFFFF);
             // 0.9.1(D 12-05): 이름 아래에 효과 줄(설명칸과 같은 내용, 이름 줄은 빼고). 화면 아래로 넘치면 거기까지만
@@ -121,7 +128,7 @@ public class WheelScreen extends Screen {
     private void choose() {
         int h = hover;
         onClose();
-        if (h >= 0) PacketDistributor.sendToServer(new CaseInjection.UseSlot(slots.get(h)));
+        if (h >= 0 && !empty(h)) PacketDistributor.sendToServer(new CaseInjection.UseSlot(h));
         else if (busy) PacketDistributor.sendToServer(new CaseInjection.UseSlot(-1));
     }
 
