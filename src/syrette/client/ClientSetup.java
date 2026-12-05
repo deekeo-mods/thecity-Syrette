@@ -61,6 +61,9 @@ public final class ClientSetup {
             items.add(ModItems.POTION_INJECTOR.get());
             e.registerItem(new InjectMotion(), items.toArray(new Item[0]));
         });
+        // 0.9.1(D 12-05): 포션 주사기 = 칸 그림 왼쪽 위에 그 포션의 버프 아이콘 + 포션 병
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent.class, e ->
+                e.register(ModItems.POTION_INJECTOR.get(), (g, font, stack, x, y) -> { PotionBadge.draw(g, stack, x, y); return true; }));
         modBus.addListener(RegisterColorHandlersEvent.Item.class, e -> {
             // 0.9.1(D 12-05): 포션 주사기(포션으로 만든 것)는 포션 색 그대로(채도·밝기 안 바꿈, 약 창 명암도 밝게). 정식 주사기 27종은 또렷하게(vivid)
             e.register((stack, layer) -> layer == 1 ? PotionInjectorItem.liquidColor(stack) : -1, ModItems.POTION_INJECTOR.get());

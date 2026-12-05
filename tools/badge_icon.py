@@ -69,7 +69,6 @@ def badge_svg(kind, color_hex):
 
 
 def make_all(tex_item_dir, types):
-    """types = [(id, tier, color)] → syringe_badge_<id>.png, 그리고 포션 주사기용 회색 병 배지"""
+    """types = [(id, tier, color)] → syringe_badge_<id>.png (포션 주사기는 게임에서 버프 아이콘으로 — client/PotionBadge)"""
     for tid, _tier, col in types:
         render(badge_svg(tid, vivid_hex(col)), os.path.join(tex_item_dir, f"syringe_badge_{tid}.png"))
-    render(badge_svg("potion", "#8a93a6"), os.path.join(tex_item_dir, "syringe_badge_potion.png"))

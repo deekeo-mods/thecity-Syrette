@@ -77,6 +77,7 @@ public class WheelScreen extends Screen {
                 int ix = (int) (cx + Math.cos(a) * r) - 8, iy = (int) (cy + Math.sin(a) * r) - 12;
                 ItemStack s = contents.get(slots.get(i));
                 g.renderItem(s, ix, iy);
+                PotionBadge.draw(g, s, ix, iy); // 포션 주사기면 버프 아이콘 + 병(휠은 칸 장식 호출을 안 거쳐서 직접)
                 String cnt = String.valueOf(s.getCount());
                 g.drawString(this.font, cnt, ix + 8 - this.font.width(cnt) / 2, iy + 18, i == hover ? 0xFF202020 : 0xFFFFFFFF, i != hover);
             }

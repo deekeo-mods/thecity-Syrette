@@ -3,7 +3,6 @@
   "textures": {
     "layer0": "syrette:item/syringe_icon_t3",
     "layer1": "syrette:item/syringe_icon_liquid",
-    "layer2": "syrette:item/syringe_icon_shine",
-    "layer3": "syrette:item/syringe_badge_potion"
+    "layer2": "syrette:item/syringe_icon_shine"
   }
 }

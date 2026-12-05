@@ -364,8 +364,8 @@ def main():
         icon(tid + "_injector", [f"syrette:item/syringe_icon_t{tier}", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine",
                                  f"syrette:item/syringe_badge_{tid}"])
         combined(tid + "_injector", f"syrette:item/syringe_3d_t{tier}", f"syrette:item/icon/{tid}_injector")
-    icon("potion_injector", ["syrette:item/syringe_icon_t3", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine",
-                             "syrette:item/syringe_badge_potion"])
+    # 포션 주사기 배지는 그림 파일이 아니라 게임에서 그 포션의 버프 아이콘 + 병을 그림(client/PotionBadge)
+    icon("potion_injector", ["syrette:item/syringe_icon_t3", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine"])
     combined("potion_injector", "syrette:item/syringe_3d_t3", "syrette:item/icon/potion_injector")
     # 0.9.0(D 12-04): 케이스 = 필통(지퍼 파우치) 모양, 주사기와 같은 애니풍 그림체 (옛 점 그림 case_img는 안 씀)
     import case_icon
