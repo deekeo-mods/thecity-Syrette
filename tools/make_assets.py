@@ -13,7 +13,17 @@ TYPES = [  # id, tier, color  (InjectorType.java와 같게)
     ("painkiller", 3, 0xB0B0D8), ("stimulant", 3, 0x40B8F0), ("cleanse", 3, 0x70F0D8), ("mana", 3, 0x6A5CF0),
     ("combat", 4, 0xB01C2C), ("strong_stimulant", 4, 0x2060F0), ("berserk", 4, 0xF05020), ("focus", 4, 0xC040E0),
     ("regen", 5, 0xF070B0),
+    # 0.9.1(D 12-05): 옛 More Potion Effects·Cold Sweat 포션 14종 → 주사기 (색 = 옛 포션 색)
+    ("hemostatic", 2, 0xC2185B), ("recovery", 2, 0xF06A7A), ("light_load", 2, 0xF5B041), ("climbing", 2, 0x229954),
+    ("warming", 2, 0xE67E22), ("cooling", 2, 0x3498DB),
+    ("heart_tonic", 3, 0xE74C3C), ("shield", 3, 0xF4D03F), ("evasion", 3, 0x5CF0A0), ("calming", 3, 0x6FB7FF),
+    ("stealth", 3, 0x34495E), ("brute_force", 3, 0xA04000), ("marksman", 3, 0xA569BD),
+    ("heavy_armor", 4, 0x5D6D7E),
 ]
+# 필요한 모드(없으면 제작법이 안 생김)
+NEEDS = {"mana": "irons_spellbooks", "warming": "cold_sweat", "cooling": "cold_sweat",
+         **{k: "more_potion_effects" for k in ("hemostatic", "recovery", "light_load", "climbing", "heart_tonic", "shield", "evasion",
+                                                "calming", "stealth", "brute_force", "marksman", "heavy_armor")}}
 TIER_CAP = {2: (150, 155, 160), 3: (70, 130, 200), 4: (200, 150, 40), 5: (170, 70, 200)}
 
 
@@ -379,8 +389,11 @@ def main():
     w(os.path.join(D, "syrette", "curios", "entities", "injector_case.json"), {"entities": ["player"], "slots": ["injector_case"]})
     # 해금 표(약리학 1~3) — 기본은 설정 접두사가 비어 있어 아무것도 안 막음
     w(os.path.join(D, "syrette", "syrette_unlock", "pharma.json"), {
-        "1": ["syrette:painkiller_injector", "syrette:stimulant_injector", "syrette:cleanse_injector", "syrette:mana_injector"],
-        "2": ["syrette:combat_injector", "syrette:strong_stimulant_injector"],
+        "1": ["syrette:painkiller_injector", "syrette:stimulant_injector", "syrette:cleanse_injector", "syrette:mana_injector",
+              # 0.9.1 포션 통합 3티어
+              "syrette:heart_tonic_injector", "syrette:shield_injector", "syrette:evasion_injector", "syrette:calming_injector",
+              "syrette:stealth_injector", "syrette:brute_force_injector", "syrette:marksman_injector"],
+        "2": ["syrette:combat_injector", "syrette:strong_stimulant_injector", "syrette:heavy_armor_injector"],
         "3": ["syrette:berserk_injector", "syrette:focus_injector", "syrette:large_injector_case"],
     })
     recipes()
@@ -418,9 +431,15 @@ def recipes():
         "berserk": ["minecraft:blaze_powder", "minecraft:nether_wart", "minecraft:rabbit_foot"],
         "focus": ["minecraft:ender_pearl", "minecraft:glowstone_dust", "minecraft:spider_eye"],
         "regen": ["minecraft:ghast_tear", "minecraft:golden_apple", "minecraft:glistering_melon_slice"],
+        # 0.9.1 포션 통합 14종: 임시로 "빈 주사기 + 옛 포션 재료 1개"(의약품-설계 3-2, 5단계에서 티어에 맞게)
+        "hemostatic": ["minecraft:honeycomb"], "recovery": ["minecraft:glow_berries"], "heart_tonic": ["minecraft:sweet_berries"],
+        "shield": ["minecraft:golden_apple"], "evasion": ["minecraft:feather"], "brute_force": ["minecraft:flint"],
+        "marksman": ["minecraft:amethyst_shard"], "calming": ["minecraft:lily_of_the_valley"], "light_load": ["minecraft:leather"],
+        "heavy_armor": ["minecraft:iron_block"], "climbing": ["minecraft:vine"], "stealth": ["minecraft:echo_shard"],
+        "warming": ["minecraft:fire_charge"], "cooling": ["minecraft:snowball"],
     }
     for tid, extra in table.items():
-        rcp(tid + "_injector", shapeless(f"syrette:{tid}_injector", [S] + extra), "irons_spellbooks" if tid == "mana" else None)
+        rcp(tid + "_injector", shapeless(f"syrette:{tid}_injector", [S] + extra), NEEDS.get(tid))
     rcp("strong_stimulant_injector", shapeless("syrette:strong_stimulant_injector",
                                                ["syrette:stimulant_injector", "minecraft:blaze_powder", "minecraft:redstone"]))
     rcp("potion_injector", {"type": "syrette:potion_injector", "category": "misc"})

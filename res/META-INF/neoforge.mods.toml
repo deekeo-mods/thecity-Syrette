@@ -80,3 +80,17 @@ type = "optional"
 versionRange = "*"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.syrette]]
+modId = "more_potion_effects"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.syrette]]
+modId = "cold_sweat"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

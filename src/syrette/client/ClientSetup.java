@@ -62,7 +62,8 @@ public final class ClientSetup {
             e.registerItem(new InjectMotion(), items.toArray(new Item[0]));
         });
         modBus.addListener(RegisterColorHandlersEvent.Item.class, e -> {
-            e.register((stack, layer) -> layer == 1 ? vivid(PotionInjectorItem.liquidColor(stack)) : -1, ModItems.POTION_INJECTOR.get());
+            // 0.9.1(D 12-05): 포션 주사기(포션으로 만든 것)는 포션 색 그대로(채도·밝기 안 바꿈, 약 창 명암도 밝게). 정식 주사기 27종은 또렷하게(vivid)
+            e.register((stack, layer) -> layer == 1 ? PotionInjectorItem.liquidColor(stack) : -1, ModItems.POTION_INJECTOR.get());
             ModItems.INJECTORS.forEach((t, d) -> e.register((stack, layer) -> layer == 1 ? vivid(t.color) : -1, d.get()));
         });
         modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(CaseMenu.TYPE.get(), CaseScreen::new));

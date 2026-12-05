@@ -42,8 +42,9 @@ public final class Inject {
         if (NeoForge.EVENT_BUS.post(pre).isCanceled()) return false;
         double mult = 1.0;
         boolean overdose = false;
+        if (one.getItem() instanceof InjectorItem i && !i.type.available()) return false; // 0.9.1: 필요한 모드 없음
         if (one.getItem() instanceof InjectorItem i) {
-            mult = Tolerance.multiplier(p, i.type.family);
+            mult = i.type.family == null ? 1.0 : Tolerance.multiplier(p, i.type.family);
             i.type.apply(p, mult);
             overdose = Tolerance.onUse(p, i.type);
         } else if (one.getItem() instanceof PotionInjectorItem) {

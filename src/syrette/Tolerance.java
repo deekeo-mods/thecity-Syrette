@@ -55,6 +55,7 @@ public final class Tolerance {
 
     /** 사용 기록. 과다 증상이 났으면 true */
     public static boolean onUse(ServerPlayer p, InjectorType t) {
+        if (t.family == null) return false; // 0.9.1: 내성 없는 종류(내한·내열)
         double cap = cap(p);
         float before = get(p, t.family);
         boolean overdose = before >= cap * Cfg.num("overdose_ratio");

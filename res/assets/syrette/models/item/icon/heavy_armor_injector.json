@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "syrette:item/syringe_icon_t4",
+    "layer1": "syrette:item/syringe_icon_liquid",
+    "layer2": "syrette:item/syringe_icon_shine"
+  }
+}

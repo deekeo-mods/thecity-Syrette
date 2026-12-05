@@ -43,7 +43,7 @@ public final class ModItems {
             .displayItems((params, out) -> {
                 out.accept(EMPTY_SYRINGE.get());
                 for (InjectorType t : InjectorType.values()) {
-                    if (t == InjectorType.MANA && !ModList.get().isLoaded("irons_spellbooks")) continue; // 마나 주사: Iron's Spells 있을 때만 보임
+                    if (!t.available()) continue; // 필요한 모드가 없으면 안 보임(마나 = Iron's Spells, 포션 통합 = More Potion Effects·Cold Sweat)
                     out.accept(INJECTORS.get(t).get());
                 }
                 // 포션 주사기: 효과가 있는 마시는 포션마다 한 개씩(바닐라·다른 모드 포션 전부, 아이템은 하나 + 포션 성분)

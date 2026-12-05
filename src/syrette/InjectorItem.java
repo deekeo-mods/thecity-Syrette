@@ -29,6 +29,10 @@ public class InjectorItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+        if (!type.available()) { // 0.9.1: 필요한 모드가 없으면 못 씀
+            if (!level.isClientSide) p.displayClientMessage(Component.translatable("tooltip.syrette.needs_mod", type.requiredMod).withStyle(ChatFormatting.RED), true);
+            return InteractionResultHolder.fail(p.getItemInHand(hand));
+        }
         return startUse(level, p, hand);
     }
 
@@ -61,7 +65,9 @@ public class InjectorItem extends Item {
     @Override
     public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.syrette.injector." + type.id).withStyle(ChatFormatting.GRAY));
-        tip.add(Component.translatable("tooltip.syrette.tier", type.tier, Component.translatable("tooltip.syrette.family." + type.family))
+        tip.addAll(InjectorInfo.lines(type)); // 0.9.1: 효과를 숫자로 자세히
+        tip.add(Component.translatable("tooltip.syrette.tier", type.tier,
+                        Component.translatable("tooltip.syrette.family." + (type.family == null ? "none" : type.family)))
                 .withStyle(ChatFormatting.DARK_GRAY));
         tip.add(Component.translatable("tooltip.syrette.use_time", String.format("%.1f", type.useTicks / 20.0)).withStyle(ChatFormatting.DARK_GRAY));
         if (type.highRisk) tip.add(Component.translatable("tooltip.syrette.high_risk").withStyle(ChatFormatting.RED));

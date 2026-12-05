@@ -1,9 +1,9 @@
-"""0.6.2: 애니풍 아이템 아이콘(D 요청). 굵은 테두리 + 단순한 명암, 직접 그린 SVG → rsvg-convert로 64×64.
+"""0.6.2: 애니풍 아이템 아이콘(D 요청). 굵은 테두리 + 단순한 명암, 직접 그린 SVG → rsvg-convert로 128×128(0.9.1, 처음엔 64).
 층 3개: base(몸통·티어 띠, 칠 안 함) / liquid(흰 명암, 게임이 약 색 칠함 = tintindex 1) / shine(약 창 하이라이트, 맨 위).
 빈 주사기는 liquid 층 없이 빈 유리 창."""
 import os, subprocess, tempfile
 
-SIZE = 64
+SIZE = 128  # 0.9.1(D 12-05): 64 → 128 (화면에는 보통 32~64칸으로 보임, 큰 GUI 배율·4K에서 더 선명)
 INK = "#1d2230"
 # 티어 띠 색: (어두움, 밝음, 그림자)
 BAND = {2: ("#00c040", "#40ff80", "#008a2e"), 3: ("#0066ff", "#40a0ff", "#0040c0"),
@@ -13,7 +13,7 @@ BAND = {2: ("#00c040", "#40ff80", "#008a2e"), 3: ("#0066ff", "#40a0ff", "#0040c0
 _DEFS = """<linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9eef5"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd6e3"/></linearGradient>
 <linearGradient id="grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#596172"/><stop offset="0.4" stop-color="#7d8698"/><stop offset="1" stop-color="#3e4452"/></linearGradient>
 <linearGradient id="needle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a8f99"/><stop offset="0.5" stop-color="#f4f6fa"/><stop offset="1" stop-color="#6c717c"/></linearGradient>
-<linearGradient id="liq" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6e6e6"/><stop offset="0.4" stop-color="#ffffff"/><stop offset="1" stop-color="#b4b4b4"/></linearGradient>"""
+<linearGradient id="liq" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.4" stop-color="#ffffff"/><stop offset="1" stop-color="#d6d6d6"/></linearGradient>"""
 
 
 def _band_def(tier):
@@ -46,7 +46,7 @@ def base_svg(tier, liquid=True):
 
 def liquid_svg():
     return _svg('<rect x="228" y="146" width="56" height="72" rx="6" fill="url(#liq)"/>'
-                f'<rect x="270" y="146" width="14" height="72" rx="6" fill="{INK}" opacity="0.08"/>')
+                f'<rect x="270" y="146" width="14" height="72" rx="6" fill="{INK}" opacity="0.05"/>')
 
 
 def shine_svg():

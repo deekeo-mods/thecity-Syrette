@@ -3,6 +3,13 @@
     "syrette:painkiller_injector",
     "syrette:stimulant_injector",
     "syrette:cleanse_injector",
-    "syrette:mana_injector"
+    "syrette:mana_injector",
+    "syrette:heart_tonic_injector",
+    "syrette:shield_injector",
+    "syrette:evasion_injector",
+    "syrette:calming_injector",
+    "syrette:stealth_injector",
+    "syrette:brute_force_injector",
+    "syrette:marksman_injector"
   ]
 }

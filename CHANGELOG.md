@@ -5,6 +5,18 @@
 - **집중 주사기 → 총 반동 −25%**(세로·가로), **고급 자극제 → 재장전 속도 +25%**: TaCZ + **Gunsmith Lib**가 있을 때 그 모드의 속성(`gunsmithlib:vert_recoil`·`horz_recoil`·`reload_speed`)에 효과가 있는 동안만 수정치(×기본값)를 붙임. 없으면 아무것도 안 함. 설정 `focus_recoil_reduction`·`advanced_stimulant_reload_bonus`
 - **지구력 = 3분 동안 배고픔·갈증이 안 닳음**(D: 스태미나 시스템이 없으니 절반은 의미가 약함 → 아예 안 닳게): 배고픔은 **Farmer's Delight '영양 만점'(nourishment) 버프를 같이 줌**(포화로 체력이 찰 때만 닳는 그 모드 규칙), Farmer's Delight가 없으면 Syrette가 같은 규칙으로 막음. 갈증은 Thirst Was Reclaimed의 갈증 소모를 막음. 설정 `endurance_thirst`. 선택 의존에 farmersdelight 추가
 - 선택 의존에 gunsmithlib·thirst 추가, 설명칸 문구
+- **포션 통합 주사기 14종**(D 12-05, `의약품-설계` 3-2): 팩의 옛 More Potion Effects·Cold Sweat 포션을 정식 주사기로. 효과는 그 모드의 효과 id를 가리킴(코드·그림은 안 가져옴)
+  - 2티어: 지혈(`bleeding_immunity` 3분)·회복(`percentage_recovery` 1분)·경량화(`lightly_loaded` 3분)·등반(`climbing` 2분)·내한(`cold_sweat:warmth` V 5분)·내열(`cold_sweat:frigidness` V 5분)
+  - 3티어(약리학 1): 강심(`strong_heart` 3분)·보호막(`asylum` 2분)·회피(`evasion` 1분 30초)·진정(`calming` 3분)·은신(`veiled_presence` 1분)·괴력(`huge_force` 3분)·조준(`accurate` 3분)
+  - 4티어(약리학 2): 중장갑(`heavy_armor` 3분)
+  - **필요한 모드가 없으면 그 주사기는 꺼짐**: 창작 탭·JEI에 안 보이고, 제작법이 안 생기고(`neoforge:mod_loaded` 조건), 들고 써도 "필요한 모드" 안내만 나오고 안 놓아짐. 마나 주사기도 같은 방식으로 정리
+  - 내성 계열 2개 추가: **강화**(경량화·회피·괴력·조준·중장갑), **특수**(등반·은신). 내한·내열은 내성 없음
+  - 제작법 임시: 빈 주사기 + 옛 포션 재료 1개(벌집 조각·발광 열매·가죽·덩굴·화염구·눈덩이·달콤한 열매·황금 사과·깃털·은방울꽃·메아리 조각·부싯돌·자수정 조각·철 블록)
+  - 색: 옛 포션 색, 너무 옅거나 다른 주사기와 겹치는 8개는 같은 계통으로 진하게
+- **설명칸에 효과를 숫자로**(D 12-05): 모든 주사기에 "즉시 체력 +4 (하트 2칸)", "45초 동안 받는 피해 -20%", "총 반동 -25%"처럼. More Potion Effects 효과는 그 모드 설정값(회피 확률·괴력·조준·강심 %)을 읽어서 표시. Gunsmith Lib가 없으면 총 관련 줄은 회색 "(TaCZ + Gunsmith Lib 필요)"
+- **포션 주사기 색 = 포션 색 그대로**(D 12-05): 채도·밝기를 바꾸지 않음. 약 창 명암도 밝게(아이콘 약 층 그라데이션 e6/ff/b4 → f4/ff/d6)
+- **아이콘 64×64 → 128×128**(D 12-05): 주사기·케이스 전부(SVG라 크기만 바꿈)
+- 선택 의존에 more_potion_effects·cold_sweat 추가
 
 ## 0.9.0 (2026-12-04) — 첫 공개 베타
 - **기본 주사 애니메이션 = D가 Blockbench로 만든 것**(리소스팩 `syrette_player.animation.json`, 1.92초) — jar 안 `player_animations/inject.animation.json`

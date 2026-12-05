@@ -13,6 +13,20 @@
     "syrette:berserk_injector",
     "syrette:focus_injector",
     "syrette:regen_injector",
+    "syrette:hemostatic_injector",
+    "syrette:recovery_injector",
+    "syrette:light_load_injector",
+    "syrette:climbing_injector",
+    "syrette:warming_injector",
+    "syrette:cooling_injector",
+    "syrette:heart_tonic_injector",
+    "syrette:shield_injector",
+    "syrette:evasion_injector",
+    "syrette:calming_injector",
+    "syrette:stealth_injector",
+    "syrette:brute_force_injector",
+    "syrette:marksman_injector",
+    "syrette:heavy_armor_injector",
     "syrette:potion_injector"
   ]
 }
