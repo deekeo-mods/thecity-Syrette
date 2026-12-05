@@ -92,11 +92,10 @@
   "item.syrette.heavy_armor_injector": "중장갑 주사",
   "tooltip.syrette.injector.heavy_armor": "단단해지는 대신 느려집니다.",
   "tooltip.syrette.fx.heal_now": "즉시 체력 +%s (하트 %s칸)",
-  "tooltip.syrette.fx.remove_bleed": "출혈 효과 제거 (이름에 %s)",
+  "tooltip.syrette.fx.remove_bleed": "출혈 효과 제거",
   "tooltip.syrette.fx.remove_poison": "독·허기 제거",
-  "tooltip.syrette.fx.remove_keywords": "이름에 다음 말이 든 효과 제거: %s",
   "tooltip.syrette.fx.remove_harmful": "해로운 효과 전부 제거",
-  "tooltip.syrette.fx.vaccine": "%s 동안 감염 효과 면역 (이름에 %s)",
+  "tooltip.syrette.fx.vaccine": "%s 동안 감염 효과 면역",
   "tooltip.syrette.fx.no_hunger": "%s 동안 배고픔이 닳지 않음 (포화로 체력이 찰 때만 닳음)",
   "tooltip.syrette.fx.with_nourishment": "  (Farmer's Delight 영양 만점 버프로 줌)",
   "tooltip.syrette.fx.no_thirst": "갈증도 닳지 않음 (Thirst Was Reclaimed)",
@@ -134,5 +133,7 @@
   "tooltip.syrette.family.boost": "강화",
   "tooltip.syrette.family.special": "특수",
   "tooltip.syrette.family.none": "내성 없음",
-  "tooltip.syrette.needs_mod": "필요한 모드: %s"
+  "tooltip.syrette.needs_mod": "필요한 모드: %s",
+  "tooltip.syrette.fx.remove_poison_like": "다른 독·맹독·부패 효과도 제거",
+  "tooltip.syrette.fx.remove_infection": "감염 효과 제거"
 }

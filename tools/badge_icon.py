@@ -72,3 +72,23 @@ def make_all(tex_item_dir, types):
     """types = [(id, tier, color)] → syringe_badge_<id>.png (포션 주사기는 게임에서 버프 아이콘으로 — client/PotionBadge)"""
     for tid, _tier, col in types:
         render(badge_svg(tid, vivid_hex(col)), os.path.join(tex_item_dir, f"syringe_badge_{tid}.png"))
+
+
+# ---- 포션 주사기용 작은 포션 병(D 12-05: 버프 아이콘 아래에 살짝 겹치는 병 — 게임 병 아이템 대신 우리 그림체)
+# 층 2개: glass(테두리·유리·마개, 칠 안 함) / liquid(흰 명암, 게임이 포션 색을 곱해 칠함)
+def _bottle(inner):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">{inner}</svg>'
+
+
+BOTTLE_GLASS = _bottle(
+    f'<path d="M25 6 h14 v12 c11 4 17 13 17 23 a24 20 0 0 1 -48 0 c0 -10 6 -19 17 -23 z" fill="#e8f6ff" fill-opacity="0.22" stroke="{INK}" stroke-width="4.5" stroke-linejoin="round"/>'
+    f'<rect x="22" y="2" width="20" height="9" rx="3" fill="#a0724a" stroke="{INK}" stroke-width="4"/>'
+    '<path d="M17 36 c0 -6 3 -10 7 -13" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.9"/>')
+BOTTLE_LIQUID = _bottle(
+    '<path d="M14 30 h36 c4 3 6 7 6 11 a24 20 0 0 1 -48 0 c0 -4 2 -8 6 -11 z" fill="#ffffff"/>'
+    '<path d="M44 40 a18 14 0 0 1 -6 13" fill="none" stroke="#d8d8d8" stroke-width="4" stroke-linecap="round"/>')
+
+
+def make_bottle(tex_item_dir):
+    render(BOTTLE_LIQUID, os.path.join(tex_item_dir, "mini_bottle_liquid.png"), size=64)
+    render(BOTTLE_GLASS, os.path.join(tex_item_dir, "mini_bottle_glass.png"), size=64)

@@ -17,9 +17,9 @@ public final class InjectorInfo {
     public static List<Component> lines(InjectorType t) {
         List<Component> l = new ArrayList<>();
         switch (t) {
-            case FIRST_AID -> { l.add(fx("heal_now", n(InjectorType.FIRST_AID_HEAL), hearts(InjectorType.FIRST_AID_HEAL))); l.add(fx("remove_bleed", Cfg.str("bleed_keywords"))); }
-            case ANTIDOTE -> { l.add(fx("remove_poison")); l.add(fx("remove_keywords", Cfg.str("poison_keywords"))); }
-            case VACCINE -> l.add(fx("vaccine", time(InjectorType.VACCINE_T), Cfg.str("infection_keywords")));
+            case FIRST_AID -> { l.add(fx("heal_now", n(InjectorType.FIRST_AID_HEAL), hearts(InjectorType.FIRST_AID_HEAL))); l.add(fx("remove_bleed")); }
+            case ANTIDOTE -> { l.add(fx("remove_poison")); l.add(fx("remove_poison_like")); }
+            case VACCINE -> l.add(fx("vaccine", time(InjectorType.VACCINE_T)));
             case ENDURANCE -> {
                 l.add(fx("no_hunger", time(InjectorType.ENDURANCE_T)));
                 if (ModList.get().isLoaded("farmersdelight")) l.add(sub("with_nourishment"));
@@ -27,11 +27,11 @@ public final class InjectorInfo {
             }
             case PAINKILLER -> { l.add(fx("dmg_taken", time(InjectorType.PAINKILLER_T), "-20")); l.add(fx("knockback_res", "+100")); l.add(fx("no_shake_hurt")); }
             case STIMULANT -> { l.add(fx("move_speed", time(InjectorType.STIMULANT_T), "+20")); l.add(fx("attack_speed", "+15")); }
-            case CLEANSE -> { l.add(fx("remove_keywords", Cfg.str("infection_keywords"))); l.add(fx("remove_harmful")); }
+            case CLEANSE -> { l.add(fx("remove_infection")); l.add(fx("remove_harmful")); }
             case MANA -> l.add(fx("mana_regen", time(InjectorType.MANA_T), "+300"));
             case COMBAT -> {
                 l.add(fx("heal_now", n(InjectorType.COMBAT_HEAL), hearts(InjectorType.COMBAT_HEAL)));
-                l.add(fx("remove_bleed", Cfg.str("bleed_keywords")));
+                l.add(fx("remove_bleed"));
                 l.add(fx("resistance", time(InjectorType.COMBAT_RES_T), "I", "-20"));
             }
             case STRONG_STIMULANT -> {

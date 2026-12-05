@@ -360,6 +360,7 @@ def main():
     # 0.9.1(D 12-05): 왼쪽 위 종류 배지(주사기끼리 구분) — tools/badge_icon.py
     import badge_icon
     badge_icon.make_all(os.path.join(tex, "item"), TYPES)
+    badge_icon.make_bottle(os.path.join(tex, "item"))
     for tid, tier, col in TYPES:
         icon(tid + "_injector", [f"syrette:item/syringe_icon_t{tier}", "syrette:item/syringe_icon_liquid", "syrette:item/syringe_icon_shine",
                                  f"syrette:item/syringe_badge_{tid}"])

@@ -92,11 +92,10 @@
   "item.syrette.heavy_armor_injector": "Heavy Armor Injector",
   "tooltip.syrette.injector.heavy_armor": "Tougher, but slower.",
   "tooltip.syrette.fx.heal_now": "Heals %s health now (%s hearts)",
-  "tooltip.syrette.fx.remove_bleed": "Removes bleeding effects (names with: %s)",
+  "tooltip.syrette.fx.remove_bleed": "Removes bleeding",
   "tooltip.syrette.fx.remove_poison": "Removes Poison and Hunger",
-  "tooltip.syrette.fx.remove_keywords": "Removes effects whose names contain: %s",
   "tooltip.syrette.fx.remove_harmful": "Removes every harmful effect",
-  "tooltip.syrette.fx.vaccine": "%s: immune to infection effects (names with: %s)",
+  "tooltip.syrette.fx.vaccine": "%s: immune to infection effects",
   "tooltip.syrette.fx.no_hunger": "%s: hunger does not go down (except while healing from saturation)",
   "tooltip.syrette.fx.with_nourishment": "  (gives Farmer's Delight Nourishment)",
   "tooltip.syrette.fx.no_thirst": "Thirst does not go down either (Thirst Was Reclaimed)",
@@ -134,5 +133,7 @@
   "tooltip.syrette.family.boost": "Boost",
   "tooltip.syrette.family.special": "Special",
   "tooltip.syrette.family.none": "no tolerance",
-  "tooltip.syrette.needs_mod": "Needs the mod: %s"
+  "tooltip.syrette.needs_mod": "Needs the mod: %s",
+  "tooltip.syrette.fx.remove_poison_like": "Removes other poison, venom and rot effects",
+  "tooltip.syrette.fx.remove_infection": "Removes infection effects"
 }
