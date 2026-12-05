@@ -83,7 +83,20 @@ public class WheelScreen extends Screen {
         }
         if (hover >= 0) {
             ItemStack s = contents.get(slots.get(hover));
-            g.drawCenteredString(this.font, this.font.plainSubstrByWidth(s.getHoverName().getString(), 180), (int) cx, (int) (cy + OUTER + 12), 0xFFFFFFFF);
+            int ty = (int) (cy + OUTER + 12);
+            g.drawCenteredString(this.font, this.font.plainSubstrByWidth(s.getHoverName().getString(), 180), (int) cx, ty, 0xFFFFFFFF);
+            // 0.9.1(D 12-05): 이름 아래에 효과 줄(설명칸과 같은 내용, 이름 줄은 빼고). 화면 아래로 넘치면 거기까지만
+            if (this.minecraft != null && this.minecraft.player != null) {
+                java.util.List<Component> tip = s.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(this.minecraft.level),
+                        this.minecraft.player, net.minecraft.world.item.TooltipFlag.NORMAL);
+                int y = ty + 12;
+                for (int k = 1; k < tip.size() && y + 9 <= this.height - 2; k++, y += 10) {
+                    Component c = tip.get(k);
+                    int w = this.font.width(c);
+                    g.fill((int) cx - w / 2 - 2, y - 1, (int) cx + w / 2 + 2, y + 9, 0x90000000);
+                    g.drawCenteredString(this.font, c, (int) cx, y, 0xFFFFFFFF);
+                }
+            }
         } else if (busy) {
             g.drawCenteredString(this.font, Component.translatable("screen.syrette.wheel.cancel"), (int) cx, (int) cy - 4, 0xFFFF9090);
         }

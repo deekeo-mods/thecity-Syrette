@@ -215,6 +215,8 @@ def combined(name, model3d, icon):
     """손에 들면 3D, 인벤토리·액자에서는 아이콘 (NeoForge separate_transforms)"""
     w(os.path.join(A, "models", "item", name + ".json"), {
         "loader": "neoforge:separate_transforms",
+        # 0.9.1(D 12-05): GUI에서 아이콘이 블록처럼 옆 조명을 받아 흰색이 회색(약 50%)으로 어두워지던 것 → 앞 조명(평평한 아이템처럼)
+        "gui_light": "front",
         "base": {"parent": model3d},
         "perspectives": {"gui": {"parent": icon}, "fixed": {"parent": icon}},
     })
