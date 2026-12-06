@@ -123,17 +123,7 @@ public final class Effects {
 
     private static void onTick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        // 0.9.1 지구력: 배고픔 안 닳음. Farmer's Delight가 있으면 그 '영양 만점'(nourishment) 버프가 맡고(주사 때 같이 줌),
-        // 없으면 여기서 같은 규칙으로 막음 — 이번 틱에 늘어난 exhaustion을 되돌림(포화로 체력이 차는 중이면 그건 그대로 닳음)
-        FoodData fd = p.getFoodData();
-        float cur = fd.getExhaustionLevel();
-        Float last = LAST_EXHAUSTION.get(p.getUUID());
-        if (p.hasEffect(ModEffects.ENDURANCE) && last != null && cur > last && nourishment() == null
-                && !(p.getHealth() < p.getMaxHealth() && fd.getSaturationLevel() > 0f)) {
-            cur = last;
-            fd.setExhaustion(cur);
-        }
-        LAST_EXHAUSTION.put(p.getUUID(), cur);
+        // 0.9.1(D 12-06): 지구력의 배고픔은 Farmer's Delight 영양 만점이 맡음. 없으면 지구력 = 포만(바닐라 포화) 주사 → 여기서 막는 건 없앰
         thirst(p);
         if (p.tickCount % 10 == 0) { manaSurge(p); gunsmith(p); }
         if (p.tickCount % 20 == 0) bodyTemp(p);
@@ -193,6 +183,9 @@ public final class Effects {
     private static final Map<java.util.UUID, Float> LAST_THIRST = new HashMap<>();
     private static Object thirstType; // AttachmentType (없으면 Boolean.FALSE)
     private static java.lang.reflect.Method getEx, setEx;
+
+    /** Thirst Was Reclaimed가 있고 설정이 켜져 있으면 true (지구력 = 갈증 안 닳음) */
+    public static boolean thirstOn() { return net.neoforged.fml.ModList.get().isLoaded("thirst") && Cfg.bool("endurance_thirst"); }
 
     private static void thirst(ServerPlayer p) {
         if (thirstType == Boolean.FALSE || !Cfg.bool("endurance_thirst")) return;

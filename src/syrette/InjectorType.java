@@ -55,7 +55,9 @@ public enum InjectorType {
     STRONG_MINING("strong_mining",  3, "boost",  20, 0xF0A500, false, null, null, 0, 0),
     RESISTANCE("resistance",        4, "boost",  24, 0x8E44AD, false, null, null, 0, 0),
     XP_BOOST("xp_boost",            3, "special", 20, 0x7ED957, false, null, null, 0, 0),
-    STRONG_XP_BOOST("strong_xp_boost", 4, "special", 24, 0x3CC46E, false, null, null, 0, 0);
+    STRONG_XP_BOOST("strong_xp_boost", 4, "special", 24, 0x3CC46E, false, null, null, 0, 0),
+    CONDUIT("conduit",              3, "special", 20, 0x1DA1A8, false, null, null, 0, 0),
+    DOLPHIN("dolphin",              2, "special", 16, 0x5DADE2, false, null, null, 0, 0);
 
     public final String id;
     public final int tier;
@@ -78,6 +80,9 @@ public enum InjectorType {
     }
 
     public String itemId() { return id + "_injector"; }
+
+    /** D 12-06: 지구력은 Farmer's Delight가 없으면 '포만 주사'로 바뀜 */
+    public boolean satietyMode() { return this == ENDURANCE && !net.neoforged.fml.ModList.get().isLoaded("farmersdelight"); }
 
     /** 옛 포션에서 온 주사기(약 색 = 포션 색 그대로, 덜 바꿈) */
     public boolean fromPotion() { return externalEffect != null; }
@@ -104,7 +109,8 @@ public enum InjectorType {
     static final float FIRST_AID_HEAL = 6, COMBAT_HEAL = 10, REGEN_HEAL = 8;
     static final int VACCINE_T = 20 * 60 * 5, ENDURANCE_T = 20 * 60 * 3, PAINKILLER_T = 20 * 45, STIMULANT_T = 20 * 30,
             MANA_T = 20 * 20, COMBAT_RES_T = 20 * 10, STRONG_STIM_T = 20 * 40, BERSERK_T = 20 * 20, FOCUS_T = 20 * 30, REGEN_T = 20 * 60,
-            HEART_TONIC_T = 20 * 60 * 12, SHIELD_T = 20 * 120, MINING_T = 20 * 60 * 8, RESISTANCE_T = 20 * 60 * 5, XP_T = 20 * 60 * 8;
+            HEART_TONIC_T = 20 * 60 * 12, SHIELD_T = 20 * 120, MINING_T = 20 * 60 * 8, RESISTANCE_T = 20 * 60 * 5, XP_T = 20 * 60 * 8,
+            WATER_T = 20 * 60 * 8, SATIETY_T = 20; // 포화 I 20틱 = 배고픔 20칸 꽉
 
     /** 효과 적용. 서버에서만 부름 */
     public void apply(ServerPlayer p, double mult) {
@@ -129,9 +135,10 @@ public enum InjectorType {
                 if (hi != null) add(p, hi, VACCINE_T, 0, mult);
             }
             case ENDURANCE -> {
-                add(p, ModEffects.ENDURANCE, ENDURANCE_T, 0, mult); // 갈증 쪽 + (Farmer's Delight 없을 때) 배고픔 쪽 표시
                 Holder<MobEffect> n = Effects.nourishment();
                 if (n != null) add(p, n, ENDURANCE_T, 0, mult);   // 0.9.1: 배고픔은 Farmer's Delight 영양 만점 버프로
+                else p.addEffect(new MobEffectInstance(MobEffects.SATURATION, SATIETY_T, 0)); // D 12-06: 없으면 '포만 주사' — 배고픔을 바로 채움
+                if (n != null || Effects.thirstOn()) add(p, ModEffects.ENDURANCE, ENDURANCE_T, 0, mult); // 갈증 막기·표시
             }
             case PAINKILLER -> add(p, ModEffects.PAINKILLER, PAINKILLER_T, 0, mult);
             case STIMULANT -> add(p, ModEffects.STIMULANT, STIMULANT_T, 0, mult);
@@ -154,6 +161,8 @@ public enum InjectorType {
             }
             case HEART_TONIC -> add(p, ModEffects.HEART_TONIC, HEART_TONIC_T, 0, mult);
             case SHIELD -> { add(p, ModEffects.BARRIER, SHIELD_T, 0, mult); Effects.barrierFill(p); }
+            case CONDUIT -> p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, scaled(WATER_T, mult), 0));
+            case DOLPHIN -> p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, scaled(WATER_T, mult), 0));
             case MINING -> p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, scaled(MINING_T, mult), 0));
             case STRONG_MINING -> p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, scaled(MINING_T, mult), 1));
             case RESISTANCE -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, scaled(RESISTANCE_T, mult), 1));

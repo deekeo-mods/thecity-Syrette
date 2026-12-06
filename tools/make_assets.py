@@ -22,6 +22,7 @@ TYPES = [  # id, tier, color  (InjectorType.java와 같게)
     # 0.9.1(D 12-06): 바닐라·자체 효과 (다른 모드 필요 없음)
     ("mining", 2, 0xE6C229), ("strong_mining", 3, 0xF0A500), ("resistance", 4, 0x8E44AD),
     ("xp_boost", 3, 0x7ED957), ("strong_xp_boost", 4, 0x3CC46E),
+    ("conduit", 3, 0x1DA1A8), ("dolphin", 2, 0x5DADE2),
 ]
 # 필요한 모드(없으면 제작법이 안 생김)
 NEEDS = {"mana": "irons_spellbooks", "vaccine": "hordes", "warming": "cold_sweat", "cooling": "cold_sweat",
@@ -404,7 +405,7 @@ def main():
               # 0.9.1 포션 통합 3티어
               "syrette:heart_tonic_injector", "syrette:shield_injector", "syrette:evasion_injector", "syrette:calming_injector",
               "syrette:stealth_injector", "syrette:brute_force_injector", "syrette:marksman_injector",
-              "syrette:strong_mining_injector", "syrette:xp_boost_injector"],
+              "syrette:strong_mining_injector", "syrette:xp_boost_injector", "syrette:conduit_injector"],
         "2": ["syrette:combat_injector", "syrette:strong_stimulant_injector", "syrette:heavy_armor_injector",
               "syrette:resistance_injector", "syrette:strong_xp_boost_injector"],
         "3": ["syrette:berserk_injector", "syrette:focus_injector", "syrette:large_injector_case"],
@@ -453,6 +454,7 @@ def recipes():
         # 0.9.1(D 12-06) 임시
         "mining": ["minecraft:sugar", "minecraft:iron_nugget"], "resistance": ["minecraft:golden_apple", "minecraft:iron_block"],
         "xp_boost": ["minecraft:lapis_lazuli", "minecraft:book"],
+        "conduit": ["minecraft:prismarine_crystals", "minecraft:nautilus_shell"], "dolphin": ["minecraft:cod", "minecraft:prismarine_shard"],
     }
     for tid, extra in table.items():
         rcp(tid + "_injector", shapeless(f"syrette:{tid}_injector", [S] + extra), NEEDS.get(tid))

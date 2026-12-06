@@ -153,5 +153,14 @@
   "item.syrette.strong_xp_boost_injector": "Advanced XP Boost Injector",
   "tooltip.syrette.injector.strong_xp_boost": "Gain much more experience for a while.",
   "tooltip.syrette.fx.haste": "%s: Haste %s (faster mining)",
-  "tooltip.syrette.fx.xp_boost": "%s: experience gained %s%%"
+  "tooltip.syrette.fx.xp_boost": "%s: experience gained %s%%",
+  "item.syrette.satiety_injector": "Satiety Injector",
+  "tooltip.syrette.injector.satiety": "Fills your hunger right away.",
+  "tooltip.syrette.fx.satiety": "Fills hunger instantly (Saturation)",
+  "item.syrette.conduit_injector": "Conduit Injector",
+  "tooltip.syrette.injector.conduit": "Breathe, see and mine underwater for a while.",
+  "tooltip.syrette.fx.conduit": "%s: Conduit Power (water breathing, vision, mining)",
+  "item.syrette.dolphin_injector": "Dolphin Injector",
+  "tooltip.syrette.injector.dolphin": "Swim much faster for a while.",
+  "tooltip.syrette.fx.dolphin": "%s: Dolphin's Grace (faster swimming)"
 }

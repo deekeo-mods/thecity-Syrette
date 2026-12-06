@@ -44,6 +44,8 @@ GLYPH = {
     "resistance": f'<path {W} d="M0 -36 L30 -24 C 30 6 18 26 0 36 C -18 26 -30 6 -30 -24 z"/><path d="M-12 0 L-2 10 L14 -10" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
     "xp_boost":   f'<path {W} d="M0 -36 L10 -10 L36 0 L10 10 L0 36 L-10 10 L-36 0 L-10 -10 z"/>',
     "strong_xp_boost": f'<path {W} d="M0 -36 L10 -10 L36 0 L10 10 L0 36 L-10 10 L-36 0 L-10 -10 z"/><circle cx="0" cy="0" r="9" fill="{INK}"/>',
+    "conduit":    f'<circle {W} cx="0" cy="0" r="30"/><circle cx="0" cy="0" r="14" fill="{INK}"/><circle {W} cx="0" cy="0" r="7"/>',
+    "dolphin":    f'<path {W} d="M-34 10 C -20 -24 16 -30 30 -10 L36 -20 L36 2 L24 0 C 12 -14 -10 -10 -20 8 z"/><path {W} d="M-14 -16 L-4 -30 L2 -18 z"/>',
     "potion":     f'<path {W} d="M-8 -36 h16 v16 c16 6 24 18 24 32 a30 26 0 0 1 -64 0 c0 -14 8 -26 24 -32 z"/><rect x="-11" y="-38" width="22" height="8" rx="2" fill="{INK}"/>',
 }
 

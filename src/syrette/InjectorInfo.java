@@ -24,8 +24,8 @@ public final class InjectorInfo {
                 if (ModList.get().isLoaded("hordes")) l.add(fx("hordes_immunity"));
             }
             case ENDURANCE -> {
-                l.add(fx("no_hunger", time(InjectorType.ENDURANCE_T)));
-                if (ModList.get().isLoaded("farmersdelight")) l.add(sub("with_nourishment"));
+                if (t.satietyMode()) l.add(fx("satiety"));
+                else { l.add(fx("no_hunger", time(InjectorType.ENDURANCE_T))); l.add(sub("with_nourishment")); }
                 if (ModList.get().isLoaded("thirst") && Cfg.bool("endurance_thirst")) l.add(fx("no_thirst"));
             }
             case PAINKILLER -> { l.add(fx("dmg_taken", time(InjectorType.PAINKILLER_T), "-20")); l.add(fx("knockback_res", "+100")); l.add(fx("no_shake_hurt")); }
@@ -57,6 +57,8 @@ public final class InjectorInfo {
             case COOLING -> { l.add(fx("cooling", time(t.externalTicks), n((t.externalAmp + 1) * 10f), roman(t.externalAmp))); l.add(fx("body_cool", n(Effects.BODY_PULL * 100))); }
             case HEART_TONIC -> l.add(fx("heal_received", time(InjectorType.HEART_TONIC_T), "+" + n(Effects.HEART_TONIC_BONUS * 100)));
             case SHIELD -> l.add(fx("asylum", time(InjectorType.SHIELD_T), n(Effects.BARRIER_INTERVAL / 20f), n(Effects.BARRIER_AMOUNT / 2)));
+            case CONDUIT -> l.add(fx("conduit", time(InjectorType.WATER_T)));
+            case DOLPHIN -> l.add(fx("dolphin", time(InjectorType.WATER_T)));
             case MINING -> l.add(fx("haste", time(InjectorType.MINING_T), "I"));
             case STRONG_MINING -> l.add(fx("haste", time(InjectorType.MINING_T), "II"));
             case RESISTANCE -> l.add(fx("resistance", time(InjectorType.RESISTANCE_T), "II", "-40"));

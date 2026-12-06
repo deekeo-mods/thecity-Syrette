@@ -153,5 +153,14 @@
   "item.syrette.strong_xp_boost_injector": "고급 경험치 증폭 주사",
   "tooltip.syrette.injector.strong_xp_boost": "한동안 얻는 경험치가 크게 늘어납니다.",
   "tooltip.syrette.fx.haste": "%s 동안 성급함 %s (채굴 빨라짐)",
-  "tooltip.syrette.fx.xp_boost": "%s 동안 얻는 경험치 %s%%"
+  "tooltip.syrette.fx.xp_boost": "%s 동안 얻는 경험치 %s%%",
+  "item.syrette.satiety_injector": "포만 주사",
+  "tooltip.syrette.injector.satiety": "배고픔을 바로 꽉 채웁니다.",
+  "tooltip.syrette.fx.satiety": "배고픔 즉시 꽉 채움 (포화)",
+  "item.syrette.conduit_injector": "전달체 주사",
+  "tooltip.syrette.injector.conduit": "한동안 물속에서 숨 쉬고, 잘 보이고, 빨리 캡니다.",
+  "tooltip.syrette.fx.conduit": "%s 동안 전달체의 힘 (물속 숨·시야·채굴)",
+  "item.syrette.dolphin_injector": "돌고래 주사",
+  "tooltip.syrette.injector.dolphin": "한동안 수영이 아주 빨라집니다.",
+  "tooltip.syrette.fx.dolphin": "%s 동안 돌고래의 우아함 (수영 빨라짐)"
 }

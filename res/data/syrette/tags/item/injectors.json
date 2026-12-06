@@ -31,6 +31,8 @@
     "syrette:resistance_injector",
     "syrette:xp_boost_injector",
     "syrette:strong_xp_boost_injector",
+    "syrette:conduit_injector",
+    "syrette:dolphin_injector",
     "syrette:potion_injector"
   ]
 }

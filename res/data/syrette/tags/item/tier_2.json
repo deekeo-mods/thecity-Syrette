@@ -9,6 +9,7 @@
     "syrette:climbing_injector",
     "syrette:warming_injector",
     "syrette:cooling_injector",
-    "syrette:mining_injector"
+    "syrette:mining_injector",
+    "syrette:dolphin_injector"
   ]
 }
