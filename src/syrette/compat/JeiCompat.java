@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import syrette.ModItems;
+import syrette.PotionInjectorItem;
 import syrette.Syrette;
 
 /** JEI가 있을 때만 읽힘: 포션 주사기를 포션 종류마다 따로 보이게(같은 아이템 + 다른 포션 성분) */
@@ -44,7 +45,7 @@ public class JeiCompat implements IModPlugin {
         List<RecipeHolder<CraftingRecipe>> list = new ArrayList<>();
         BuiltInRegistries.POTION.holders().forEach(h -> {
             PotionContents pc = new PotionContents(h);
-            if (!pc.hasEffects()) return;
+            if (!PotionInjectorItem.allowed(pc)) return; // 0.9.1: 해로운 포션 제외
             ItemStack out = new ItemStack(ModItems.POTION_INJECTOR.get());
             out.set(DataComponents.POTION_CONTENTS, pc);
             NonNullList<Ingredient> in = NonNullList.of(Ingredient.EMPTY,

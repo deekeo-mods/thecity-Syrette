@@ -14,7 +14,6 @@
     "syrette:focus_injector",
     "syrette:regen_injector",
     "syrette:hemostatic_injector",
-    "syrette:recovery_injector",
     "syrette:light_load_injector",
     "syrette:climbing_injector",
     "syrette:warming_injector",

@@ -25,7 +25,6 @@ GLYPH = {
     "focus":      f'<g {L(8)}><circle cx="0" cy="0" r="22"/><line x1="0" y1="-36" x2="0" y2="-12"/><line x1="0" y1="12" x2="0" y2="36"/><line x1="-36" y1="0" x2="-12" y2="0"/><line x1="12" y1="0" x2="36" y2="0"/></g>',
     "regen":      f'<path {W} d="M-26 26 C -30 -10 -4 -34 30 -32 C 32 0 10 26 -26 26 z"/><path d="M-22 22 L 16 -18" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>',
     "hemostatic": f'<path {W} d="M0 -38 C 14 -18 26 -4 26 12 A26 26 0 0 1 -26 12 C -26 -4 -14 -18 0 -38 z"/><rect x="-16" y="4" width="32" height="10" rx="3" fill="{INK}"/>',
-    "recovery":   f'<path {W} d="M0 -36 L30 -4 h-16 v34 h-28 v-34 h-16 z"/>',
     "light_load": f'<path {W} d="M28 -34 C -4 -30 -24 -6 -26 24 L-32 34 L-24 30 C 0 26 22 6 28 -34 z"/><path d="M-22 26 L 18 -22" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>',
     "climbing":   f'<g {L(8)}><line x1="-16" y1="-36" x2="-16" y2="36"/><line x1="16" y1="-36" x2="16" y2="36"/><line x1="-16" y1="-18" x2="16" y2="-18"/><line x1="-16" y1="0" x2="16" y2="0"/><line x1="-16" y1="18" x2="16" y2="18"/></g>',
     "warming":    f'<circle {W} cx="0" cy="0" r="15"/><g {L(7)}>' + "".join(

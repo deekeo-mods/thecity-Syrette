@@ -43,6 +43,7 @@ public final class Inject {
         double mult = 1.0;
         boolean overdose = false;
         if (one.getItem() instanceof InjectorItem i && !i.type.available()) return false; // 0.9.1: 필요한 모드 없음
+        if (one.getItem() instanceof PotionInjectorItem && !PotionInjectorItem.allowed(one.get(DataComponents.POTION_CONTENTS))) return false; // 0.9.1: 해로운 포션
         if (one.getItem() instanceof InjectorItem i) {
             mult = 1.0; // 0.9.1(D 12-05): 내성 뺌 — 항상 그대로
             i.type.apply(p, mult);

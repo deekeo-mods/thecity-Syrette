@@ -2,6 +2,8 @@
 
 
 ## 0.9.1 (2026-12-04)
+- **12-06: 회복 주사 삭제**(응급·재생 주사와 느낌이 겹침, D 결정) — 정식 주사기 26종
+- **12-06: 해로운 포션은 포션 주사기로 못 만듦**: 이로운 효과가 하나도 없는 포션(독·즉시 피해·구속·나약함·실명 등)은 제작법·크리에이티브 탭·JEI에서 빠짐. 이미 있는 것은 써지지 않고 툴팁에 빨간 글씨
 - **집중 주사기 → 총 반동 −25%**(세로·가로), **고급 자극제 → 재장전 속도 +25%**: TaCZ + **Gunsmith Lib**가 있을 때 그 모드의 속성(`gunsmithlib:vert_recoil`·`horz_recoil`·`reload_speed`)에 효과가 있는 동안만 수정치(×기본값)를 붙임. 없으면 아무것도 안 함. 설정 `focus_recoil_reduction`·`advanced_stimulant_reload_bonus`
 - **지구력 = 3분 동안 배고픔·갈증이 안 닳음**(D: 스태미나 시스템이 없으니 절반은 의미가 약함 → 아예 안 닳게): 배고픔은 **Farmer's Delight '영양 만점'(nourishment) 버프를 같이 줌**(포화로 체력이 찰 때만 닳는 그 모드 규칙), Farmer's Delight가 없으면 Syrette가 같은 규칙으로 막음. 갈증은 Thirst Was Reclaimed의 갈증 소모를 막음. 설정 `endurance_thirst`. 선택 의존에 farmersdelight 추가
 - 선택 의존에 gunsmithlib·thirst 추가, 설명칸 문구

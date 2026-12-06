@@ -51,7 +51,6 @@ public final class InjectorInfo {
             case REGEN -> { l.add(fx("heal_now", n(InjectorType.REGEN_HEAL), hearts(InjectorType.REGEN_HEAL))); l.add(fx("regen2", time(InjectorType.REGEN_T))); }
             // ---- 포션 통합 14종 (More Potion Effects·Cold Sweat 효과를 그 모드 규칙대로 설명)
             case HEMOSTATIC -> l.add(fx("bleed_immunity", time(t.externalTicks)));
-            case RECOVERY -> l.add(fx("pct_recovery", time(t.externalTicks), n(t.externalAmp + 1), n((t.externalAmp + 1) * t.externalTicks / 40f)));
             case LIGHT_LOAD -> { l.add(fx("move_speed", time(t.externalTicks), "+20")); l.add(bad("armor_flat", "-2", "-2")); }
             case CLIMBING -> l.add(fx("climbing", time(t.externalTicks)));
             case WARMING -> { l.add(fx("warming", time(t.externalTicks), n((t.externalAmp + 1) * 10f), roman(t.externalAmp))); l.add(fx("body_warm", n(Effects.BODY_PULL * 100))); }

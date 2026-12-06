@@ -38,7 +38,6 @@ public enum InjectorType {
     REGEN("regen",                  5, "heal",   28, 0xF070B0, false, null, null, 0, 0),
     // ---- 0.9.1: 포션 통합 14종 (색 = 옛 포션 색, 너무 옅거나 다른 주사기와 겹치는 7개는 같은 계통으로 진하게)
     HEMOSTATIC("hemostatic",        2, "heal",   16, 0xC2185B, false, "more_potion_effects", "more_potion_effects:bleeding_immunity", 20 * 180, 0),
-    RECOVERY("recovery",            2, "heal",   16, 0xF06A7A, false, "more_potion_effects", "more_potion_effects:percentage_recovery", 20 * 30, 4),
     LIGHT_LOAD("light_load",        2, "boost",  16, 0xF5B041, false, "more_potion_effects", "more_potion_effects:lightly_loaded", 20 * 180, 0),
     CLIMBING("climbing",            2, "special", 16, 0x229954, false, "more_potion_effects", "more_potion_effects:climbing", 20 * 120, 0),
     WARMING("warming",              2, null,     16, 0xE67E22, false, "cold_sweat", "cold_sweat:warmth", 20 * 300, 9),

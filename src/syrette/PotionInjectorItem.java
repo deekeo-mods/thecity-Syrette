@@ -1,5 +1,6 @@
 package syrette;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -10,6 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
@@ -24,8 +27,20 @@ import java.util.List;
 public class PotionInjectorItem extends Item {
     public PotionInjectorItem(Properties props) { super(props); }
 
+    /** 0.9.1: 이로운 효과가 하나라도 있는 포션만 주사기로 만들 수 있음(독·즉시 피해 같은 해로운 포션은 안 됨) */
+    public static boolean allowed(PotionContents pc) {
+        if (pc == null || !pc.hasEffects()) return false;
+        for (MobEffectInstance e : pc.getAllEffects())
+            if (e.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL) return true;
+        return false;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+        if (!allowed(p.getItemInHand(hand).get(DataComponents.POTION_CONTENTS))) {
+            if (!level.isClientSide) p.displayClientMessage(Component.translatable("tooltip.syrette.harmful_potion").withStyle(ChatFormatting.RED), true);
+            return InteractionResultHolder.fail(p.getItemInHand(hand));
+        }
         return InjectorItem.startUse(level, p, hand);
     }
 
@@ -45,6 +60,7 @@ public class PotionInjectorItem extends Item {
     public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         PotionContents pc = s.get(DataComponents.POTION_CONTENTS);
         if (pc != null) pc.addPotionTooltip(tip::add, 1.0f, ctx.tickRate());
+        if (pc != null && !allowed(pc)) tip.add(Component.translatable("tooltip.syrette.harmful_potion").withStyle(ChatFormatting.RED));
     }
 
     /** 액체 색(그림 1번 층) */

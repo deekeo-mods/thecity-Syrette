@@ -22,7 +22,7 @@ public class PotionInjectorRecipe extends CustomRecipe {
     private static boolean isDrinkable(ItemStack s) {
         if (!s.is(Items.POTION)) return false;
         PotionContents pc = s.get(DataComponents.POTION_CONTENTS);
-        return pc != null && pc.hasEffects();
+        return PotionInjectorItem.allowed(pc); // 0.9.1: 해로운 포션은 안 됨
     }
 
     /** [주사기 칸, 포션 칸] 또는 null */

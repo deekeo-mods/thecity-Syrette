@@ -49,7 +49,7 @@ public final class ModItems {
                 // 포션 주사기: 효과가 있는 마시는 포션마다 한 개씩(바닐라·다른 모드 포션 전부, 아이템은 하나 + 포션 성분)
                 params.holders().lookup(Registries.POTION).ifPresent(l -> l.listElements().forEach(h -> {
                     PotionContents pc = new PotionContents(h);
-                    if (!pc.hasEffects()) return;
+                    if (!PotionInjectorItem.allowed(pc)) return; // 0.9.1: 해로운 포션 제외
                     ItemStack st = new ItemStack(POTION_INJECTOR.get());
                     st.set(DataComponents.POTION_CONTENTS, pc);
                     out.accept(st);
