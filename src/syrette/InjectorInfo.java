@@ -57,6 +57,7 @@ public final class InjectorInfo {
             case HEART_TONIC -> l.add(fx("heal_received", time(InjectorType.HEART_TONIC_T), "+" + n(Effects.HEART_TONIC_BONUS * 100)));
             case SHIELD -> l.add(fx("asylum", time(InjectorType.SHIELD_T), n(Effects.BARRIER_INTERVAL / 20f), n(Effects.BARRIER_AMOUNT / 2)));
             case CONDUIT -> l.add(fx("conduit", time(InjectorType.WATER_T)));
+            case LUCK -> l.add(fx("luck", time(InjectorType.WATER_T)));
             case DOLPHIN -> l.add(fx("dolphin", time(InjectorType.WATER_T)));
             case MINING -> l.add(fx("haste", time(InjectorType.MINING_T), "I"));
             case STRONG_MINING -> l.add(fx("haste", time(InjectorType.MINING_T), "II"));

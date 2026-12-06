@@ -162,5 +162,8 @@
   "tooltip.syrette.fx.conduit": "%s: Conduit Power (water breathing, vision, mining)",
   "item.syrette.dolphin_injector": "Dolphin Injector",
   "tooltip.syrette.injector.dolphin": "Swim much faster for a while.",
-  "tooltip.syrette.fx.dolphin": "%s: Dolphin's Grace (faster swimming)"
+  "tooltip.syrette.fx.dolphin": "%s: Dolphin's Grace (faster swimming)",
+  "item.syrette.luck_injector": "Luck Injector",
+  "tooltip.syrette.injector.luck": "Better luck for a while.",
+  "tooltip.syrette.fx.luck": "%s: Luck (better chest and fishing loot)"
 }

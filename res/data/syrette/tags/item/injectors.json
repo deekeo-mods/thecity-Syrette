@@ -33,6 +33,7 @@
     "syrette:strong_xp_boost_injector",
     "syrette:conduit_injector",
     "syrette:dolphin_injector",
+    "syrette:luck_injector",
     "syrette:potion_injector"
   ]
 }

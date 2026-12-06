@@ -162,5 +162,8 @@
   "tooltip.syrette.fx.conduit": "%s 동안 전달체의 힘 (물속 숨·시야·채굴)",
   "item.syrette.dolphin_injector": "돌고래 주사",
   "tooltip.syrette.injector.dolphin": "한동안 수영이 아주 빨라집니다.",
-  "tooltip.syrette.fx.dolphin": "%s 동안 돌고래의 우아함 (수영 빨라짐)"
+  "tooltip.syrette.fx.dolphin": "%s 동안 돌고래의 우아함 (수영 빨라짐)",
+  "item.syrette.luck_injector": "행운 주사",
+  "tooltip.syrette.injector.luck": "한동안 운이 좋아집니다.",
+  "tooltip.syrette.fx.luck": "%s 동안 행운 (상자·낚시 전리품이 좋아짐)"
 }

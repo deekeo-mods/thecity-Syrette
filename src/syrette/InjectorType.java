@@ -57,7 +57,8 @@ public enum InjectorType {
     XP_BOOST("xp_boost",            3, "special", 20, 0x7ED957, false, null, null, 0, 0),
     STRONG_XP_BOOST("strong_xp_boost", 4, "special", 24, 0x3CC46E, false, null, null, 0, 0),
     CONDUIT("conduit",              3, "special", 20, 0x1DA1A8, false, null, null, 0, 0),
-    DOLPHIN("dolphin",              2, "special", 16, 0x5DADE2, false, null, null, 0, 0);
+    DOLPHIN("dolphin",              2, "special", 16, 0x5DADE2, false, null, null, 0, 0),
+    LUCK("luck",                    3, "special", 20, 0x59C135, false, null, null, 0, 0); // D 12-06: 바닐라 행운(포션은 크리에이티브 전용이라 정식 주사기로)
 
     public final String id;
     public final int tier;
@@ -162,6 +163,7 @@ public enum InjectorType {
             case HEART_TONIC -> add(p, ModEffects.HEART_TONIC, HEART_TONIC_T, 0, mult);
             case SHIELD -> { add(p, ModEffects.BARRIER, SHIELD_T, 0, mult); Effects.barrierFill(p); }
             case CONDUIT -> p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, scaled(WATER_T, mult), 0));
+            case LUCK -> p.addEffect(new MobEffectInstance(MobEffects.LUCK, scaled(WATER_T, mult), 0));
             case DOLPHIN -> p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, scaled(WATER_T, mult), 0));
             case MINING -> p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, scaled(MINING_T, mult), 0));
             case STRONG_MINING -> p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, scaled(MINING_T, mult), 1));

@@ -13,6 +13,7 @@
     "syrette:marksman_injector",
     "syrette:strong_mining_injector",
     "syrette:xp_boost_injector",
-    "syrette:conduit_injector"
+    "syrette:conduit_injector",
+    "syrette:luck_injector"
   ]
 }

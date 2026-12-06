@@ -29,7 +29,7 @@ public final class Cfg {
         DEF.put("endurance_thirst", "true");
         // D 12-06: 정식 주사기로 통합한 것과 겹치는 포션은 포션 주사기로 못 만듦
         DEF.put("potion_injector_allowed_mods", "minecraft"); // D 12-06: 포션 주사기는 바닐라 포션만
-        DEF.put("potion_injector_blocked_effects", "minecraft:haste,minecraft:resistance,minecraft:absorption,minecraft:dolphins_grace,minecraft:conduit_power");
+        DEF.put("potion_injector_blocked_effects", "minecraft:haste,minecraft:resistance,minecraft:absorption,minecraft:dolphins_grace,minecraft:conduit_power,minecraft:luck");
     }
     private static final Map<String, String> V = new HashMap<>(DEF);
 
