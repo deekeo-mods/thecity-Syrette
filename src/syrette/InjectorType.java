@@ -23,9 +23,9 @@ import java.util.List;
  */
 public enum InjectorType {
     //  id                    티어 계열      사용  색(액체)  위험   필요 모드             바깥 효과 id                              시간(틱)  단계
-    FIRST_AID("first_aid",          2, "heal",   16, 0xD83A3A, false, null, null, 0, 0),
+    FIRST_AID("first_aid",          2, "heal",   6, 0xD83A3A, false, null, null, 0, 0),
     ANTIDOTE("antidote",            2, "detox",  16, 0x5BC85B, false, null, null, 0, 0),
-    VACCINE("vaccine",              2, "detox",  16, 0xE8E070, false, null, null, 0, 0),
+    VACCINE("vaccine",              2, "detox",  16, 0xE8E070, false, "hordes", null, 0, 0),
     ENDURANCE("endurance",          2, "stim",   16, 0xE0A040, false, null, null, 0, 0),
     PAINKILLER("painkiller",        3, "pain",   20, 0xB0B0D8, false, null, null, 0, 0),
     STIMULANT("stimulant",          3, "stim",   20, 0x40B8F0, false, null, null, 0, 0),
@@ -101,7 +101,7 @@ public enum InjectorType {
     }
 
     // ---- 숫자(설명칸과 같이 씀)
-    static final float FIRST_AID_HEAL = 4, COMBAT_HEAL = 10, REGEN_HEAL = 8;
+    static final float FIRST_AID_HEAL = 6, COMBAT_HEAL = 10, REGEN_HEAL = 8;
     static final int VACCINE_T = 20 * 60 * 5, ENDURANCE_T = 20 * 60 * 3, PAINKILLER_T = 20 * 45, STIMULANT_T = 20 * 30,
             MANA_T = 20 * 20, COMBAT_RES_T = 20 * 10, STRONG_STIM_T = 20 * 40, BERSERK_T = 20 * 20, FOCUS_T = 20 * 30, REGEN_T = 20 * 60,
             HEART_TONIC_T = 20 * 60 * 12, SHIELD_T = 20 * 120, MINING_T = 20 * 60 * 8, RESISTANCE_T = 20 * 60 * 5, XP_T = 20 * 60 * 8;

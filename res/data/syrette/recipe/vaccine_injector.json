@@ -15,5 +15,11 @@
   "result": {
     "id": "syrette:vaccine_injector",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "hordes"
+    }
+  ]
 }

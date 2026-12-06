@@ -24,7 +24,7 @@ TYPES = [  # id, tier, color  (InjectorType.java와 같게)
     ("xp_boost", 3, 0x7ED957), ("strong_xp_boost", 4, 0x3CC46E),
 ]
 # 필요한 모드(없으면 제작법이 안 생김)
-NEEDS = {"mana": "irons_spellbooks", "warming": "cold_sweat", "cooling": "cold_sweat",
+NEEDS = {"mana": "irons_spellbooks", "vaccine": "hordes", "warming": "cold_sweat", "cooling": "cold_sweat",
          **{k: "more_potion_effects" for k in ("hemostatic", "light_load", "climbing", "evasion",
                                                 "calming", "stealth", "brute_force", "marksman", "heavy_armor")}}
 TIER_CAP = {2: (150, 155, 160), 3: (70, 130, 200), 4: (200, 150, 40), 5: (170, 70, 200)}
