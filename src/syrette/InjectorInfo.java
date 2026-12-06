@@ -55,8 +55,13 @@ public final class InjectorInfo {
             case CLIMBING -> l.add(fx("climbing", time(t.externalTicks)));
             case WARMING -> { l.add(fx("warming", time(t.externalTicks), n((t.externalAmp + 1) * 10f), roman(t.externalAmp))); l.add(fx("body_warm", n(Effects.BODY_PULL * 100))); }
             case COOLING -> { l.add(fx("cooling", time(t.externalTicks), n((t.externalAmp + 1) * 10f), roman(t.externalAmp))); l.add(fx("body_cool", n(Effects.BODY_PULL * 100))); }
-            case HEART_TONIC -> l.add(fx("heal_received", time(t.externalTicks), "+" + n(mpe("STRONG_HEART_RECOVERY", 0.25) * 100)));
-            case SHIELD -> l.add(fx("asylum", time(t.externalTicks), "5", "2"));
+            case HEART_TONIC -> l.add(fx("heal_received", time(InjectorType.HEART_TONIC_T), "+" + n(Effects.HEART_TONIC_BONUS * 100)));
+            case SHIELD -> l.add(fx("asylum", time(InjectorType.SHIELD_T), n(Effects.BARRIER_INTERVAL / 20f), n(Effects.BARRIER_AMOUNT / 2)));
+            case MINING -> l.add(fx("haste", time(InjectorType.MINING_T), "I"));
+            case STRONG_MINING -> l.add(fx("haste", time(InjectorType.MINING_T), "II"));
+            case RESISTANCE -> l.add(fx("resistance", time(InjectorType.RESISTANCE_T), "II", "-40"));
+            case XP_BOOST -> l.add(fx("xp_boost", time(InjectorType.XP_T), "+" + n(Effects.XP_BONUS * 100)));
+            case STRONG_XP_BOOST -> l.add(fx("xp_boost", time(InjectorType.XP_T), "+" + n(Effects.XP_BONUS * 200)));
             case EVASION -> l.add(fx("evasion", time(t.externalTicks), n(mpe("EVASION_PROBABILITY", 4.0))));
             case CALMING -> l.add(fx("calming", time(t.externalTicks)));
             case STEALTH -> l.add(fx("stealth", time(t.externalTicks)));

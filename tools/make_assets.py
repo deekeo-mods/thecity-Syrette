@@ -19,10 +19,13 @@ TYPES = [  # id, tier, color  (InjectorType.java와 같게)
     ("heart_tonic", 3, 0xE74C3C), ("shield", 3, 0xF4D03F), ("evasion", 3, 0x5CF0A0), ("calming", 3, 0x6FB7FF),
     ("stealth", 3, 0x34495E), ("brute_force", 3, 0xA04000), ("marksman", 3, 0xA569BD),
     ("heavy_armor", 4, 0x5D6D7E),
+    # 0.9.1(D 12-06): 바닐라·자체 효과 (다른 모드 필요 없음)
+    ("mining", 2, 0xE6C229), ("strong_mining", 3, 0xF0A500), ("resistance", 4, 0x8E44AD),
+    ("xp_boost", 3, 0x7ED957), ("strong_xp_boost", 4, 0x3CC46E),
 ]
 # 필요한 모드(없으면 제작법이 안 생김)
 NEEDS = {"mana": "irons_spellbooks", "warming": "cold_sweat", "cooling": "cold_sweat",
-         **{k: "more_potion_effects" for k in ("hemostatic", "light_load", "climbing", "heart_tonic", "shield", "evasion",
+         **{k: "more_potion_effects" for k in ("hemostatic", "light_load", "climbing", "evasion",
                                                 "calming", "stealth", "brute_force", "marksman", "heavy_armor")}}
 TIER_CAP = {2: (150, 155, 160), 3: (70, 130, 200), 4: (200, 150, 40), 5: (170, 70, 200)}
 
@@ -377,7 +380,8 @@ def main():
     os.makedirs(os.path.join(tex, "mob_effect"), exist_ok=True)
     for name, col, shape in [("painkiller", 0xE0E0E0, "shield"), ("stimulant", 0x40B8F0, "bolt"), ("berserk", 0xF05020, "flame"),
                              ("focus", 0xC040E0, "eye"), ("endurance", 0xE0A040, "drop"), ("immunized", 0xE8E070, "shield"),
-                             ("mana_surge", 0x6A5CF0, "drop")]:
+                             ("mana_surge", 0x6A5CF0, "drop"), ("heart_tonic", 0xE74C3C, "cross"), ("barrier", 0xF4D03F, "shield"),
+                             ("xp_boost", 0x7ED957, "circle")]:
         effect_icon(col, shape).save(os.path.join(tex, "mob_effect", name + ".png"))
     # 소리
     make_sound(os.path.join(A, "sounds", "inject.ogg"))
@@ -399,8 +403,10 @@ def main():
         "1": ["syrette:painkiller_injector", "syrette:stimulant_injector", "syrette:cleanse_injector", "syrette:mana_injector",
               # 0.9.1 포션 통합 3티어
               "syrette:heart_tonic_injector", "syrette:shield_injector", "syrette:evasion_injector", "syrette:calming_injector",
-              "syrette:stealth_injector", "syrette:brute_force_injector", "syrette:marksman_injector"],
-        "2": ["syrette:combat_injector", "syrette:strong_stimulant_injector", "syrette:heavy_armor_injector"],
+              "syrette:stealth_injector", "syrette:brute_force_injector", "syrette:marksman_injector",
+              "syrette:strong_mining_injector", "syrette:xp_boost_injector"],
+        "2": ["syrette:combat_injector", "syrette:strong_stimulant_injector", "syrette:heavy_armor_injector",
+              "syrette:resistance_injector", "syrette:strong_xp_boost_injector"],
         "3": ["syrette:berserk_injector", "syrette:focus_injector", "syrette:large_injector_case"],
     })
     recipes()
@@ -444,11 +450,16 @@ def recipes():
         "marksman": ["minecraft:amethyst_shard"], "calming": ["minecraft:lily_of_the_valley"], "light_load": ["minecraft:leather"],
         "heavy_armor": ["minecraft:iron_block"], "climbing": ["minecraft:vine"], "stealth": ["minecraft:echo_shard"],
         "warming": ["minecraft:fire_charge"], "cooling": ["minecraft:snowball"],
+        # 0.9.1(D 12-06) 임시
+        "mining": ["minecraft:sugar", "minecraft:iron_nugget"], "resistance": ["minecraft:golden_apple", "minecraft:iron_block"],
+        "xp_boost": ["minecraft:lapis_lazuli", "minecraft:book"],
     }
     for tid, extra in table.items():
         rcp(tid + "_injector", shapeless(f"syrette:{tid}_injector", [S] + extra), NEEDS.get(tid))
     rcp("strong_stimulant_injector", shapeless("syrette:strong_stimulant_injector",
                                                ["syrette:stimulant_injector", "minecraft:blaze_powder", "minecraft:redstone"]))
+    rcp("strong_mining_injector", shapeless("syrette:strong_mining_injector", ["syrette:mining_injector", "minecraft:gold_ingot"]))
+    rcp("strong_xp_boost_injector", shapeless("syrette:strong_xp_boost_injector", ["syrette:xp_boost_injector", "minecraft:emerald"]))
     rcp("potion_injector", {"type": "syrette:potion_injector", "category": "misc"})
     rcp("injector_case", {"type": "minecraft:crafting_shaped", "category": "equipment",
                           "pattern": ["LIL", "LSL", "LLL"],

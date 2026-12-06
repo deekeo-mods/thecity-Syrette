@@ -42,14 +42,20 @@ public enum InjectorType {
     CLIMBING("climbing",            2, "special", 16, 0x229954, false, "more_potion_effects", "more_potion_effects:climbing", 20 * 120, 0),
     WARMING("warming",              2, null,     16, 0xE67E22, false, "cold_sweat", "cold_sweat:warmth", 20 * 300, 9),
     COOLING("cooling",              2, null,     16, 0x3498DB, false, "cold_sweat", "cold_sweat:frigidness", 20 * 300, 9),
-    HEART_TONIC("heart_tonic",      3, "heal",   20, 0xE74C3C, false, "more_potion_effects", "more_potion_effects:strong_heart", 20 * 180, 0),
-    SHIELD("shield",                3, "heal",   20, 0xF4D03F, false, "more_potion_effects", "more_potion_effects:asylum", 20 * 120, 0),
+    HEART_TONIC("heart_tonic",      3, "heal",   20, 0xE74C3C, false, null, null, 0, 0), // 0.9.1(D 12-06): 자체 효과, 12분
+    SHIELD("shield",                3, "heal",   20, 0xF4D03F, false, null, null, 0, 0),  // 0.9.1(D 12-06): 자체 효과(바닐라 흡수)
     EVASION("evasion",              3, "boost",  20, 0x5CF0A0, false, "more_potion_effects", "more_potion_effects:evasion", 20 * 90, 0),
     CALMING("calming",              3, "pain",   20, 0x6FB7FF, false, "more_potion_effects", "more_potion_effects:calming", 20 * 180, 0),
     STEALTH("stealth",              3, "special", 20, 0x34495E, false, "more_potion_effects", "more_potion_effects:veiled_presence", 20 * 60, 0),
     BRUTE_FORCE("brute_force",      3, "boost",  20, 0xA04000, false, "more_potion_effects", "more_potion_effects:huge_force", 20 * 180, 0),
     MARKSMAN("marksman",            3, "boost",  20, 0xA569BD, false, "more_potion_effects", "more_potion_effects:accurate", 20 * 180, 0),
-    HEAVY_ARMOR("heavy_armor",      4, "boost",  24, 0x5D6D7E, false, "more_potion_effects", "more_potion_effects:heavy_armor", 20 * 180, 0);
+    HEAVY_ARMOR("heavy_armor",      4, "boost",  24, 0x5D6D7E, false, "more_potion_effects", "more_potion_effects:heavy_armor", 20 * 180, 0),
+    // 0.9.1(D 12-06): 바닐라·자체 효과 새 주사기 (다른 모드 필요 없음)
+    MINING("mining",                2, "boost",  16, 0xE6C229, false, null, null, 0, 0),
+    STRONG_MINING("strong_mining",  3, "boost",  20, 0xF0A500, false, null, null, 0, 0),
+    RESISTANCE("resistance",        4, "boost",  24, 0x8E44AD, false, null, null, 0, 0),
+    XP_BOOST("xp_boost",            3, "special", 20, 0x7ED957, false, null, null, 0, 0),
+    STRONG_XP_BOOST("strong_xp_boost", 4, "special", 24, 0x3CC46E, false, null, null, 0, 0);
 
     public final String id;
     public final int tier;
@@ -97,7 +103,8 @@ public enum InjectorType {
     // ---- 숫자(설명칸과 같이 씀)
     static final float FIRST_AID_HEAL = 4, COMBAT_HEAL = 10, REGEN_HEAL = 8;
     static final int VACCINE_T = 20 * 60 * 5, ENDURANCE_T = 20 * 60 * 3, PAINKILLER_T = 20 * 45, STIMULANT_T = 20 * 30,
-            MANA_T = 20 * 20, COMBAT_RES_T = 20 * 10, STRONG_STIM_T = 20 * 40, BERSERK_T = 20 * 20, FOCUS_T = 20 * 30, REGEN_T = 20 * 60;
+            MANA_T = 20 * 20, COMBAT_RES_T = 20 * 10, STRONG_STIM_T = 20 * 40, BERSERK_T = 20 * 20, FOCUS_T = 20 * 30, REGEN_T = 20 * 60,
+            HEART_TONIC_T = 20 * 60 * 12, SHIELD_T = 20 * 120, MINING_T = 20 * 60 * 8, RESISTANCE_T = 20 * 60 * 5, XP_T = 20 * 60 * 8;
 
     /** 효과 적용. 서버에서만 부름 */
     public void apply(ServerPlayer p, double mult) {
@@ -145,6 +152,13 @@ public enum InjectorType {
                 p.heal((float) (REGEN_HEAL * mult));
                 p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, scaled(REGEN_T, mult), 1));
             }
+            case HEART_TONIC -> add(p, ModEffects.HEART_TONIC, HEART_TONIC_T, 0, mult);
+            case SHIELD -> { add(p, ModEffects.BARRIER, SHIELD_T, 0, mult); Effects.barrierFill(p); }
+            case MINING -> p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, scaled(MINING_T, mult), 0));
+            case STRONG_MINING -> p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, scaled(MINING_T, mult), 1));
+            case RESISTANCE -> p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, scaled(RESISTANCE_T, mult), 1));
+            case XP_BOOST -> add(p, ModEffects.XP_BOOST, XP_T, 0, mult);
+            case STRONG_XP_BOOST -> add(p, ModEffects.XP_BOOST, XP_T, 1, mult);
             default -> {}
         }
     }

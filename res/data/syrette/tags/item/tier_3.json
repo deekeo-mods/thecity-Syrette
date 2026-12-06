@@ -10,6 +10,8 @@
     "syrette:calming_injector",
     "syrette:stealth_injector",
     "syrette:brute_force_injector",
-    "syrette:marksman_injector"
+    "syrette:marksman_injector",
+    "syrette:strong_mining_injector",
+    "syrette:xp_boost_injector"
   ]
 }

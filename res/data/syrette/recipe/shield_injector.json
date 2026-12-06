@@ -12,11 +12,5 @@
   "result": {
     "id": "syrette:shield_injector",
     "count": 1
-  },
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:mod_loaded",
-      "modid": "more_potion_effects"
-    }
-  ]
+  }
 }

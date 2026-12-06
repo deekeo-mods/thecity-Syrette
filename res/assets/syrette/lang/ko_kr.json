@@ -138,5 +138,20 @@
   "tooltip.syrette.tier_only": "%s티어",
   "tooltip.syrette.fx.hordes_immunity": "The Hordes 감염 면역도 같이 줌",
   "tooltip.syrette.fx.body_warm": "몸이 차가우면 1초마다 정상 체온 쪽으로 %s%%씩 돌아옴",
-  "tooltip.syrette.fx.body_cool": "몸이 뜨거우면 1초마다 정상 체온 쪽으로 %s%%씩 돌아옴"
+  "tooltip.syrette.fx.body_cool": "몸이 뜨거우면 1초마다 정상 체온 쪽으로 %s%%씩 돌아옴",
+  "effect.syrette.heart_tonic": "강심",
+  "effect.syrette.barrier": "보호막",
+  "effect.syrette.xp_boost": "경험치 증폭",
+  "item.syrette.mining_injector": "채굴 주사",
+  "tooltip.syrette.injector.mining": "한동안 채굴이 빨라집니다.",
+  "item.syrette.strong_mining_injector": "고급 채굴 주사",
+  "tooltip.syrette.injector.strong_mining": "한동안 채굴이 훨씬 빨라집니다.",
+  "item.syrette.resistance_injector": "저항 주사",
+  "tooltip.syrette.injector.resistance": "한동안 받는 피해가 크게 줄어듭니다.",
+  "item.syrette.xp_boost_injector": "경험치 증폭 주사",
+  "tooltip.syrette.injector.xp_boost": "한동안 얻는 경험치가 늘어납니다.",
+  "item.syrette.strong_xp_boost_injector": "고급 경험치 증폭 주사",
+  "tooltip.syrette.injector.strong_xp_boost": "한동안 얻는 경험치가 크게 늘어납니다.",
+  "tooltip.syrette.fx.haste": "%s 동안 성급함 %s (채굴 빨라짐)",
+  "tooltip.syrette.fx.xp_boost": "%s 동안 얻는 경험치 %s%%"
 }

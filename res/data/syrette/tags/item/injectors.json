@@ -26,6 +26,11 @@
     "syrette:brute_force_injector",
     "syrette:marksman_injector",
     "syrette:heavy_armor_injector",
+    "syrette:mining_injector",
+    "syrette:strong_mining_injector",
+    "syrette:resistance_injector",
+    "syrette:xp_boost_injector",
+    "syrette:strong_xp_boost_injector",
     "syrette:potion_injector"
   ]
 }

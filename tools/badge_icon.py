@@ -39,6 +39,11 @@ GLYPH = {
     "brute_force": f'<g transform="rotate(-35)"><rect {W} x="-26" y="-34" width="52" height="24" rx="5"/><rect {W} x="-6" y="-12" width="12" height="48" rx="4"/></g>',
     "marksman":   f'<g {L(7)}><circle cx="0" cy="0" r="30"/><circle cx="0" cy="0" r="16"/></g><circle {W} cx="0" cy="0" r="6"/>',
     "heavy_armor": f'<path {W} d="M-34 -22 L-16 -32 C -8 -22 8 -22 16 -32 L34 -22 L26 -4 L18 -8 V34 H-18 V-8 L-26 -4 z"/>',
+    "mining":     f'<g transform="rotate(-45)"><path {W} d="M-34 -14 Q0 -34 34 -14 L30 -6 Q0 -22 -30 -6 z"/><rect {W} x="-5" y="-22" width="10" height="58" rx="4"/></g>',
+    "strong_mining": f'<g transform="rotate(-45)"><path {W} d="M-34 -14 Q0 -34 34 -14 L30 -6 Q0 -22 -30 -6 z"/><rect {W} x="-5" y="-22" width="10" height="58" rx="4"/></g><path {W} d="M22 14 L30 30 L14 22 z"/>',
+    "resistance": f'<path {W} d="M0 -36 L30 -24 C 30 6 18 26 0 36 C -18 26 -30 6 -30 -24 z"/><path d="M-12 0 L-2 10 L14 -10" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+    "xp_boost":   f'<path {W} d="M0 -36 L10 -10 L36 0 L10 10 L0 36 L-10 10 L-36 0 L-10 -10 z"/>',
+    "strong_xp_boost": f'<path {W} d="M0 -36 L10 -10 L36 0 L10 10 L0 36 L-10 10 L-36 0 L-10 -10 z"/><circle cx="0" cy="0" r="9" fill="{INK}"/>',
     "potion":     f'<path {W} d="M-8 -36 h16 v16 c16 6 24 18 24 32 a30 26 0 0 1 -64 0 c0 -14 8 -26 24 -32 z"/><rect x="-11" y="-38" width="22" height="8" rx="2" fill="{INK}"/>',
 }
 

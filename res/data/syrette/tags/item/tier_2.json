@@ -8,6 +8,7 @@
     "syrette:light_load_injector",
     "syrette:climbing_injector",
     "syrette:warming_injector",
-    "syrette:cooling_injector"
+    "syrette:cooling_injector",
+    "syrette:mining_injector"
   ]
 }

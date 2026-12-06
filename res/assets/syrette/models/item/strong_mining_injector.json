@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "syrette:item/syringe_3d_t3"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "syrette:item/icon/strong_mining_injector"
+    },
+    "fixed": {
+      "parent": "syrette:item/icon/strong_mining_injector"
+    }
+  }
+}

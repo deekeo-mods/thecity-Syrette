@@ -138,5 +138,20 @@
   "tooltip.syrette.tier_only": "Tier %s",
   "tooltip.syrette.fx.hordes_immunity": "Also gives The Hordes infection immunity",
   "tooltip.syrette.fx.body_warm": "When your body is cold, it warms back %s%% of the way to normal every second",
-  "tooltip.syrette.fx.body_cool": "When your body is hot, it cools back %s%% of the way to normal every second"
+  "tooltip.syrette.fx.body_cool": "When your body is hot, it cools back %s%% of the way to normal every second",
+  "effect.syrette.heart_tonic": "Heart Tonic",
+  "effect.syrette.barrier": "Barrier",
+  "effect.syrette.xp_boost": "XP Boost",
+  "item.syrette.mining_injector": "Mining Injector",
+  "tooltip.syrette.injector.mining": "Mine faster for a while.",
+  "item.syrette.strong_mining_injector": "Advanced Mining Injector",
+  "tooltip.syrette.injector.strong_mining": "Mine much faster for a while.",
+  "item.syrette.resistance_injector": "Resistance Injector",
+  "tooltip.syrette.injector.resistance": "Take much less damage for a while.",
+  "item.syrette.xp_boost_injector": "XP Boost Injector",
+  "tooltip.syrette.injector.xp_boost": "Gain more experience for a while.",
+  "item.syrette.strong_xp_boost_injector": "Advanced XP Boost Injector",
+  "tooltip.syrette.injector.strong_xp_boost": "Gain much more experience for a while.",
+  "tooltip.syrette.fx.haste": "%s: Haste %s (faster mining)",
+  "tooltip.syrette.fx.xp_boost": "%s: experience gained %s%%"
 }

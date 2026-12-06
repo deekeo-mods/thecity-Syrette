@@ -4,6 +4,8 @@
     "syrette:strong_stimulant_injector",
     "syrette:berserk_injector",
     "syrette:focus_injector",
-    "syrette:heavy_armor_injector"
+    "syrette:heavy_armor_injector",
+    "syrette:resistance_injector",
+    "syrette:strong_xp_boost_injector"
   ]
 }

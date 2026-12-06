@@ -10,12 +10,16 @@
     "syrette:calming_injector",
     "syrette:stealth_injector",
     "syrette:brute_force_injector",
-    "syrette:marksman_injector"
+    "syrette:marksman_injector",
+    "syrette:strong_mining_injector",
+    "syrette:xp_boost_injector"
   ],
   "2": [
     "syrette:combat_injector",
     "syrette:strong_stimulant_injector",
-    "syrette:heavy_armor_injector"
+    "syrette:heavy_armor_injector",
+    "syrette:resistance_injector",
+    "syrette:strong_xp_boost_injector"
   ],
   "3": [
     "syrette:berserk_injector",

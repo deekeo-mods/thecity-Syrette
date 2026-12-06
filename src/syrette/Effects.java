@@ -16,7 +16,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -39,6 +41,8 @@ public final class Effects {
         NeoForge.EVENT_BUS.addListener(LivingIncomingDamageEvent.class, Effects::onDamage);
         NeoForge.EVENT_BUS.addListener(MobEffectEvent.Applicable.class, Effects::onApplicable);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, Effects::onTick);
+        NeoForge.EVENT_BUS.addListener(LivingHealEvent.class, Effects::onHeal);
+        NeoForge.EVENT_BUS.addListener(PlayerXpEvent.XpChange.class, Effects::onXp);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> LAST_EXHAUSTION.remove(e.getEntity().getUUID()));
     }
 
@@ -83,6 +87,31 @@ public final class Effects {
         if (before != e.getAmount()) Log.debug("피해 " + before + " → " + e.getAmount() + " (" + t.getName().getString() + ")");
     }
 
+    // ---- 0.9.1(D 12-06): 강심·보호막·경험치 증폭 (More Potion Effects·Apothic 없이 직접)
+    public static final float HEART_TONIC_BONUS = 0.25f;   // 받는 회복량 +25%
+    public static final float BARRIER_AMOUNT = 4f;         // 노란 하트 2개
+    public static final int BARRIER_INTERVAL = 100;        // 5초
+    public static final float XP_BONUS = 0.5f;             // 단계마다 +50%
+
+    private static void onHeal(LivingHealEvent e) {
+        if (e.getEntity().hasEffect(ModEffects.HEART_TONIC)) e.setAmount(e.getAmount() * (1f + HEART_TONIC_BONUS));
+    }
+
+    private static void onXp(PlayerXpEvent.XpChange e) {
+        if (e.getAmount() <= 0) return;
+        MobEffectInstance i = e.getEntity().getEffect(ModEffects.XP_BOOST);
+        if (i == null) return;
+        double v = e.getAmount() * (1.0 + XP_BONUS * (i.getAmplifier() + 1));
+        int n = (int) Math.floor(v);
+        if (e.getEntity().getRandom().nextDouble() < v - n) n++; // 작은 구슬(1)도 기대값대로 늘게
+        e.setAmount(n);
+    }
+
+    /** 보호막: 흡수가 덜 차 있으면 채움 */
+    public static void barrierFill(Player p) {
+        if (p.getAbsorptionAmount() < BARRIER_AMOUNT) p.setAbsorptionAmount(BARRIER_AMOUNT);
+    }
+
     private static void onApplicable(MobEffectEvent.Applicable e) {
         if (!e.getEntity().hasEffect(ModEffects.IMMUNIZED)) return;
         Holder<MobEffect> h = e.getEffectInstance().getEffect();
@@ -108,6 +137,7 @@ public final class Effects {
         thirst(p);
         if (p.tickCount % 10 == 0) { manaSurge(p); gunsmith(p); }
         if (p.tickCount % 20 == 0) bodyTemp(p);
+        if (p.tickCount % BARRIER_INTERVAL == 0 && p.hasEffect(ModEffects.BARRIER)) barrierFill(p);
     }
 
     // ---- 0.9.1(D 12-06: 내한 주사를 맞아도 체온이 안 오름): Cold Sweat 따뜻함/시원함은 '바깥 온도'만 편하게 당겨서
