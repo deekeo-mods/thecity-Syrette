@@ -30,7 +30,9 @@ public final class PotionBadge {
         pose.translate(0, 0, 200); // 개수 글자와 같은 높이 — 설명칸(툴팁, 400)보다 아래
         // 1) 버프 아이콘 8×8, 바탕 없이
         TextureAtlasSprite sp = mc.getMobEffectTextures().get(effect);
-        g.blit(x - 1, y - 1, 0, 8, 8, sp);
+        // 효과 그림이 없는 모드 효과(예: Antivenom)는 보라·검정 깨진 그림이 나옴 → 그땐 안 그림(D 12-06)
+        if (!sp.contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()))
+            g.blit(x - 1, y - 1, 0, 8, 8, sp);
         pose.popPose();
     }
 }

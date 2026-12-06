@@ -117,7 +117,11 @@ public enum InjectorType {
                 p.removeEffect(MobEffects.HUNGER);
                 Effects.removeMatching(p, Cfg.poisonKeywords(), false);
             }
-            case VACCINE -> add(p, ModEffects.IMMUNIZED, VACCINE_T, 0, mult);
+            case VACCINE -> {
+                add(p, ModEffects.IMMUNIZED, VACCINE_T, 0, mult);
+                Holder<MobEffect> hi = Effects.byId("hordes:immunity"); // 0.9.1(D 12-06): 팩 백신(LR 소모품)을 Syrette로 — The Hordes 감염 면역도 같이
+                if (hi != null) add(p, hi, VACCINE_T, 0, mult);
+            }
             case ENDURANCE -> {
                 add(p, ModEffects.ENDURANCE, ENDURANCE_T, 0, mult); // 갈증 쪽 + (Farmer's Delight 없을 때) 배고픔 쪽 표시
                 Holder<MobEffect> n = Effects.nourishment();

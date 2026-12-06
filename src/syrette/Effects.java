@@ -107,6 +107,50 @@ public final class Effects {
         LAST_EXHAUSTION.put(p.getUUID(), cur);
         thirst(p);
         if (p.tickCount % 10 == 0) { manaSurge(p); gunsmith(p); }
+        if (p.tickCount % 20 == 0) bodyTemp(p);
+    }
+
+    // ---- 0.9.1(D 12-06: 내한 주사를 맞아도 체온이 안 오름): Cold Sweat 따뜻함/시원함은 '바깥 온도'만 편하게 당겨서
+    // 몸 온도(CORE)가 늦게·약하게 바뀜 → 우리 주사기(단계 X = amp 9 이상)로 걸린 동안은 1초마다 몸 온도를 정상(0) 쪽으로 직접 당김.
+    // Cold Sweat를 컴파일에 안 넣으려고 리플렉션. 실패하면 끔.
+    public static final double BODY_PULL = 0.25; // 1초마다 정상과의 차이의 25%
+    private static Object csTemp; // Boolean.FALSE = 못 씀
+    private static java.lang.reflect.Method csGet, csSet;
+    private static Object csCore;
+
+    private static void bodyTemp(ServerPlayer p) {
+        if (csTemp == Boolean.FALSE) return;
+        boolean warm = strong(p, "warmth"), cool = strong(p, "frigidness");
+        if (!warm && !cool) return;
+        try {
+            if (csTemp == null) {
+                csTemp = Boolean.FALSE;
+                Class<?> t = Class.forName("com.momosoftworks.coldsweat.api.util.Temperature");
+                Class<?> tr = Class.forName("com.momosoftworks.coldsweat.api.util.Temperature$Trait");
+                csCore = tr.getField("CORE").get(null);
+                csGet = t.getMethod("get", net.minecraft.world.entity.LivingEntity.class, tr);
+                csSet = t.getMethod("set", net.minecraft.world.entity.LivingEntity.class, tr, double.class);
+                csTemp = t;
+            }
+            double core = (Double) csGet.invoke(null, p, csCore);
+            if ((warm && core < 0) || (cool && core > 0)) csSet.invoke(null, p, csCore, core * (1 - BODY_PULL));
+        } catch (Throwable e) {
+            csTemp = Boolean.FALSE;
+            Log.error("Cold Sweat 몸 온도 연동 실패 → 끔: " + e);
+        }
+    }
+
+    private static boolean strong(ServerPlayer p, String path) {
+        var h = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath("cold_sweat", path)));
+        if (h.isEmpty()) return false;
+        MobEffectInstance i = p.getEffect(h.get());
+        return i != null && i.getAmplifier() >= 9;
+    }
+
+    /** 효과 id로 찾기(없으면 null) */
+    public static Holder<MobEffect> byId(String id) {
+        return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT, ResourceLocation.parse(id)))
+                .map(h -> (Holder<MobEffect>) h).orElse(null);
     }
 
     /** Farmer's Delight '영양 만점'(farmersdelight:nourishment) — 없으면 null */

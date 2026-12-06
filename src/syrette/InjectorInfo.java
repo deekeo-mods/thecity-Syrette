@@ -19,7 +19,10 @@ public final class InjectorInfo {
         switch (t) {
             case FIRST_AID -> { l.add(fx("heal_now", n(InjectorType.FIRST_AID_HEAL), hearts(InjectorType.FIRST_AID_HEAL))); l.add(fx("remove_bleed")); }
             case ANTIDOTE -> { l.add(fx("remove_poison")); l.add(fx("remove_poison_like")); }
-            case VACCINE -> l.add(fx("vaccine", time(InjectorType.VACCINE_T)));
+            case VACCINE -> {
+                l.add(fx("vaccine", time(InjectorType.VACCINE_T)));
+                if (ModList.get().isLoaded("hordes")) l.add(fx("hordes_immunity"));
+            }
             case ENDURANCE -> {
                 l.add(fx("no_hunger", time(InjectorType.ENDURANCE_T)));
                 if (ModList.get().isLoaded("farmersdelight")) l.add(sub("with_nourishment"));
@@ -51,8 +54,8 @@ public final class InjectorInfo {
             case RECOVERY -> l.add(fx("pct_recovery", time(t.externalTicks), n(t.externalAmp + 1), n((t.externalAmp + 1) * t.externalTicks / 40f)));
             case LIGHT_LOAD -> { l.add(fx("move_speed", time(t.externalTicks), "+20")); l.add(bad("armor_flat", "-2", "-2")); }
             case CLIMBING -> l.add(fx("climbing", time(t.externalTicks)));
-            case WARMING -> l.add(fx("warming", time(t.externalTicks), n((t.externalAmp + 1) * 10f), roman(t.externalAmp)));
-            case COOLING -> l.add(fx("cooling", time(t.externalTicks), n((t.externalAmp + 1) * 10f), roman(t.externalAmp)));
+            case WARMING -> { l.add(fx("warming", time(t.externalTicks), n((t.externalAmp + 1) * 10f), roman(t.externalAmp))); l.add(fx("body_warm", n(Effects.BODY_PULL * 100))); }
+            case COOLING -> { l.add(fx("cooling", time(t.externalTicks), n((t.externalAmp + 1) * 10f), roman(t.externalAmp))); l.add(fx("body_cool", n(Effects.BODY_PULL * 100))); }
             case HEART_TONIC -> l.add(fx("heal_received", time(t.externalTicks), "+" + n(mpe("STRONG_HEART_RECOVERY", 0.25) * 100)));
             case SHIELD -> l.add(fx("asylum", time(t.externalTicks), "5", "2"));
             case EVASION -> l.add(fx("evasion", time(t.externalTicks), n(mpe("EVASION_PROBABILITY", 4.0))));

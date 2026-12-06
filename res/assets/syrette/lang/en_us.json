@@ -137,5 +137,8 @@
   "tooltip.syrette.fx.remove_poison_like": "Removes other poison, venom and rot effects",
   "tooltip.syrette.fx.remove_infection": "Removes infection effects",
   "screen.syrette.wheel.empty": "Empty",
-  "tooltip.syrette.tier_only": "Tier %s"
+  "tooltip.syrette.tier_only": "Tier %s",
+  "tooltip.syrette.fx.hordes_immunity": "Also gives The Hordes infection immunity",
+  "tooltip.syrette.fx.body_warm": "When your body is cold, it warms back %s%% of the way to normal every second",
+  "tooltip.syrette.fx.body_cool": "When your body is hot, it cools back %s%% of the way to normal every second"
 }

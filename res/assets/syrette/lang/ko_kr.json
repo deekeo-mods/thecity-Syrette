@@ -137,5 +137,8 @@
   "tooltip.syrette.fx.remove_poison_like": "다른 독·맹독·부패 효과도 제거",
   "tooltip.syrette.fx.remove_infection": "감염 효과 제거",
   "screen.syrette.wheel.empty": "빈 칸",
-  "tooltip.syrette.tier_only": "%s티어"
+  "tooltip.syrette.tier_only": "%s티어",
+  "tooltip.syrette.fx.hordes_immunity": "The Hordes 감염 면역도 같이 줌",
+  "tooltip.syrette.fx.body_warm": "몸이 차가우면 1초마다 정상 체온 쪽으로 %s%%씩 돌아옴",
+  "tooltip.syrette.fx.body_cool": "몸이 뜨거우면 1초마다 정상 체온 쪽으로 %s%%씩 돌아옴"
 }

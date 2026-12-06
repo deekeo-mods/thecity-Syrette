@@ -94,3 +94,10 @@ type = "optional"
 versionRange = "*"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.syrette]]
+modId = "hordes"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
