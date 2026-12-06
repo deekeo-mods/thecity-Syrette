@@ -93,7 +93,7 @@
   "tooltip.syrette.fx.remove_bleed": "출혈 효과 제거",
   "tooltip.syrette.fx.remove_poison": "독, 허기(썩은 고기) 효과 즉시 제거",
   "tooltip.syrette.fx.remove_harmful": "해로운 효과 전부 제거",
-  "tooltip.syrette.fx.vaccine": "%s 동안 감염 효과 면역",
+  "tooltip.syrette.fx.vaccine": "%s 동안 The Hordes 감염 면역",
   "tooltip.syrette.fx.no_hunger": "%s 동안 배고픔이 닳지 않음 (포화로 체력이 찰 때만 닳음)",
   "tooltip.syrette.fx.with_nourishment": "  (Farmer's Delight 영양 만점 버프로 줌)",
   "tooltip.syrette.fx.no_thirst": "갈증도 닳지 않음 (Thirst Was Reclaimed)",

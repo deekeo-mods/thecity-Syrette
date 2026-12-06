@@ -21,7 +21,6 @@ public final class InjectorInfo {
             case ANTIDOTE -> { l.add(fx("remove_poison")); l.add(fx("remove_poison_like")); }
             case VACCINE -> {
                 l.add(fx("vaccine", time(InjectorType.VACCINE_T)));
-                if (ModList.get().isLoaded("hordes")) l.add(fx("hordes_immunity"));
             }
             case ENDURANCE -> {
                 if (t.satietyMode()) l.add(fx("satiety"));

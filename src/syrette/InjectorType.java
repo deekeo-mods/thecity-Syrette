@@ -130,7 +130,7 @@ public enum InjectorType {
                 Effects.removeMatching(p, Cfg.poisonKeywords(), false);
             }
             case VACCINE -> {
-                add(p, ModEffects.IMMUNIZED, VACCINE_T, 0, mult);
+                // D 12-06: 우리 '면역' 효과는 안 줌(The Hordes 면역만). 바이러스 등은 정화 주사로
                 Holder<MobEffect> hi = Effects.byId("hordes:immunity"); // 0.9.1(D 12-06): 팩 백신(LR 소모품)을 Syrette로 — The Hordes 감염 면역도 같이
                 if (hi != null) add(p, hi, VACCINE_T, 0, mult);
             }

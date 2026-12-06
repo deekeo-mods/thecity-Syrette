@@ -93,7 +93,7 @@
   "tooltip.syrette.fx.remove_bleed": "Removes bleeding",
   "tooltip.syrette.fx.remove_poison": "Removes Poison and Hunger (rotten flesh) at once",
   "tooltip.syrette.fx.remove_harmful": "Removes every harmful effect",
-  "tooltip.syrette.fx.vaccine": "%s: immune to infection effects",
+  "tooltip.syrette.fx.vaccine": "%s: immune to The Hordes infection",
   "tooltip.syrette.fx.no_hunger": "%s: hunger does not go down (except while healing from saturation)",
   "tooltip.syrette.fx.with_nourishment": "  (gives Farmer's Delight Nourishment)",
   "tooltip.syrette.fx.no_thirst": "Thirst does not go down either (Thirst Was Reclaimed)",
