@@ -27,6 +27,9 @@ public final class Cfg {
         DEF.put("focus_recoil_reduction", "0.25");
         DEF.put("advanced_stimulant_reload_bonus", "0.25");
         DEF.put("endurance_thirst", "true");
+        // D 12-06: 정식 주사기로 통합한 것과 겹치는 포션은 포션 주사기로 못 만듦
+        DEF.put("potion_injector_blocked_mods", "apothic_attributes");
+        DEF.put("potion_injector_blocked_effects", "minecraft:haste,minecraft:resistance,minecraft:absorption,minecraft:dolphins_grace,minecraft:conduit_power");
     }
     private static final Map<String, String> V = new HashMap<>(DEF);
 
@@ -73,5 +76,7 @@ public final class Cfg {
     }
     public static List<String> bleedKeywords() { return list("bleed_keywords"); }
     public static List<String> poisonKeywords() { return list("poison_keywords"); }
+    public static List<String> potionBlockedMods() { return list("potion_injector_blocked_mods"); }
+    public static List<String> potionBlockedEffects() { return list("potion_injector_blocked_effects"); }
     public static List<String> infectionKeywords() { return list("infection_keywords"); }
 }

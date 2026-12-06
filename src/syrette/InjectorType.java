@@ -138,7 +138,7 @@ public enum InjectorType {
                 Holder<MobEffect> n = Effects.nourishment();
                 if (n != null) add(p, n, ENDURANCE_T, 0, mult);   // 0.9.1: 배고픔은 Farmer's Delight 영양 만점 버프로
                 else p.addEffect(new MobEffectInstance(MobEffects.SATURATION, SATIETY_T, 0)); // D 12-06: 없으면 '포만 주사' — 배고픔을 바로 채움
-                if (n != null || Effects.thirstOn()) add(p, ModEffects.ENDURANCE, ENDURANCE_T, 0, mult); // 갈증 막기·표시
+                if (Effects.thirstOn()) add(p, ModEffects.ENDURANCE, ENDURANCE_T, 0, mult); // D 12-06: 이 효과 = 갈증 억제(Thirst Was Reclaimed 있을 때만)
             }
             case PAINKILLER -> add(p, ModEffects.PAINKILLER, PAINKILLER_T, 0, mult);
             case STIMULANT -> add(p, ModEffects.STIMULANT, STIMULANT_T, 0, mult);

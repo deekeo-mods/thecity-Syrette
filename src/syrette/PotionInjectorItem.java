@@ -30,9 +30,17 @@ public class PotionInjectorItem extends Item {
     /** 0.9.1: 이로운 효과가 하나라도 있는 포션만 주사기로 만들 수 있음(독·즉시 피해 같은 해로운 포션은 안 됨) */
     public static boolean allowed(PotionContents pc) {
         if (pc == null || !pc.hasEffects()) return false;
-        for (MobEffectInstance e : pc.getAllEffects())
-            if (e.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL) return true;
-        return false;
+        // D 12-06: 정식 주사기로 통합한 모드의 포션(Apothic Attributes)은 안 됨
+        String ns = pc.potion().flatMap(h -> h.unwrapKey()).map(k -> k.location().getNamespace()).orElse("");
+        if (Cfg.potionBlockedMods().contains(ns)) return false;
+        boolean good = false, allCovered = true;
+        java.util.List<String> covered = Cfg.potionBlockedEffects();
+        for (MobEffectInstance e : pc.getAllEffects()) {
+            if (e.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL) good = true;
+            if (!covered.contains(Effects.keyOf(e.getEffect()))) allCovered = false;
+        }
+        // 효과가 전부 정식 주사기에 있는 것(성급함·저항·흡수·돌고래·전달체)이면 안 됨 — 거북 도사(저항+느림)는 됨
+        return good && !allCovered;
     }
 
     @Override
