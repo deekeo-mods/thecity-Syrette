@@ -40,7 +40,7 @@
 - Another look at the Warming and Cooling injectors
 
 ## Feedback
-Found a bug or have a good idea? Tell me any time on [GitHub](https://github.com/deekeo-mods/thecity-Syrette/issues).
+Bug reports and ideas are always welcome.
 
 ## License
 MIT. All art, models, sounds and code are original (see THIRD_PARTY_NOTICES in the jar).
@@ -91,7 +91,7 @@ AI disclosure: the code, icons, logo and sounds were made with AI assistance (Cl
 - 내한·내열 주사 다시 손보기
 
 ## 의견
-버그나 좋은 아이디어가 있으면 언제든 [GitHub](https://github.com/deekeo-mods/thecity-Syrette/issues)에 남겨 주세요.
+버그나 아이디어 제보 바랍니다.
 
 ## 라이선스
 MIT. 그림·모델·소리·코드는 모두 직접 만든 것(jar 안 THIRD_PARTY_NOTICES).

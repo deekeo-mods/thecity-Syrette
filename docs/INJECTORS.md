@@ -66,7 +66,7 @@ Empty syringe + a beneficial **vanilla** potion = an injector with the same effe
 
 Evasion, Brute Force and Marksman numbers come from More Potion Effects' own config, so they change if you change that config.
 
-Found a bug or have an idea? Open an issue on [GitHub](https://github.com/deekeo-mods/thecity-Syrette/issues) any time.
+Bug reports and ideas are always welcome.
 
 ---
 
@@ -136,4 +136,4 @@ Found a bug or have an idea? Open an issue on [GitHub](https://github.com/deekeo
 
 회피·괴력·조준 숫자는 More Potion Effects 설정값을 그대로 읽어서, 그 설정을 바꾸면 같이 바뀌어요.
 
-버그나 좋은 아이디어가 있으면 언제든 [GitHub](https://github.com/deekeo-mods/thecity-Syrette/issues)에 남겨 주세요.
+버그나 아이디어 제보 바랍니다.
