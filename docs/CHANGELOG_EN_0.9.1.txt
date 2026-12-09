@@ -1,0 +1,26 @@
+Syrette 0.9.1 - beta update
+
+New injectors
+- 8 new injectors that need no other mod: Mining (Haste I), Advanced Mining (Haste II), Resistance (Resistance II, 5 min), XP Boost (+50% XP), Advanced XP Boost (+100% XP), Dolphin (Dolphin's Grace), Conduit (Conduit Power), Luck (Luck, 8 min)
+- 14 injectors for other mods' effects. They only turn on when that mod is installed:
+  - More Potion Effects: Hemostatic, Light Load, Climbing, Evasion, Calming, Stealth, Brute Force, Marksman, Heavy Armor
+  - Cold Sweat: Warming, Cooling
+  - The Hordes: Vaccine
+- Heart Tonic (+25% healing received, 12 min) and Shield (refills up to 2 absorption hearts every 5 s, 2 min) are Syrette's own effects and work without other mods
+- 34 injectors in total, 21 of them with Syrette alone
+- Injectors for a missing mod are hidden from the creative tab and JEI, have no recipe, and cannot be used (red line in the tooltip)
+
+Changes
+- Drug tolerance removed: injectors no longer get weaker with repeated use
+- First Aid: heals 3 hearts instantly and takes only 0.3 s to use
+- Vaccine: only with The Hordes, gives immunity to The Hordes infection
+- Endurance: with Farmer's Delight it stops hunger for 3 min (Nourishment). Without it, it becomes the Satiety Injector and fills your hunger at once. With Thirst Was Reclaimed it also stops thirst for 3 min
+- Focus: -25% gun recoil, Strong Stimulant: +25% reload speed (needs TaCZ + Gunsmith Lib)
+- Potion injectors: vanilla potions only, and only potions with a good effect. Potions whose effects already have their own injector (Haste, Resistance, Absorption, Dolphin's Grace, Conduit Power, Luck) are blocked. Config: potion_injector_allowed_mods, potion_injector_blocked_effects
+- Recovery injector removed (overlapped with First Aid and Regeneration)
+- Tooltips show each effect with numbers. The H wheel shows the same lines
+- Case slots are laid out in a circle (6 or 9 directions) and the H wheel uses the same positions
+- New icons (128x128) with a small badge for each injector type. Potion injectors show the potion's effect icon
+- Injection sound is quieter
+
+Recipes and numbers are still not final.
