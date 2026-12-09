@@ -24,3 +24,6 @@ Changes
 - Injection sound is quieter
 
 Recipes and numbers are still not final.
+Full injector table: https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md
+Coming next: an injector crafting station, and another look at Warming / Cooling.
+Found a bug or have an idea? Tell me any time on GitHub: https://github.com/deekeo-mods/thecity-Syrette/issues
