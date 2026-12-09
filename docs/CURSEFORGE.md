@@ -62,7 +62,7 @@ AI disclosure: the code, icons, logo and sounds were made with AI assistance (Cl
   - 4티어: 전투 · 고급 자극제 · 광폭화 · 집중 · 저항 · 고급 경험치 증폭 · 중장갑(More Potion Effects)
   - 5티어: 재생
   - 설명칸에 효과가 숫자로 나와요
-  - **[주사기 효과 전체 표 — 효과·시간·필요한 모드](https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md#syrette-주사기-091)**
+  - **[주사기 효과 전체 표 — 효과·시간·필요한 모드](https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md)**
 - **포션 → 주사기**: 빈 주사기 + 이로운 바닐라 포션 = 같은 효과·시간의 주사기(병은 돌려받음). 효과가 정식 주사기에 이미 있는 포션은 안 써요
 - **주사기 케이스**: 6칸·9칸, 칸당 16개. **H 꾹** → 원형 휠로 인벤토리를 안 열고 바로 주사(휠 칸 위치 = 케이스 칸 위치). **Curios** 전용 칸(선택)
 - **주사 애니메이션**: 1인칭·3인칭, Blockbench로 제작(Player Animator 필요, 없으면 기본 동작). 주사가 끝나면 빈 주사기를 버리고, 더 들고 있으면 잠시 뒤 새로 꺼냄
