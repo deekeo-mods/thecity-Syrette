@@ -1,0 +1,28 @@
+Syrette 0.9.2 - beta update
+
+Injector Bench (new block)
+- All medicine injectors and potion injectors are now made at the Injector Bench. Empty syringes, cases and the bench itself still use the crafting table
+- Craft tab: base slot (empty syringe, or the lower injector for Advanced ones) + up to 3 ingredients in any order -> injector. Shift-click the result to make as many as you can. Leftovers (empty bucket, bottle) stay in their slot. Items are returned when you close it
+- Syringe tab: one row per vanilla potion - [empty syringe] + [potion] -> [potion injector] [Make], with the counts from your inventory. Click = 1, Shift-click = as many as you can. Bottles go back to your inventory
+- New recipe type syrette:injecting (base + up to 3 reagents -> result), so datapacks, KubeJS and add-ons can add recipes. The crafting unlock table also works at the bench
+- JEI: "Injector Bench" recipe tab with the + transfer button
+- Rounded window with bookmark tabs (the injector case window got the same look)
+
+No more More Potion Effects / Cold Sweat
+- Hemostatic, Light Load, Climbing, Evasion, Stealth, Brute Force, Marksman and Heavy Armor are now Syrette's own effects and work without other mods
+  - Hemostatic: immune to any mod's bleeding effect and clears current bleeding
+  - Stealth: mobs ignore you until you hit them
+  - Climbing: hold jump against a wall to climb, sneak to hold on
+  - Evasion: 15% dodge chance (config evasion_chance), with a sound and an "Evaded!" message
+- Calming becomes the tension reliever of the upcoming Frayed add-on (hidden without Frayed)
+- Warming and Cooling injectors removed (temperature is better left to the modpack's temperature mod)
+- 32 injectors in total, 29 of them with Syrette alone
+
+Other
+- Empty syringes stack to 64
+- Effect icons now match their injector icons
+
+Recipes and numbers are still not final.
+Full injector table: https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md
+Coming next: final numbers and recipes (1.0.0).
+Bug reports and ideas are always welcome.

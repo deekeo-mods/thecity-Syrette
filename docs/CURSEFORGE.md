@@ -8,12 +8,12 @@
 - **Injector Bench** — fill syringes here: syringe + up to 3 ingredients, plus a Syringe tab that turns potions from your inventory into injectors with one click
 - **32 injectors** in four tiers — 29 work with Syrette alone, the rest turn on only when the matching mod is installed (otherwise they are hidden and have no recipe)
   - Tier 2: First Aid, Antidote, Endurance (Satiety without Farmer's Delight), Mining, Dolphin · Vaccine (The Hordes) · Hemostatic, Light Load, Climbing
-  - Tier 3: Painkiller, Stimulant, Cleansing, Heart Tonic, Shield, XP Boost, Advanced Mining, Conduit, Luck · Mana (Iron's Spells 'n Spellbooks) · Evasion, Stealth, Brute Force, Marksman · Calming (Frayed add-on)
+  - Tier 3: Painkiller, Stimulant, Cleansing, Heart Tonic, Shield, XP Boost, Advanced Mining, Conduit, Luck · Mana (Iron's Spells 'n Spellbooks) · Evasion, Stealth, Brute Force, Marksman · Calming (needs the upcoming Frayed add-on)
   - Tier 4: Combat, Strong Stimulant, Berserk, Focus, Resistance, Advanced XP Boost · Heavy Armor
   - Tier 5: Regeneration
   - Every tooltip lists the effects with numbers.
   - **[Full injector table — effects, durations and required mods](https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md)**
-- **Potion → injector**: empty syringe + a beneficial vanilla potion = an injector with the same effects and duration (bottle returned). Potions whose effect already has its own injector are not used.
+- **Potion → injector**: at the bench, empty syringe + a beneficial vanilla potion = an injector with the same effects and duration (bottle returned). The Syringe tab lists every potion — click Make for one, Shift-click for as many as you can. Potions whose effect already has its own injector are not used.
 - **Injector cases**: 6-slot and 9-slot cases, 16 injectors per slot. Hold **H** to open a radial wheel and inject without opening your inventory — the wheel uses the same positions as the case slots. Cases get their own **Curios** slot (optional).
 - **Injection animation**: first and third person, made in Blockbench (needs Player Animator; without it a simple built-in motion is used). After injecting you toss the empty syringe, and if you hold more you take a new one out after a short moment.
 - Attribute for other mods / skill trees: `syrette:use_speed`.
@@ -24,7 +24,7 @@
 |---|---|
 | Curios API | Dedicated injector case slot |
 | Player Animator | Blockbench injection animation |
-| JEI | Potion → injector recipes shown per potion |
+| JEI | Injector Bench recipe tab (incl. one recipe per potion), with the + transfer button |
 | Iron's Spells 'n Spellbooks | Mana injector |
 | The Hordes | Vaccine injector (infection immunity) |
 | Farmer's Delight | Endurance injector (no hunger for 3 min) instead of Satiety |
@@ -32,7 +32,9 @@
 | TaCZ + Gunsmith Lib | Focus: less gun recoil · Strong Stimulant: faster reload |
 
 ## Config
-`config/syrette.properties` — unlock tag prefix (empty = everything unlocked), effect keywords, allowed / blocked potions for potion injectors, gun bonuses, empty syringe toss on/off, refill time.
+`config/syrette.properties` — unlock tag prefix (empty = everything unlocked), effect keywords, allowed / blocked potions for potion injectors, gun bonuses, evasion chance, empty syringe toss on/off, refill time.
+
+Bench recipes use the `syrette:injecting` recipe type (`base` + up to 3 `reagents` → `result`), so datapacks, KubeJS and add-ons can add or change them.
 
 ## Coming next
 - Final numbers and recipes (1.0.0)
@@ -57,12 +59,12 @@ AI disclosure: the code, icons, logo and sounds were made with AI assistance (Cl
 - **주사기 조제대** — 주사기 + 재료 3개까지로 주사기를 채워요. 주사기 탭에서는 인벤토리의 포션을 버튼 하나로 포션 주사기로 바꿔요
 - **주사기 32종**(티어 4단계) — 29종은 Syrette만 있으면 되고, 나머지는 그 모드가 있을 때만 켜져요(없으면 숨고 제작법도 안 생겨요)
   - 2티어: 응급 · 해독 · 지구력(Farmer's Delight 없으면 포만) · 채굴 · 돌고래 · 백신(The Hordes) · 지혈 · 경량화 · 등반
-  - 3티어: 진통제 · 자극제 · 정화 · 강심 · 보호막 · 경험치 증폭 · 고급 채굴 · 전달체 · 행운 · 마나(Iron's Spells) · 회피 · 은신 · 괴력 · 조준 · 진정(애드온 Frayed)
+  - 3티어: 진통제 · 자극제 · 정화 · 강심 · 보호막 · 경험치 증폭 · 고급 채굴 · 전달체 · 행운 · 마나(Iron's Spells) · 회피 · 은신 · 괴력 · 조준 · 진정(곧 나올 애드온 Frayed 필요)
   - 4티어: 전투 · 고급 자극제 · 광폭화 · 집중 · 저항 · 고급 경험치 증폭 · 중장갑
   - 5티어: 재생
   - 설명칸에 효과가 숫자로 나와요
   - **[주사기 효과 전체 표 — 효과·시간·필요한 모드](https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md)**
-- **포션 → 주사기**: 빈 주사기 + 이로운 바닐라 포션 = 같은 효과·시간의 주사기(병은 돌려받음). 효과가 정식 주사기에 이미 있는 포션은 안 써요
+- **포션 → 주사기**: 조제대에서 빈 주사기 + 이로운 바닐라 포션 = 같은 효과·시간의 주사기(병은 돌려받음). 주사기 탭에 포션마다 한 줄 — [제작] 1개, 시프트 + 클릭 = 될 만큼 전부. 효과가 정식 주사기에 이미 있는 포션은 안 써요
 - **주사기 케이스**: 6칸·9칸, 칸당 16개. **H 꾹** → 원형 휠로 인벤토리를 안 열고 바로 주사(휠 칸 위치 = 케이스 칸 위치). **Curios** 전용 칸(선택)
 - **주사 애니메이션**: 1인칭·3인칭, Blockbench로 제작(Player Animator 필요, 없으면 기본 동작). 주사가 끝나면 빈 주사기를 버리고, 더 들고 있으면 잠시 뒤 새로 꺼냄
 - 다른 모드·스킬트리용 속성: `syrette:use_speed`
@@ -73,7 +75,7 @@ AI disclosure: the code, icons, logo and sounds were made with AI assistance (Cl
 |---|---|
 | Curios API | 케이스 전용 칸 |
 | Player Animator | Blockbench 주사 애니메이션 |
-| JEI | 포션마다 주사기 제작법 표시 |
+| JEI | 주사기 조제대 제작법 탭(포션마다 한 줄 포함), + 버튼으로 재료 옮기기 |
 | Iron's Spells 'n Spellbooks | 마나 주사 |
 | The Hordes | 백신 주사(감염 면역) |
 | Farmer's Delight | 지구력 주사(3분 배고픔 안 닳음), 없으면 포만 주사 |
@@ -81,7 +83,9 @@ AI disclosure: the code, icons, logo and sounds were made with AI assistance (Cl
 | TaCZ + Gunsmith Lib | 집중: 총 반동 감소 · 고급 자극제: 재장전 빨라짐 |
 
 ## 설정
-`config/syrette.properties` — 해금 태그 접두사(비우면 전부 열림), 효과 이름 키워드, 포션 주사기 허용·차단 포션, 총 보너스, 빈 주사기 버리기 켜기/끄기, 다시 꺼내는 시간.
+`config/syrette.properties` — 해금 태그 접두사(비우면 전부 열림), 효과 이름 키워드, 포션 주사기 허용·차단 포션, 총 보너스, 회피 확률, 빈 주사기 버리기 켜기/끄기, 다시 꺼내는 시간.
+
+조제대 제작법은 `syrette:injecting` 형식(`base` + `reagents` 3개까지 → `result`)이라 데이터팩·KubeJS·애드온이 더하거나 바꿀 수 있어요.
 
 ## 다음 버전 예정
 - 숫자·제작법 확정(1.0.0)
