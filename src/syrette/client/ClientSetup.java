@@ -69,7 +69,10 @@ public final class ClientSetup {
             e.register((stack, layer) -> layer == 1 ? PotionInjectorItem.liquidColor(stack) : -1, ModItems.POTION_INJECTOR.get());
             ModItems.INJECTORS.forEach((t, d) -> e.register((stack, layer) -> layer == 1 ? vivid(t.color) : -1, d.get()));
         });
-        modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(CaseMenu.TYPE.get(), CaseScreen::new));
+        modBus.addListener(RegisterMenuScreensEvent.class, e -> {
+            e.register(CaseMenu.TYPE.get(), CaseScreen::new);
+            e.register(syrette.bench.Bench.MENU.get(), BenchScreen::new); // 0.9.2 조제대
+        });
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre.class, ClientSetup::swapPenIn);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post.class, ClientSetup::swapPenOut);

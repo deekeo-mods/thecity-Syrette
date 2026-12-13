@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "syrette:mining_injector"
-    },
+  "type": "syrette:injecting",
+  "base": {
+    "item": "syrette:mining_injector"
+  },
+  "reagents": [
     {
       "item": "minecraft:gold_ingot"
     }

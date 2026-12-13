@@ -43,6 +43,34 @@ public final class ModEffects {
     /** 경험치 증폭: 얻는 경험치 +50% × (단계+1) (Effects.onXp) */
     public static final DeferredHolder<MobEffect, MobEffect> XP_BOOST = REG.register("xp_boost", () -> new Simple(MobEffectCategory.BENEFICIAL, 0x7ED957));
 
+    // 0.9.2(D 12-13): More Potion Effects 없이 Syrette 자체 효과로 (MPE 코드·이름·그림 안 씀)
+    /** 지혈: 어느 모드든 이름에 출혈(설정 bleed_keywords)이 든 해로운 효과가 안 걸림 (Effects.onApplicable) */
+    public static final DeferredHolder<MobEffect, MobEffect> BLEED_GUARD = REG.register("bleed_guard", () -> new Simple(MobEffectCategory.BENEFICIAL, 0xC2185B));
+    /** 경량화: 이동 +20% / 방어 −2, 방어 강도 −2 */
+    public static final DeferredHolder<MobEffect, MobEffect> LIGHT_LOAD = REG.register("light_load", () ->
+            new Simple(MobEffectCategory.NEUTRAL, 0xF5B041)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, rl("light_load_speed"), 0.20, Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.ARMOR, rl("light_load_armor"), -2, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ARMOR_TOUGHNESS, rl("light_load_toughness"), -2, Operation.ADD_VALUE));
+    /** 중장갑: 방어 +3, 방어 강도 +3 / 이동 −20% */
+    public static final DeferredHolder<MobEffect, MobEffect> HEAVY_ARMOR = REG.register("heavy_armor", () ->
+            new Simple(MobEffectCategory.NEUTRAL, 0x5D6D7E)
+                    .addAttributeModifier(Attributes.ARMOR, rl("heavy_armor_armor"), 3, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ARMOR_TOUGHNESS, rl("heavy_armor_toughness"), 3, Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, rl("heavy_armor_speed"), -0.20, Operation.ADD_MULTIPLIED_TOTAL));
+    /** 괴력: 근접 피해 +25% */
+    public static final DeferredHolder<MobEffect, MobEffect> BRUTE_FORCE = REG.register("brute_force", () ->
+            new Simple(MobEffectCategory.BENEFICIAL, 0xA04000)
+                    .addAttributeModifier(Attributes.ATTACK_DAMAGE, rl("brute_force_damage"), Effects.BRUTE_BONUS, Operation.ADD_MULTIPLIED_TOTAL));
+    /** 조준: 내가 쏜 투사체 피해 +25% (Effects.onDamage) */
+    public static final DeferredHolder<MobEffect, MobEffect> MARKSMAN = REG.register("marksman", () -> new Simple(MobEffectCategory.BENEFICIAL, 0xA569BD));
+    /** 회피: 받는 공격을 4% 확률로 피함 (Effects.onDamage) */
+    public static final DeferredHolder<MobEffect, MobEffect> EVASION = REG.register("evasion", () -> new Simple(MobEffectCategory.BENEFICIAL, 0x5CF0A0));
+    /** 은신: 내가 먼저 때리기 전까지 몹이 나를 목표로 안 잡음 (Effects.onTarget) */
+    public static final DeferredHolder<MobEffect, MobEffect> STEALTH = REG.register("stealth", () -> new Simple(MobEffectCategory.BENEFICIAL, 0x34495E));
+    /** 등반: 벽에 붙으면 거미처럼 올라감, 웅크리면 멈춤 (Effects.climb, 양쪽에서) */
+    public static final DeferredHolder<MobEffect, MobEffect> CLIMBING = REG.register("climbing", () -> new Simple(MobEffectCategory.BENEFICIAL, 0x229954));
+
     private ModEffects() {}
 
     static ResourceLocation rl(String p) { return ResourceLocation.fromNamespaceAndPath(Syrette.ID, p); }

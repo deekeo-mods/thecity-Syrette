@@ -43,6 +43,9 @@ public final class Effects {
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, Effects::onTick);
         NeoForge.EVENT_BUS.addListener(LivingHealEvent.class, Effects::onHeal);
         NeoForge.EVENT_BUS.addListener(PlayerXpEvent.XpChange.class, Effects::onXp);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.class, Effects::onTarget);
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Pre.class, e -> climb(e.getEntity()));
+        NeoForge.EVENT_BUS.addListener(MobEffectEvent.Added.class, Effects::onAdded);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> LAST_EXHAUSTION.remove(e.getEntity().getUUID()));
     }
 
@@ -84,6 +87,19 @@ public final class Effects {
                 && e.getSource().getDirectEntity() != null && e.getSource().getDirectEntity() != a) {
             e.setAmount(e.getAmount() * 1.2f);
         }
+        if (e.getSource().getEntity() instanceof LivingEntity a && a.hasEffect(ModEffects.MARKSMAN)
+                && e.getSource().getDirectEntity() != null && e.getSource().getDirectEntity() != a) {
+            e.setAmount(e.getAmount() * (1f + MARKSMAN_BONUS));
+        }
+        // 0.9.2: 회피 — 빈사·공허 같은 피할 수 없는 피해는 그대로
+        if (t.hasEffect(ModEffects.EVASION) && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && t.getRandom().nextFloat() < EVASION_CHANCE) {
+            e.setCanceled(true);
+            t.level().playSound(null, t.getX(), t.getY(), t.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_NODAMAGE,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.4f);
+            Log.debug("회피 " + t.getName().getString() + " " + before);
+            return;
+        }
         if (before != e.getAmount()) Log.debug("피해 " + before + " → " + e.getAmount() + " (" + t.getName().getString() + ")");
     }
 
@@ -92,6 +108,40 @@ public final class Effects {
     public static final float BARRIER_AMOUNT = 4f;         // 노란 하트 2개
     public static final int BARRIER_INTERVAL = 100;        // 5초
     public static final float XP_BONUS = 0.5f;             // 단계마다 +50%
+
+    // ---- 0.9.2(D 12-13): More Potion Effects 대신 자체 효과 (숫자는 임시, 5단계)
+    public static final float BRUTE_BONUS = 0.25f;     // 괴력: 근접 +25%
+    public static final float MARKSMAN_BONUS = 0.25f;  // 조준: 투사체 +25%
+    public static final float EVASION_CHANCE = 0.04f;  // 회피: 4%
+    public static final double CLIMB_SPEED = 0.2;      // 등반: 사다리와 같은 속도
+
+    /** 은신: 나를 목표로 잡으려 할 때, 그 몹을 내가 먼저 때린 게 아니면 막음 */
+    private static void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent e) {
+        if (!(e.getNewAboutToBeSetTarget() instanceof Player p) || !p.hasEffect(ModEffects.STEALTH)) return;
+        LivingEntity mob = e.getEntity();
+        if (mob.getLastHurtByMob() == p) return; // 내가 먼저 때린 몹은 알아챔
+        e.setCanceled(true);
+    }
+
+    /** 은신이 걸리는 순간: 이미 나를 노리던 몹(내가 안 때린)은 목표를 놓음 / 지혈이 걸리는 순간: 걸려 있던 출혈 지움 */
+    private static void onAdded(MobEffectEvent.Added e) {
+        if (e.getEntity().level().isClientSide()) return;
+        Holder<MobEffect> h = e.getEffectInstance().getEffect();
+        if (h.is(ModEffects.BLEED_GUARD)) removeMatching(e.getEntity(), Cfg.bleedKeywords(), false);
+        if (h.is(ModEffects.STEALTH) && e.getEntity() instanceof Player p) {
+            for (net.minecraft.world.entity.Mob m : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(48)))
+                if (m.getTarget() == p && m.getLastHurtByMob() != p) m.setTarget(null);
+        }
+    }
+
+    /** 등반: 벽에 부딪힌 채로 있으면 올라감, 웅크리면 그 자리에 붙어 있음. 움직임은 클라이언트가 정하므로 양쪽에서 부름 */
+    private static void climb(Player p) {
+        if (!p.hasEffect(ModEffects.CLIMBING) || !p.horizontalCollision || p.getAbilities().flying || p.isSpectator()) return;
+        net.minecraft.world.phys.Vec3 v = p.getDeltaMovement();
+        double y = p.isShiftKeyDown() ? Math.max(v.y, 0) : Math.max(v.y, CLIMB_SPEED);
+        p.setDeltaMovement(v.x, y, v.z);
+        p.resetFallDistance();
+    }
 
     private static void onHeal(LivingHealEvent e) {
         if (e.getEntity().hasEffect(ModEffects.HEART_TONIC)) e.setAmount(e.getAmount() * (1f + HEART_TONIC_BONUS));
@@ -113,8 +163,13 @@ public final class Effects {
     }
 
     private static void onApplicable(MobEffectEvent.Applicable e) {
-        if (!e.getEntity().hasEffect(ModEffects.IMMUNIZED)) return;
         Holder<MobEffect> h = e.getEffectInstance().getEffect();
+        if (e.getEntity().hasEffect(ModEffects.BLEED_GUARD) && h.value().getCategory() == MobEffectCategory.HARMFUL && matches(h, Cfg.bleedKeywords())) {
+            e.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            Log.debug("지혈: " + keyOf(h) + " 막음");
+            return;
+        }
+        if (!e.getEntity().hasEffect(ModEffects.IMMUNIZED)) return;
         if (matches(h, Cfg.infectionKeywords())) {
             e.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             Log.debug("면역: " + keyOf(h) + " 막음");

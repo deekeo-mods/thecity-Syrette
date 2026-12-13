@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "syrette:stimulant_injector"
-    },
+  "type": "syrette:injecting",
+  "base": {
+    "item": "syrette:stimulant_injector"
+  },
+  "reagents": [
     {
       "item": "minecraft:blaze_powder"
     },

@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "syrette:empty_syringe"
-    },
+  "type": "syrette:injecting",
+  "base": {
+    "item": "syrette:empty_syringe"
+  },
+  "reagents": [
     {
       "item": "minecraft:ender_pearl"
     },

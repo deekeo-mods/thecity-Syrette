@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "syrette:empty_syringe"
-    },
+  "type": "syrette:injecting",
+  "base": {
+    "item": "syrette:empty_syringe"
+  },
+  "reagents": [
     {
       "item": "minecraft:lily_of_the_valley"
     }
@@ -16,7 +15,7 @@
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
-      "modid": "more_potion_effects"
+      "modid": "frayed"
     }
   ]
 }

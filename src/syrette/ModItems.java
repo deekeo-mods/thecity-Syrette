@@ -41,9 +41,10 @@ public final class ModItems {
             .title(Component.translatable("itemGroup.syrette"))
             .icon(() -> new ItemStack(INJECTORS.get(InjectorType.FIRST_AID).get()))
             .displayItems((params, out) -> {
+                out.accept(syrette.bench.Bench.BENCH_ITEM.get()); // 0.9.2 조제대
                 out.accept(EMPTY_SYRINGE.get());
                 for (InjectorType t : InjectorType.values()) {
-                    if (!t.available()) continue; // 필요한 모드가 없으면 안 보임(마나 = Iron's Spells, 포션 통합 = More Potion Effects·Cold Sweat)
+                    if (!t.available()) continue; // 필요한 모드가 없으면 안 보임(마나 = Iron's Spells, Cold Sweat·The Hordes·Frayed 등)
                     out.accept(INJECTORS.get(t).get());
                 }
                 // 포션 주사기: 효과가 있는 마시는 포션마다 한 개씩(바닐라·다른 모드 포션 전부, 아이템은 하나 + 포션 성분)

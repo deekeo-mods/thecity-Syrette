@@ -4,17 +4,18 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
-import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
+import syrette.bench.Bench;
+import syrette.bench.BenchMenu;
+import syrette.bench.InjectingRecipe;
+import syrette.bench.PotionInjectingRecipe;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,24 +40,40 @@ public class JeiCompat implements IModPlugin {
         });
     }
 
-    /** 0.6.6: 특수 제작법(빈 주사기 + 마시는 포션 → 포션 주사기)을 JEI에 포션마다 보여 줌(보기용 — 실제 제작은 PotionInjectorRecipe) */
+    // 0.9.2(D 12-13): 주사기 제작은 조제대에서만 → JEI도 "주사기 조제대" 탭 하나에 (포션 주사기는 포션마다 보기용 제작법)
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration reg) {
+        reg.addRecipeCategories(new JeiBenchCategory(reg.getJeiHelpers().getGuiHelper()));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration reg) {
+        reg.addRecipeCatalyst(Bench.BENCH_ITEM.get(), JeiBenchCategory.TYPE);
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration reg) {
+        reg.addRecipeTransferHandler(BenchMenu.class, Bench.MENU.get(), JeiBenchCategory.TYPE, 0, 4, 5, 36);
+    }
+
     @Override
     public void registerRecipes(IRecipeRegistration reg) {
-        List<RecipeHolder<CraftingRecipe>> list = new ArrayList<>();
-        BuiltInRegistries.POTION.holders().forEach(h -> {
+        List<InjectingRecipe> list = new ArrayList<>();
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level != null)
+            for (var h : level.getRecipeManager().getAllRecipesFor(Bench.INJECTING.get()))
+                if (h.value() instanceof InjectingRecipe r) list.add(r);
+        boolean potions = level != null && level.getRecipeManager().getAllRecipesFor(Bench.INJECTING.get()).stream()
+                .anyMatch(h -> h.value() instanceof PotionInjectingRecipe);
+        if (potions) BuiltInRegistries.POTION.holders().forEach(h -> {
             PotionContents pc = new PotionContents(h);
-            if (!PotionInjectorItem.allowed(pc)) return; // 0.9.1: 해로운 포션 제외
+            if (!PotionInjectorItem.allowed(pc)) return; // 0.9.1: 해로운 포션·막은 포션 제외
             ItemStack out = new ItemStack(ModItems.POTION_INJECTOR.get());
             out.set(DataComponents.POTION_CONTENTS, pc);
-            NonNullList<Ingredient> in = NonNullList.of(Ingredient.EMPTY,
-                    Ingredient.of(ModItems.EMPTY_SYRINGE.get()),
-                    DataComponentIngredient.of(false, DataComponents.POTION_CONTENTS, pc, Items.POTION));
-            ResourceLocation pid = h.key().location();
-            list.add(new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath(Syrette.ID,
-                    "jei/potion_injector/" + pid.getNamespace() + "/" + pid.getPath()),
-                    new ShapelessRecipe("syrette_potion_injector", CraftingBookCategory.MISC, out, in)));
+            list.add(new InjectingRecipe(Ingredient.of(ModItems.EMPTY_SYRINGE.get()),
+                    List.of(DataComponentIngredient.of(false, DataComponents.POTION_CONTENTS, pc, Items.POTION)), out));
         });
-        reg.addRecipes(RecipeTypes.CRAFTING, list);
+        reg.addRecipes(JeiBenchCategory.TYPE, list);
     }
 
     private static String key(ItemStack s) {

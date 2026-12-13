@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "syrette:block/injector_bench"
+    },
+    "facing=east": {
+      "model": "syrette:block/injector_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "syrette:block/injector_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "syrette:block/injector_bench",
+      "y": 270
+    }
+  }
+}

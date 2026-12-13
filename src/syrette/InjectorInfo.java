@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * 0.9.1(D 12-05): 주사기 설명칸 — 효과를 숫자로 자세히("반동 감소"가 아니라 "총 반동 -25%").
- * 숫자는 InjectorType·ModEffects·Effects·설정 파일과 같은 값을 씀. More Potion Effects 효과는 그 모드 설정값을 읽음(없으면 기본값).
+ * 숫자는 InjectorType·ModEffects·Effects·설정 파일과 같은 값을 씀.
  */
 public final class InjectorInfo {
     private InjectorInfo() {}
@@ -48,7 +48,7 @@ public final class InjectorInfo {
                 l.add(bad("fov", "15"));
             }
             case REGEN -> { l.add(fx("heal_now", n(InjectorType.REGEN_HEAL), hearts(InjectorType.REGEN_HEAL))); l.add(fx("regen2", time(InjectorType.REGEN_T))); }
-            // ---- 포션 통합 14종 (More Potion Effects·Cold Sweat 효과를 그 모드 규칙대로 설명)
+            // ---- 포션 통합 14종 (0.9.2: 옛 More Potion Effects 효과는 Syrette 자체 효과, 진정은 Frayed)
             case HEMOSTATIC -> l.add(fx("bleed_immunity", time(t.externalTicks)));
             case LIGHT_LOAD -> { l.add(fx("move_speed", time(t.externalTicks), "+20")); l.add(bad("armor_flat", "-2", "-2")); }
             case CLIMBING -> l.add(fx("climbing", time(t.externalTicks)));
@@ -64,11 +64,11 @@ public final class InjectorInfo {
             case RESISTANCE -> l.add(fx("resistance", time(InjectorType.RESISTANCE_T), "II", "-40"));
             case XP_BOOST -> l.add(fx("xp_boost", time(InjectorType.XP_T), "+" + n(Effects.XP_BONUS * 100)));
             case STRONG_XP_BOOST -> l.add(fx("xp_boost", time(InjectorType.XP_T), "+" + n(Effects.XP_BONUS * 200)));
-            case EVASION -> l.add(fx("evasion", time(t.externalTicks), n(mpe("EVASION_PROBABILITY", 4.0))));
+            case EVASION -> l.add(fx("evasion", time(t.externalTicks), n(Effects.EVASION_CHANCE * 100)));
             case CALMING -> l.add(fx("calming", time(t.externalTicks)));
             case STEALTH -> l.add(fx("stealth", time(t.externalTicks)));
-            case BRUTE_FORCE -> l.add(fx("melee_dmg", time(t.externalTicks), "+" + n(mpe("HUGE_FORCE_DAMAGE", 0.25) * 100)));
-            case MARKSMAN -> l.add(fx("projectile_dmg", time(t.externalTicks), "+" + n(mpe("ACCURATE_DAMAGE", 0.25) * 100)));
+            case BRUTE_FORCE -> l.add(fx("melee_dmg", time(t.externalTicks), "+" + n(Effects.BRUTE_BONUS * 100)));
+            case MARKSMAN -> l.add(fx("projectile_dmg", time(t.externalTicks), "+" + n(Effects.MARKSMAN_BONUS * 100)));
             case HEAVY_ARMOR -> { l.add(fx("armor_flat_up", time(t.externalTicks), "+3", "+3")); l.add(bad("move_speed_down", "-20")); }
         }
         if (t.requiredMod != null && !t.available())
@@ -106,15 +106,4 @@ public final class InjectorInfo {
 
     static String roman(int amp) { String[] r = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"}; return amp >= 0 && amp < r.length ? r[amp] : String.valueOf(amp + 1); }
 
-    /** More Potion Effects 설정값(없거나 못 읽으면 기본값) */
-    static double mpe(String field, double def) {
-        try {
-            Class<?> c = Class.forName("com.yixi_xun.more_potion_effects.MPEConfig");
-            Object v = c.getField(field).get(null);
-            Object d = v.getClass().getMethod("get").invoke(v);
-            return ((Number) d).doubleValue();
-        } catch (Throwable e) {
-            return def;
-        }
-    }
 }

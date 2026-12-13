@@ -20,6 +20,8 @@ import java.util.List;
  *
  * 0.9.1(D 12-05): 팩의 옛 More Potion Effects 포션 14종을 정식 주사기로 통합(효과 = 그 모드의 효과 id를 가리킴).
  * 필요한 모드(requiredMod)가 없으면 그 주사기는 창작 탭·JEI에 안 보이고, 제작법도 안 생기고, 써도 안 놓아짐.
+ * 0.9.2(D 12-13): More Potion Effects를 안 씀 — 그 9종 중 8종은 Syrette 자체 효과(syrette:…), 진정은 애드온 Frayed의 frayed:calm
+ * (= Frayed 긴장 완화제, Frayed가 없으면 숨음). "바깥 효과" 칸은 효과 id만 가리키므로 자체 효과도 같은 칸을 씀.
  */
 public enum InjectorType {
     //  id                    티어 계열      사용  색(액체)  위험   필요 모드             바깥 효과 id                              시간(틱)  단계
@@ -37,19 +39,19 @@ public enum InjectorType {
     FOCUS("focus",                  4, "risk",   24, 0xC040E0, true, null, null, 0, 0),
     REGEN("regen",                  5, "heal",   28, 0xF070B0, false, null, null, 0, 0),
     // ---- 0.9.1: 포션 통합 14종 (색 = 옛 포션 색, 너무 옅거나 다른 주사기와 겹치는 7개는 같은 계통으로 진하게)
-    HEMOSTATIC("hemostatic",        2, "heal",   16, 0xC2185B, false, "more_potion_effects", "more_potion_effects:bleeding_immunity", 20 * 180, 0),
-    LIGHT_LOAD("light_load",        2, "boost",  16, 0xF5B041, false, "more_potion_effects", "more_potion_effects:lightly_loaded", 20 * 180, 0),
-    CLIMBING("climbing",            2, "special", 16, 0x229954, false, "more_potion_effects", "more_potion_effects:climbing", 20 * 120, 0),
+    HEMOSTATIC("hemostatic",        2, "heal",   16, 0xC2185B, false, null, "syrette:bleed_guard", 20 * 180, 0),
+    LIGHT_LOAD("light_load",        2, "boost",  16, 0xF5B041, false, null, "syrette:light_load", 20 * 180, 0),
+    CLIMBING("climbing",            2, "special", 16, 0x229954, false, null, "syrette:climbing", 20 * 120, 0),
     WARMING("warming",              2, null,     16, 0xE67E22, false, "cold_sweat", "cold_sweat:warmth", 20 * 300, 9),
     COOLING("cooling",              2, null,     16, 0x3498DB, false, "cold_sweat", "cold_sweat:frigidness", 20 * 300, 9),
     HEART_TONIC("heart_tonic",      3, "heal",   20, 0xE74C3C, false, null, null, 0, 0), // 0.9.1(D 12-06): 자체 효과, 12분
     SHIELD("shield",                3, "heal",   20, 0xF4D03F, false, null, null, 0, 0),  // 0.9.1(D 12-06): 자체 효과(바닐라 흡수)
-    EVASION("evasion",              3, "boost",  20, 0x5CF0A0, false, "more_potion_effects", "more_potion_effects:evasion", 20 * 90, 0),
-    CALMING("calming",              3, "pain",   20, 0x6FB7FF, false, "more_potion_effects", "more_potion_effects:calming", 20 * 180, 0),
-    STEALTH("stealth",              3, "special", 20, 0x34495E, false, "more_potion_effects", "more_potion_effects:veiled_presence", 20 * 60, 0),
-    BRUTE_FORCE("brute_force",      3, "boost",  20, 0xA04000, false, "more_potion_effects", "more_potion_effects:huge_force", 20 * 180, 0),
-    MARKSMAN("marksman",            3, "boost",  20, 0xA569BD, false, "more_potion_effects", "more_potion_effects:accurate", 20 * 180, 0),
-    HEAVY_ARMOR("heavy_armor",      4, "boost",  24, 0x5D6D7E, false, "more_potion_effects", "more_potion_effects:heavy_armor", 20 * 180, 0),
+    EVASION("evasion",              3, "boost",  20, 0x5CF0A0, false, null, "syrette:evasion", 20 * 90, 0),
+    CALMING("calming",              3, "pain",   20, 0x6FB7FF, false, "frayed", "frayed:calm", 20 * 180, 0),
+    STEALTH("stealth",              3, "special", 20, 0x34495E, false, null, "syrette:stealth", 20 * 60, 0),
+    BRUTE_FORCE("brute_force",      3, "boost",  20, 0xA04000, false, null, "syrette:brute_force", 20 * 180, 0),
+    MARKSMAN("marksman",            3, "boost",  20, 0xA569BD, false, null, "syrette:marksman", 20 * 180, 0),
+    HEAVY_ARMOR("heavy_armor",      4, "boost",  24, 0x5D6D7E, false, null, "syrette:heavy_armor", 20 * 180, 0),
     // 0.9.1(D 12-06): 바닐라·자체 효과 새 주사기 (다른 모드 필요 없음)
     MINING("mining",                2, "boost",  16, 0xE6C229, false, null, null, 0, 0),
     STRONG_MINING("strong_mining",  3, "boost",  20, 0xF0A500, false, null, null, 0, 0),

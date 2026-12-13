@@ -25,9 +25,8 @@ TYPES = [  # id, tier, color  (InjectorType.java와 같게)
     ("conduit", 3, 0x1DA1A8), ("dolphin", 2, 0x5DADE2), ("luck", 3, 0x59C135),
 ]
 # 필요한 모드(없으면 제작법이 안 생김)
-NEEDS = {"mana": "irons_spellbooks", "vaccine": "hordes", "warming": "cold_sweat", "cooling": "cold_sweat",
-         **{k: "more_potion_effects" for k in ("hemostatic", "light_load", "climbing", "evasion",
-                                                "calming", "stealth", "brute_force", "marksman", "heavy_armor")}}
+# 0.9.2(D 12-13): More Potion Effects 안 씀 — 그 8종은 자체 효과(필요 모드 없음), 진정 = Frayed 긴장 완화제
+NEEDS = {"mana": "irons_spellbooks", "vaccine": "hordes", "warming": "cold_sweat", "cooling": "cold_sweat", "calming": "frayed"}
 TIER_CAP = {2: (150, 155, 160), 3: (70, 130, 200), 4: (200, 150, 40), 5: (170, 70, 200)}
 
 
@@ -382,8 +381,16 @@ def main():
     for name, col, shape in [("painkiller", 0xE0E0E0, "shield"), ("stimulant", 0x40B8F0, "bolt"), ("berserk", 0xF05020, "flame"),
                              ("focus", 0xC040E0, "eye"), ("endurance", 0xE0A040, "drop"), ("immunized", 0xE8E070, "shield"),
                              ("mana_surge", 0x6A5CF0, "drop"), ("heart_tonic", 0xE74C3C, "cross"), ("barrier", 0xF4D03F, "shield"),
-                             ("xp_boost", 0x7ED957, "circle")]:
+                             ("xp_boost", 0x7ED957, "circle"),
+                             # 0.9.2(D 12-13): More Potion Effects 대신 자체 효과
+                             ("bleed_guard", 0xC2185B, "cross"), ("light_load", 0xF5B041, "bolt"), ("heavy_armor", 0x5D6D7E, "shield"),
+                             ("brute_force", 0xA04000, "flame"), ("marksman", 0xA569BD, "eye"), ("evasion", 0x5CF0A0, "drop"),
+                             ("stealth", 0x34495E, "eye"), ("climbing", 0x229954, "bolt")]:
         effect_icon(col, shape).save(os.path.join(tex, "mob_effect", name + ".png"))
+    # 0.9.2(D 12-13): 주사기 조제대 블록
+    import bench_icon
+    bench_icon.make_all(os.path.join(tex, "block"))
+    bench_assets()
     # 소리
     make_sound(os.path.join(A, "sounds", "inject.ogg"))
     w(os.path.join(A, "sounds.json"), {"inject": {"subtitle": "subtitles.syrette.inject", "sounds": ["syrette:inject"]}})
@@ -413,10 +420,53 @@ def main():
     recipes()
 
 
+def bench_assets():
+    B = "syrette:block/injector_bench_"
+    def face(t, uv=(0, 0, 16, 16)):
+        return {"texture": t, "uv": list(uv)}
+    def box(f, t, faces):
+        return {"from": f, "to": t, "faces": faces}
+    side, front, top, rack = "#side", "#front", "#top", "#rack"
+    els = [
+        # 수납장(높이 13)
+        box([0, 0, 0], [16, 13, 16], {"north": face(front, (0, 3, 16, 16)), "south": face(side, (0, 3, 16, 16)),
+                                      "east": face(side, (0, 3, 16, 16)), "west": face(side, (0, 3, 16, 16)),
+                                      "up": face(top), "down": face(side)}),
+        # 주사기 꽂이(뒤쪽)
+        box([3, 13, 10], [13, 15, 13], {d: face(rack, (0, 8, 10, 10)) for d in ("north", "south", "east", "west")} | {"up": face(rack, (0, 8, 10, 11))}),
+    ]
+    # 꽂힌 주사기 4개(빨강·파랑·노랑·하양)
+    for i in range(4):
+        x = 4 + i * 2.5
+        uv = (i * 4, 0, i * 4 + 1, 4)
+        els.append(box([x, 15, 11], [x + 1, 18, 12], {d: face(rack, uv) for d in ("north", "south", "east", "west", "up")}))
+    # 앞쪽 약병
+    els.append(box([10, 13, 3], [12, 15, 5], {d: face(rack, (0, 4, 2, 6)) for d in ("north", "south", "east", "west", "up")}))
+    w(os.path.join(A, "models", "block", "injector_bench.json"), {
+        "parent": "minecraft:block/block", "ambientocclusion": False,
+        "textures": {"particle": B + "side", "side": B + "side", "front": B + "front", "top": B + "top", "rack": B + "rack"},
+        "elements": els})
+    w(os.path.join(A, "models", "item", "injector_bench.json"), {"parent": "syrette:block/injector_bench"})
+    w(os.path.join(A, "blockstates", "injector_bench.json"), {"variants": {
+        f"facing={d}": ({"model": "syrette:block/injector_bench", "y": y} if y else {"model": "syrette:block/injector_bench"})
+        for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+    w(os.path.join(D, "syrette", "loot_table", "blocks", "injector_bench.json"), {
+        "type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "syrette:injector_bench"}],
+                                              "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    w(os.path.join(D, "minecraft", "tags", "block", "mineable", "pickaxe.json"), {"values": ["syrette:injector_bench"]})
+
+
 def rcp(name, data, mod=None):
     if mod:
         data["neoforge:conditions"] = [{"type": "neoforge:mod_loaded", "modid": mod}]
     w(os.path.join(D, "syrette", "recipe", name + ".json"), data)
+
+
+def injecting(out, base, reagents, count=1):
+    assert len(reagents) <= 3, out
+    return {"type": "syrette:injecting", "base": {"item": base},
+            "reagents": [{"item": i} if not i.startswith("#") else {"tag": i[1:]} for i in reagents],
+            "result": {"id": out, "count": count}}
 
 
 def shapeless(out, items, count=1):
@@ -457,13 +507,20 @@ def recipes():
         "conduit": ["minecraft:prismarine_crystals", "minecraft:nautilus_shell"], "dolphin": ["minecraft:cod", "minecraft:prismarine_shard"],
         "luck": ["minecraft:rabbit_foot", "minecraft:emerald"],
     }
+    # 0.9.2(D 12-13): 약 주사기는 조제대에서만 — 바탕(빈 주사기 또는 아래 단계 주사기) + 재료 3개까지
     for tid, extra in table.items():
-        rcp(tid + "_injector", shapeless(f"syrette:{tid}_injector", [S] + extra), NEEDS.get(tid))
-    rcp("strong_stimulant_injector", shapeless("syrette:strong_stimulant_injector",
-                                               ["syrette:stimulant_injector", "minecraft:blaze_powder", "minecraft:redstone"]))
-    rcp("strong_mining_injector", shapeless("syrette:strong_mining_injector", ["syrette:mining_injector", "minecraft:gold_ingot"]))
-    rcp("strong_xp_boost_injector", shapeless("syrette:strong_xp_boost_injector", ["syrette:xp_boost_injector", "minecraft:emerald"]))
-    rcp("potion_injector", {"type": "syrette:potion_injector", "category": "misc"})
+        rcp(tid + "_injector", injecting(f"syrette:{tid}_injector", S, extra), NEEDS.get(tid))
+    rcp("strong_stimulant_injector", injecting("syrette:strong_stimulant_injector", "syrette:stimulant_injector",
+                                               ["minecraft:blaze_powder", "minecraft:redstone"]))
+    rcp("strong_mining_injector", injecting("syrette:strong_mining_injector", "syrette:mining_injector", ["minecraft:gold_ingot"]))
+    rcp("strong_xp_boost_injector", injecting("syrette:strong_xp_boost_injector", "syrette:xp_boost_injector", ["minecraft:emerald"]))
+    rcp("potion_injector", {"type": "syrette:potion_injecting"})
+    # 조제대 자체(보통 작업대, 임시)
+    rcp("injector_bench", {"type": "minecraft:crafting_shaped", "category": "misc",
+                           "pattern": ["GSG", "ICI", "I I"],
+                           "key": {"G": {"item": "minecraft:glass_pane"}, "S": {"item": S}, "I": {"item": "minecraft:iron_ingot"},
+                                   "C": {"item": "minecraft:crafting_table"}},
+                           "result": {"id": "syrette:injector_bench", "count": 1}})
     rcp("injector_case", {"type": "minecraft:crafting_shaped", "category": "equipment",
                           "pattern": ["LIL", "LSL", "LLL"],
                           "key": {"L": {"item": "minecraft:leather"}, "I": {"item": "minecraft:iron_ingot"}, "S": {"item": S}},

@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "syrette:xp_boost_injector"
-    },
+  "type": "syrette:injecting",
+  "base": {
+    "item": "syrette:xp_boost_injector"
+  },
+  "reagents": [
     {
       "item": "minecraft:emerald"
     }
