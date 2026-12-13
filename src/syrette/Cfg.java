@@ -27,6 +27,7 @@ public final class Cfg {
         DEF.put("focus_recoil_reduction", "0.25");
         DEF.put("advanced_stimulant_reload_bonus", "0.25");
         DEF.put("endurance_thirst", "true");
+        DEF.put("evasion_chance", "0.15"); // 0.9.2(D 12-13): 4%는 체감이 안 됨 → 15% (5단계에서 다시)
         // D 12-06: 정식 주사기로 통합한 것과 겹치는 포션은 포션 주사기로 못 만듦
         DEF.put("potion_injector_allowed_mods", "minecraft"); // D 12-06: 포션 주사기는 바닐라 포션만
         DEF.put("potion_injector_blocked_effects", "minecraft:haste,minecraft:resistance,minecraft:absorption,minecraft:dolphins_grace,minecraft:conduit_power,minecraft:luck");

@@ -114,7 +114,7 @@
   "tooltip.syrette.fx.regen2": "%s: Regeneration II (1 health every 1.25 s)",
   "tooltip.syrette.fx.bleed_immunity": "%s: immune to bleeding (any mod's bleeding effect), clears current bleeding",
   "tooltip.syrette.fx.armor_flat": "Armor %s, armor toughness %s",
-  "tooltip.syrette.fx.climbing": "%s: walk into a wall to climb it, sneak to hold on",
+  "tooltip.syrette.fx.climbing": "%s: hold jump against a wall to climb, sneak to hold on",
   "tooltip.syrette.fx.warming": "%s: in the cold, body temperature is pulled %s%% toward comfortable (Warmth %s)",
   "tooltip.syrette.fx.cooling": "%s: in the heat, body temperature is pulled %s%% toward comfortable (Frigidness %s)",
   "tooltip.syrette.fx.heal_received": "%s: healing received %s%%",
@@ -175,5 +175,12 @@
   "effect.syrette.stealth": "Stealth",
   "effect.syrette.climbing": "Climbing",
   "block.syrette.injector_bench": "Injector Bench",
-  "container.syrette.injector_bench": "Injector Bench"
+  "container.syrette.injector_bench": "Injector Bench",
+  "gui.syrette.bench.tab_craft": "Craft",
+  "gui.syrette.bench.tab_potion": "Potions",
+  "gui.syrette.bench.make": "Make (%s)",
+  "gui.syrette.bench.potion_hint": "Empty syringes + potions in your inventory",
+  "message.syrette.potions_made": "Made %s potion injectors",
+  "message.syrette.potions_none": "Needs empty syringes and usable potions",
+  "message.syrette.evaded": "Evaded!"
 }

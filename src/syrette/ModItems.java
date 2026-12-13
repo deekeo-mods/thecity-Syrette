@@ -24,7 +24,7 @@ public final class ModItems {
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, Syrette.ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Syrette.ID);
 
-    public static final DeferredItem<Item> EMPTY_SYRINGE = ITEMS.register("empty_syringe", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> EMPTY_SYRINGE = ITEMS.register("empty_syringe", () -> new Item(new Item.Properties().stacksTo(64))); // 0.9.2(D 12-13): 64개
     public static final Map<InjectorType, DeferredItem<InjectorItem>> INJECTORS = new EnumMap<>(InjectorType.class);
     static {
         for (InjectorType t : InjectorType.values())

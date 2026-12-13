@@ -114,7 +114,7 @@
   "tooltip.syrette.fx.regen2": "%s 동안 재생 II (1.25초마다 체력 +1)",
   "tooltip.syrette.fx.bleed_immunity": "%s 동안 출혈 면역(어느 모드의 출혈이든), 걸려 있던 출혈도 지움",
   "tooltip.syrette.fx.armor_flat": "방어력 %s, 방어 강도 %s",
-  "tooltip.syrette.fx.climbing": "%s 동안 벽으로 걸어가면 올라감, 웅크리면 붙어 있음",
+  "tooltip.syrette.fx.climbing": "%s 동안 벽에 붙어 점프 키를 누르면 올라감, 웅크리면 붙어 있음",
   "tooltip.syrette.fx.warming": "%s 동안 추운 곳에서 체온이 편한 온도 쪽으로 %s%% 당겨짐 (따뜻함 %s)",
   "tooltip.syrette.fx.cooling": "%s 동안 더운 곳에서 체온이 편한 온도 쪽으로 %s%% 당겨짐 (시원함 %s)",
   "tooltip.syrette.fx.heal_received": "%s 동안 받는 회복량 %s%%",
@@ -175,5 +175,12 @@
   "effect.syrette.stealth": "은신",
   "effect.syrette.climbing": "등반",
   "block.syrette.injector_bench": "주사기 조제대",
-  "container.syrette.injector_bench": "주사기 조제대"
+  "container.syrette.injector_bench": "주사기 조제대",
+  "gui.syrette.bench.tab_craft": "조제",
+  "gui.syrette.bench.tab_potion": "포션",
+  "gui.syrette.bench.make": "만들기 (%s개)",
+  "gui.syrette.bench.potion_hint": "인벤토리의 빈 주사기 + 포션 → 포션 주사기",
+  "message.syrette.potions_made": "포션 주사기 %s개 만듦",
+  "message.syrette.potions_none": "빈 주사기와 쓸 수 있는 포션이 필요합니다",
+  "message.syrette.evaded": "회피!"
 }

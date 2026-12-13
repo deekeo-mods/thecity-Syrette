@@ -387,6 +387,9 @@ def main():
                              ("brute_force", 0xA04000, "flame"), ("marksman", 0xA569BD, "eye"), ("evasion", 0x5CF0A0, "drop"),
                              ("stealth", 0x34495E, "eye"), ("climbing", 0x229954, "bolt")]:
         effect_icon(col, shape).save(os.path.join(tex, "mob_effect", name + ".png"))
+    # 0.9.2(D 12-13): 버프 아이콘은 주사기 아이콘을 줄인 것으로 덮어씀(위 도형 아이콘은 예전 방식)
+    import effect_from_injector
+    effect_from_injector.make_all(TYPES)
     # 0.9.2(D 12-13): 주사기 조제대 블록
     import bench_icon
     bench_icon.make_all(os.path.join(tex, "block"))

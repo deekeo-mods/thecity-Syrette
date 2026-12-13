@@ -64,7 +64,7 @@ public final class InjectorInfo {
             case RESISTANCE -> l.add(fx("resistance", time(InjectorType.RESISTANCE_T), "II", "-40"));
             case XP_BOOST -> l.add(fx("xp_boost", time(InjectorType.XP_T), "+" + n(Effects.XP_BONUS * 100)));
             case STRONG_XP_BOOST -> l.add(fx("xp_boost", time(InjectorType.XP_T), "+" + n(Effects.XP_BONUS * 200)));
-            case EVASION -> l.add(fx("evasion", time(t.externalTicks), n(Effects.EVASION_CHANCE * 100)));
+            case EVASION -> l.add(fx("evasion", time(t.externalTicks), n(Effects.evasionChance() * 100)));
             case CALMING -> l.add(fx("calming", time(t.externalTicks)));
             case STEALTH -> l.add(fx("stealth", time(t.externalTicks)));
             case BRUTE_FORCE -> l.add(fx("melee_dmg", time(t.externalTicks), "+" + n(Effects.BRUTE_BONUS * 100)));

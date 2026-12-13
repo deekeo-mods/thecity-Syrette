@@ -93,10 +93,13 @@ public final class Effects {
         }
         // 0.9.2: 회피 — 빈사·공허 같은 피할 수 없는 피해는 그대로
         if (t.hasEffect(ModEffects.EVASION) && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
-                && t.getRandom().nextFloat() < EVASION_CHANCE) {
+                && t.getRandom().nextFloat() < evasionChance()) {
             e.setCanceled(true);
-            t.level().playSound(null, t.getX(), t.getY(), t.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_NODAMAGE,
-                    net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.4f);
+            t.level().playSound(null, t.getX(), t.getY(), t.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.6f);
+            if (t.level() instanceof net.minecraft.server.level.ServerLevel sl)
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, t.getX(), t.getY() + 1, t.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
+            if (t instanceof ServerPlayer sp) sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.syrette.evaded"), true);
             Log.debug("회피 " + t.getName().getString() + " " + before);
             return;
         }
@@ -112,8 +115,11 @@ public final class Effects {
     // ---- 0.9.2(D 12-13): More Potion Effects 대신 자체 효과 (숫자는 임시, 5단계)
     public static final float BRUTE_BONUS = 0.25f;     // 괴력: 근접 +25%
     public static final float MARKSMAN_BONUS = 0.25f;  // 조준: 투사체 +25%
-    public static final float EVASION_CHANCE = 0.04f;  // 회피: 4%
     public static final double CLIMB_SPEED = 0.2;      // 등반: 사다리와 같은 속도
+    /** 회피 확률(설정 evasion_chance, 기본 0.15) */
+    public static float evasionChance() { return (float) Math.max(0, Math.min(1, Cfg.num("evasion_chance"))); }
+    /** 클라이언트가 채움: 이 플레이어가 지금 점프 키를 누르고 있나(내 화면 플레이어만) */
+    public static java.util.function.Predicate<Player> jumpHeld = p -> false;
 
     /** 은신: 나를 목표로 잡으려 할 때, 그 몹을 내가 먼저 때린 게 아니면 막음 */
     private static void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent e) {
@@ -134,12 +140,15 @@ public final class Effects {
         }
     }
 
-    /** 등반: 벽에 부딪힌 채로 있으면 올라감, 웅크리면 그 자리에 붙어 있음. 움직임은 클라이언트가 정하므로 양쪽에서 부름 */
+    /** 등반(0.9.2 D 12-13): 벽에 붙어서 점프 키를 누르고 있을 때만 올라감, 웅크리면 그 자리에 붙어 있음.
+     *  플레이어 움직임은 클라이언트가 정하므로 움직임은 클라이언트에서만, 서버는 떨어짐 거리만 지움 */
     private static void climb(Player p) {
         if (!p.hasEffect(ModEffects.CLIMBING) || !p.horizontalCollision || p.getAbilities().flying || p.isSpectator()) return;
+        if (!p.level().isClientSide()) { if (p.getDeltaMovement().y > -0.1 || p.isShiftKeyDown()) p.resetFallDistance(); return; }
         net.minecraft.world.phys.Vec3 v = p.getDeltaMovement();
-        double y = p.isShiftKeyDown() ? Math.max(v.y, 0) : Math.max(v.y, CLIMB_SPEED);
-        p.setDeltaMovement(v.x, y, v.z);
+        if (jumpHeld.test(p)) p.setDeltaMovement(v.x, Math.max(v.y, CLIMB_SPEED), v.z);
+        else if (p.isShiftKeyDown()) p.setDeltaMovement(v.x, Math.max(v.y, 0), v.z);
+        else return;
         p.resetFallDistance();
     }
 

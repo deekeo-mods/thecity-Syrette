@@ -35,6 +35,9 @@ public class BenchMenu extends AbstractContainerMenu {
     };
     private final ResultContainer out = new ResultContainer();
     private RecipeHolder<Recipe<InjectingInput>> current;
+    /** 0.9.2(D 12-13): 0 = 조제 탭(칸), 1 = 포션 탭(버튼 하나로 인벤토리의 빈 주사기 + 포션을 전부 포션 주사기로) */
+    public int tab = 0;
+    public static final int BTN_TAB_CRAFT = 0, BTN_TAB_POTION = 1, BTN_MAKE_POTIONS = 2;
     private long lastMsg = -1000;
 
     public BenchMenu(int id, Inventory inv) { this(id, inv, ContainerLevelAccess.NULL); }
@@ -43,9 +46,10 @@ public class BenchMenu extends AbstractContainerMenu {
         super(Bench.MENU.get(), id);
         this.access = access;
         this.player = inv.player;
-        addSlot(new Slot(in, 0, BASE_X, ROW_Y));
-        for (int i = 0; i < 3; i++) addSlot(new Slot(in, 1 + i, REAGENT_X + i * 18, ROW_Y));
+        addSlot(new Slot(in, 0, BASE_X, ROW_Y) { @Override public boolean isActive() { return tab == 0; } });
+        for (int i = 0; i < 3; i++) addSlot(new Slot(in, 1 + i, REAGENT_X + i * 18, ROW_Y) { @Override public boolean isActive() { return tab == 0; } });
         addSlot(new Slot(out, 0, RESULT_X, ROW_Y) {
+            @Override public boolean isActive() { return tab == 0; }
             @Override public boolean mayPlace(ItemStack s) { return false; }
             @Override public void onTake(Player p, ItemStack s) { take(p, s); super.onTake(p, s); }
         });
@@ -127,6 +131,66 @@ public class BenchMenu extends AbstractContainerMenu {
         if (index == 4) p.drop(st, false);
         return copy;
     }
+
+    // ---- 0.9.2 포션 탭
+    /** 포션 주사기로 바꿀 수 있는 병인가(마시는 포션 + 허용 포션) */
+    public static boolean convertible(ItemStack s) {
+        return s.is(net.minecraft.world.item.Items.POTION)
+                && syrette.PotionInjectorItem.allowed(s.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS));
+    }
+
+    /** 인벤토리 기준 [빈 주사기 수, 바꿀 수 있는 포션 수] (화면 표시용, 양쪽에서 씀) */
+    public static int[] potionCounts(Inventory inv) {
+        int syr = 0, pot = 0;
+        for (ItemStack s : inv.items) {
+            if (s.is(ModItems.EMPTY_SYRINGE.get())) syr += s.getCount();
+            else if (convertible(s)) pot += s.getCount();
+        }
+        return new int[]{syr, pot};
+    }
+
+    @Override
+    public boolean clickMenuButton(Player p, int id) {
+        if (id == BTN_TAB_CRAFT || id == BTN_TAB_POTION) { tab = id; return true; }
+        if (id == BTN_MAKE_POTIONS && p instanceof ServerPlayer sp) { makePotions(sp); return true; }
+        return false;
+    }
+
+    /** 인벤토리의 빈 주사기 + 포션을 될 만큼 전부 포션 주사기로. 빈 병은 돌려줌(자리가 없으면 바닥에) */
+    private void makePotions(ServerPlayer p) {
+        ItemStack sample = new ItemStack(ModItems.POTION_INJECTOR.get());
+        int need = Unlock.need(sample);
+        if (need > 0 && Unlock.rankOf(p) < need) {
+            p.displayClientMessage(Component.translatable("message.syrette.locked", sample.getHoverName(), need), true);
+            return;
+        }
+        Inventory inv = p.getInventory();
+        int made = 0;
+        outer:
+        for (int i = 0; i < inv.items.size(); i++) {
+            ItemStack pot = inv.items.get(i);
+            while (!pot.isEmpty() && convertible(pot)) {
+                int syr = -1;
+                for (int j = 0; j < inv.items.size(); j++) if (inv.items.get(j).is(ModItems.EMPTY_SYRINGE.get())) { syr = j; break; }
+                if (syr < 0) break outer;
+                inv.items.get(syr).shrink(1);
+                ItemStack out = new ItemStack(ModItems.POTION_INJECTOR.get());
+                out.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, pot.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS));
+                pot.shrink(1);
+                give(p, out);
+                give(p, new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+                made++;
+            }
+        }
+        if (made > 0) {
+            p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.BOTTLE_EMPTY, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.2f);
+            p.displayClientMessage(Component.translatable("message.syrette.potions_made", made), true);
+        } else p.displayClientMessage(Component.translatable("message.syrette.potions_none"), true);
+        inv.setChanged();
+        broadcastChanges();
+    }
+
+    private static void give(Player p, ItemStack s) { if (!p.getInventory().add(s)) p.drop(s, false); }
 
     @Override
     public boolean canTakeItemForPickAll(ItemStack s, Slot slot) { return slot.container != out && super.canTakeItemForPickAll(s, slot); }

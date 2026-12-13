@@ -73,6 +73,8 @@ public final class ClientSetup {
             e.register(CaseMenu.TYPE.get(), CaseScreen::new);
             e.register(syrette.bench.Bench.MENU.get(), BenchScreen::new); // 0.9.2 조제대
         });
+        syrette.Effects.jumpHeld = p -> p == net.minecraft.client.Minecraft.getInstance().player
+                && net.minecraft.client.Minecraft.getInstance().options.keyJump.isDown(); // 0.9.2 등반
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre.class, ClientSetup::swapPenIn);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post.class, ClientSetup::swapPenOut);
