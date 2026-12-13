@@ -115,8 +115,8 @@
   "tooltip.syrette.fx.bleed_immunity": "%s 동안 출혈 면역(어느 모드의 출혈이든), 걸려 있던 출혈도 지움",
   "tooltip.syrette.fx.armor_flat": "방어력 %s, 방어 강도 %s",
   "tooltip.syrette.fx.climbing": "%s 동안 벽에 붙어 점프 키를 누르면 올라감, 웅크리면 붙어 있음",
-  "tooltip.syrette.fx.warming": "%s 동안 추운 곳에서 체온이 편한 온도 쪽으로 %s%% 당겨짐 (따뜻함 %s)",
-  "tooltip.syrette.fx.cooling": "%s 동안 더운 곳에서 체온이 편한 온도 쪽으로 %s%% 당겨짐 (시원함 %s)",
+  "tooltip.syrette.fx.warming": "%s 동안 추위를 안 느낌(바깥 온도가 쾌적보다 안 내려감)",
+  "tooltip.syrette.fx.cooling": "%s 동안 더위를 안 느낌(바깥 온도가 쾌적보다 안 올라감)",
   "tooltip.syrette.fx.heal_received": "%s 동안 받는 회복량 %s%%",
   "tooltip.syrette.fx.asylum": "%s 동안 %s초마다 노란 하트(흡수)를 %s칸까지 다시 채움",
   "tooltip.syrette.fx.evasion": "%s 동안 공격을 %s%% 확률로 피함",
@@ -182,7 +182,6 @@
   "message.syrette.potions_none": "빈 주사기와 쓸 수 있는 포션이 필요합니다",
   "message.syrette.evaded": "회피!",
   "gui.syrette.bench.make_one": "제작",
-  "gui.syrette.bench.make_tip": "클릭 = 1개 / 시프트 + 클릭 = 될 만큼 전부",
   "gui.syrette.bench.tab_craft_tip": "조제: 주사기 + 재료 3개까지",
   "gui.syrette.bench.tab_potion_tip": "주사기: 빈 주사기 + 포션 → 포션 주사기"
 }

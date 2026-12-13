@@ -23,15 +23,9 @@ public class CaseScreen extends AbstractContainerScreen<CaseMenu> {
         int x = (width - imageWidth) / 2, y = (height - imageHeight) / 2;
         // 바닐라 창 모양: 밝은 회색 판 + 둥근 듯한 테두리(흰 위·왼쪽, 짙은 아래·오른쪽, 검은 바깥 선)
         int w = imageWidth, h = imageHeight;
-        g.fill(x + 1, y, x + w - 1, y + h, 0xFF000000);
-        g.fill(x, y + 1, x + w, y + h - 1, 0xFF000000);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFC6C6C6);
-        g.fill(x + 1, y + 1, x + w - 2, y + 3, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, x + 3, y + h - 2, 0xFFFFFFFF);
-        g.fill(x + 2, y + h - 3, x + w - 1, y + h - 1, 0xFF555555);
-        g.fill(x + w - 3, y + 2, x + w - 1, y + h - 1, 0xFF555555);
+        Ui.panel(g, x, y, w, h, 8); // 0.9.2(D 12-13): 둥근 창
         // 칸 테두리(케이스 칸 + 플레이어 인벤토리)
-        for (var s : menu.slots) slot(g, x + s.x - 1, y + s.y - 1);
+        for (var s : menu.slots) Ui.slot(g, x + s.x - 1, y + s.y - 1, 18);
         // 가운데 케이스 그림
         net.minecraft.world.item.ItemStack c = this.minecraft != null && this.minecraft.player != null
                 ? this.minecraft.player.getItemInHand(menu.hand()) : net.minecraft.world.item.ItemStack.EMPTY;

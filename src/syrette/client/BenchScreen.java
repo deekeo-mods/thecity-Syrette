@@ -59,19 +59,17 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
         // 뒤에 있는 탭(안 고른 것)을 먼저, 창, 고른 탭을 창 위에
-        for (int t = 0; t < 2; t++) if (t != menu.tab) tab(g, t, false, mx, my);
-        g.fill(x + 1, y, x + w - 1, y + h, 0xFF000000);
-        g.fill(x, y + 1, x + w, y + h - 1, 0xFF000000);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFC6C6C6);
-        g.fill(x + 1, y + 1, x + w - 2, y + 3, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, x + 3, y + h - 2, 0xFFFFFFFF);
-        g.fill(x + 2, y + h - 3, x + w - 1, y + h - 1, 0xFF555555);
-        g.fill(x + w - 3, y + 2, x + w - 1, y + h - 1, 0xFF555555);
-        tab(g, menu.tab, true, mx, my);
+        for (int t = 0; t < 2; t++) tab(g, t, t == menu.tab, mx, my);
+        Ui.panel(g, x, y, w, h, 8);
+        // 고른 탭과 창을 이음(창의 위 테두리를 탭 안쪽 색으로 덮음)
+        int tx = tabX(menu.tab);
+        g.fill(tx + 1, y, tx + 3, y + 3, 0xFFFFFFFF);
+        g.fill(tx + 3, y, tx + TAB_W - 2, y + 4, 0xFFC6C6C6);
+        g.fill(tx + TAB_W - 2, y, tx + TAB_W - 1, y + 3, 0xFFFFFFFF);
         for (int i = 0; i < menu.slots.size(); i++) {
             var s = menu.slots.get(i);
             if (!s.isActive()) continue;
-            if (i == 4) bigSlot(g, x + s.x - 5, y + s.y - 5); else slot(g, x + s.x - 1, y + s.y - 1);
+            if (i == 4) Ui.slot(g, x + s.x - 5, y + s.y - 5, 26); else Ui.slot(g, x + s.x - 1, y + s.y - 1, 18);
         }
         if (menu.tab == 1) { potionList(g, mx, my); return; }
         int cy = y + BenchMenu.ROW_Y + 8;
@@ -91,34 +89,31 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 
     private int tabX(int t) { return leftPos + 4 + t * (TAB_W + 2); }
 
-    /** 책갈피 탭: 고른 탭은 창과 이어져 보이게 아래 테두리를 지움 */
+    /** 책갈피 탭(둥근 위 모서리): 고른 탭은 창과 이어져 보이게 아래를 창 색으로 덮음 */
     private void tab(GuiGraphics g, int t, boolean sel, int mx, int my) {
-        int x = tabX(t), y = topPos - TAB_H + (sel ? 0 : 3), w = TAB_W, h = TAB_H + (sel ? 3 : 0);
-        int fillc = sel ? 0xFFC6C6C6 : (in(mx, my, x, y, w, TAB_H - 3) ? 0xFFB4B4B4 : 0xFFA0A0A0);
-        g.fill(x + 1, y, x + w - 1, y + h, 0xFF000000);
-        g.fill(x, y + 1, x + w, y + h, 0xFF000000);
-        g.fill(x + 1, y + 1, x + w - 1, y + h, fillc);
-        g.fill(x + 1, y + 1, x + w - 2, y + 3, sel ? 0xFFFFFFFF : 0xFFC0C0C0);
-        g.fill(x + 1, y + 1, x + 3, y + h, sel ? 0xFFFFFFFF : 0xFFC0C0C0);
-        if (sel) g.fill(x + 3, y + h - 2, x + w - 3, y + h + 1, 0xFFC6C6C6);
+        int x = tabX(t), y = topPos - TAB_H + (sel ? 0 : 3), w = TAB_W, h = TAB_H + 8;
+        boolean hover = !sel && in(mx, my, x, y, w, TAB_H - 3);
+        Ui.round(g, x, y, w, h, 7, 0xFF000000);
+        Ui.round(g, x + 1, y + 1, w - 2, h - 2, 6, sel ? 0xFFFFFFFF : 0xFFBDBDBD);
+        Ui.round(g, x + 3, y + 3, w - 5, h - 4, 5, sel ? 0xFFC6C6C6 : hover ? 0xFFB4B4B4 : 0xFFA0A0A0);
         ItemStack icon = t == 0 ? new ItemStack(Bench.BENCH_ITEM.get()) : new ItemStack(ModItems.POTION_INJECTOR.get());
         if (t == 1) icon.set(DataComponents.POTION_CONTENTS, new PotionContents(net.minecraft.world.item.alchemy.Potions.SWIFTNESS));
-        g.renderItem(icon, x + 4, y + 3);
+        g.renderItem(icon, x + 5, y + 4);
         Component label = Component.translatable(t == 0 ? "gui.syrette.bench.tab_craft" : "gui.syrette.bench.tab_potion");
-        g.drawString(font, label, x + 22, y + 7, 0xFF404040, false);
+        g.drawString(font, label, x + 23, y + 8, 0xFF404040, false);
     }
 
     private void potionList(GuiGraphics g, int mx, int my) {
         int x = leftPos + LIST_X, y = topPos + LIST_Y;
         Inventory inv = minecraft.player.getInventory();
         int syr = BenchMenu.count(inv, s -> s.is(ModItems.EMPTY_SYRINGE.get()));
-        g.fill(x - 1, y - 1, x + LIST_W + 1, y + ROWS * ROW_H + 1, 0xFF373737);
-        g.fill(x, y, x + LIST_W, y + ROWS * ROW_H, 0xFF8B8B8B);
+        Ui.round(g, x - 1, y - 1, LIST_W + 2, ROWS * ROW_H + 2, 5, 0xFF373737);
+        Ui.round(g, x, y, LIST_W, ROWS * ROW_H, 4, 0xFF8B8B8B);
         g.enableScissor(x, y, x + LIST_W, y + ROWS * ROW_H);
         for (int r = 0; r < ROWS && r + scroll < potions.size(); r++) {
             Holder<Potion> h = potions.get(r + scroll);
             int ry = y + r * ROW_H;
-            g.fill(x, ry, x + LIST_W - 6, ry + ROW_H - 1, (r + scroll) % 2 == 0 ? 0xFF9A9A9A : 0xFF929292);
+            Ui.round(g, x + 1, ry + 1, LIST_W - 9, ROW_H - 2, 5, (r + scroll) % 2 == 0 ? 0xFF9C9C9C : 0xFF939393);
             int have = BenchMenu.count(inv, s -> BenchMenu.isPotion(s, h));
             ItemStack syrSt = new ItemStack(ModItems.EMPTY_SYRINGE.get());
             ItemStack pot = PotionContents.createItemStack(Items.POTION, h);
@@ -135,19 +130,16 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             boolean ok = syr > 0 && have > 0;
             int bx = x + LIST_W - 6 - BTN_W - 4, by = ry + 2;
             boolean hover = ok && in(mx, my, bx, by, BTN_W, BTN_H);
-            g.fill(bx, by, bx + BTN_W, by + BTN_H, 0xFF000000);
-            g.fill(bx + 1, by + 1, bx + BTN_W - 1, by + BTN_H - 1, !ok ? 0xFF6E6E6E : hover ? 0xFF7FA0D0 : 0xFF707070);
-            g.fill(bx + 1, by + 1, bx + BTN_W - 1, by + 2, ok ? 0xFFAAAAAA : 0xFF7E7E7E);
+            Ui.button(g, bx, by, BTN_W, BTN_H, ok, hover);
             g.drawCenteredString(font, Component.translatable("gui.syrette.bench.make_one"), bx + BTN_W / 2, by + 4, ok ? 0xFFFFFFFF : 0xFFA0A0A0);
         }
         g.disableScissor();
         // 스크롤 막대
         int bx = x + LIST_W - 5, bh = ROWS * ROW_H;
-        g.fill(bx, y, bx + 5, y + bh, 0xFF555555);
+        Ui.round(g, bx, y, 5, bh, 2, 0xFF555555);
         int knobH = Math.max(8, bh * ROWS / Math.max(ROWS, potions.size()));
         int knobY = maxScroll() == 0 ? 0 : (bh - knobH) * scroll / maxScroll();
-        g.fill(bx, y + knobY, bx + 5, y + knobY + knobH, 0xFFE0E0E0);
-        g.fill(bx + 4, y + knobY, bx + 5, y + knobY + knobH, 0xFF9A9A9A);
+        Ui.round(g, bx, y + knobY, 5, knobH, 2, 0xFFE0E0E0);
     }
 
     private static void plus(GuiGraphics g, int cx, int cy) {
@@ -161,22 +153,6 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     }
 
     private static boolean in(double mx, double my, int x, int y, int w, int h) { return mx >= x && mx < x + w && my >= y && my < y + h; }
-
-    private static void slot(GuiGraphics g, int x, int y) {
-        g.fill(x, y, x + 18, y + 18, 0xFF8B8B8B);
-        g.fill(x, y, x + 17, y + 1, 0xFF373737);
-        g.fill(x, y, x + 1, y + 17, 0xFF373737);
-        g.fill(x + 1, y + 17, x + 18, y + 18, 0xFFFFFFFF);
-        g.fill(x + 17, y + 1, x + 18, y + 18, 0xFFFFFFFF);
-    }
-
-    private static void bigSlot(GuiGraphics g, int x, int y) {
-        g.fill(x, y, x + 26, y + 26, 0xFF8B8B8B);
-        g.fill(x, y, x + 25, y + 1, 0xFF373737);
-        g.fill(x, y, x + 1, y + 25, 0xFF373737);
-        g.fill(x + 1, y + 25, x + 26, y + 26, 0xFFFFFFFF);
-        g.fill(x + 25, y + 1, x + 26, y + 26, 0xFFFFFFFF);
-    }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
@@ -210,8 +186,6 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             show.set(DataComponents.POTION_CONTENTS, new PotionContents(h));
         }
         if (!show.isEmpty()) g.renderTooltip(font, show, mx, my);
-        else if (in(mx, my, x + LIST_W - 6 - BTN_W - 4, iy, BTN_W, BTN_H))
-            g.renderTooltip(font, Component.translatable("gui.syrette.bench.make_tip"), mx, my);
     }
 
     // ---------------- 마우스

@@ -115,8 +115,8 @@
   "tooltip.syrette.fx.bleed_immunity": "%s: immune to bleeding (any mod's bleeding effect), clears current bleeding",
   "tooltip.syrette.fx.armor_flat": "Armor %s, armor toughness %s",
   "tooltip.syrette.fx.climbing": "%s: hold jump against a wall to climb, sneak to hold on",
-  "tooltip.syrette.fx.warming": "%s: in the cold, body temperature is pulled %s%% toward comfortable (Warmth %s)",
-  "tooltip.syrette.fx.cooling": "%s: in the heat, body temperature is pulled %s%% toward comfortable (Frigidness %s)",
+  "tooltip.syrette.fx.warming": "%s: you don't feel the cold (outside temperature never drops below comfortable)",
+  "tooltip.syrette.fx.cooling": "%s: you don't feel the heat (outside temperature never rises above comfortable)",
   "tooltip.syrette.fx.heal_received": "%s: healing received %s%%",
   "tooltip.syrette.fx.asylum": "%s: every %s s, refills yellow hearts up to %s hearts",
   "tooltip.syrette.fx.evasion": "%s: %s%% chance to dodge an attack",
@@ -182,7 +182,6 @@
   "message.syrette.potions_none": "Needs empty syringes and usable potions",
   "message.syrette.evaded": "Evaded!",
   "gui.syrette.bench.make_one": "Make",
-  "gui.syrette.bench.make_tip": "Click = 1 / Shift + click = as many as you can",
   "gui.syrette.bench.tab_craft_tip": "Craft: syringe + up to 3 ingredients",
   "gui.syrette.bench.tab_potion_tip": "Syringe: empty syringe + potion → potion injector"
 }
