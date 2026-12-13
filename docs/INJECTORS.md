@@ -1,12 +1,12 @@
-# Syrette injectors (0.9.1)
+# Syrette injectors (0.9.2)
 
-All 34 injectors and what they do. Numbers are from the game's tooltips. **Beta: numbers and recipes may still change.**
+All 32 injectors are made at the **Injector Bench** (syringe + up to 3 ingredients). All 32 injectors and what they do. Numbers are from the game's tooltips. **Beta: numbers and recipes may still change.**
 
 **Needs** = the injector only turns on when that mod is installed. Without it the injector is hidden from the creative tab and JEI, has no recipe, and cannot be used. "—" = works with Syrette alone.
 
 Use time: tier 2 = 0.8 s, tier 3 = 1 s, tier 4 = 1.2 s, tier 5 = 1.4 s (First Aid = 0.3 s).
 
-[한국어는 아래에 있어요](#syrette-주사기-091)
+[한국어는 아래에 있어요](#syrette-주사기-092)
 
 ## Tier 2
 | Injector | Effect | Needs |
@@ -18,11 +18,9 @@ Use time: tier 2 = 0.8 s, tier 3 = 1 s, tier 4 = 1.2 s, tier 5 = 1.4 s (First Ai
 | Mining | 8 min: Haste I (faster mining) | — |
 | Dolphin | 8 min: Dolphin's Grace (faster swimming) | — |
 | Vaccine | 5 min: immune to The Hordes infection | The Hordes |
-| Hemostatic | 3 min: bleeding is 1 level weaker (level I bleeding is fully blocked) | More Potion Effects |
-| Light Load | 3 min: movement speed +20% / armor −2, armor toughness −2 | More Potion Effects |
-| Climbing | 2 min: climb walls like a spider | More Potion Effects |
-| Warming | 5 min: in the cold, body temperature is pulled toward comfortable (Warmth X); a cold body warms back 25% of the way to normal every second | Cold Sweat |
-| Cooling | 5 min: in the heat, body temperature is pulled toward comfortable (Frigidness X); a hot body cools back 25% of the way to normal every second | Cold Sweat |
+| Hemostatic | 3 min: immune to bleeding (any mod's bleeding effect), clears current bleeding | — |
+| Light Load | 3 min: movement speed +20% / armor −2, armor toughness −2 | — |
+| Climbing | 2 min: hold jump against a wall to climb, sneak to hold on | — |
 
 With **Thirst Was Reclaimed**, Endurance and Satiety also stop thirst for 3 min.
 
@@ -39,11 +37,11 @@ With **Thirst Was Reclaimed**, Endurance and Satiety also stop thirst for 3 min.
 | Conduit | 8 min: Conduit Power (water breathing, vision, mining) | — |
 | Luck | 8 min: Luck (better chest and fishing loot) | — |
 | Mana | 20 s: mana regeneration +300% | Iron's Spells 'n Spellbooks |
-| Evasion | 1 min 30 s: 4% chance to dodge an attack | More Potion Effects |
-| Calming | 3 min: no screen shake, immune to fear | More Potion Effects |
-| Stealth | 1 min: mobs ignore you until you attack them | More Potion Effects |
-| Brute Force | 3 min: melee damage +25% | More Potion Effects |
-| Marksman | 3 min: projectile damage (bullets, arrows) +25% | More Potion Effects |
+| Evasion | 1 min 30 s: 15% chance to dodge an attack | — |
+| Calming | Frayed's tension reliever: tension drops sharply and rises slowly for 3 min | Frayed |
+| Stealth | 1 min: mobs ignore you until you attack them | — |
+| Brute Force | 3 min: melee damage +25% | — |
+| Marksman | 3 min: projectile damage (bullets, arrows) +25% | — |
 
 ## Tier 4
 | Injector | Effect | Needs |
@@ -54,7 +52,7 @@ With **Thirst Was Reclaimed**, Endurance and Satiety also stop thirst for 3 min.
 | Focus | 30 s: projectile damage +20%, gun recoil −25%* / view zooms in 15% | — (*recoil needs TaCZ + Gunsmith Lib) |
 | Resistance | 5 min: Resistance II (damage taken −40%) | — |
 | Advanced XP Boost | 8 min: experience gained +100% | — |
-| Heavy Armor | 3 min: armor +3, armor toughness +3 / movement speed −20% | More Potion Effects |
+| Heavy Armor | 3 min: armor +3, armor toughness +3 / movement speed −20% | — |
 
 ## Tier 5
 | Injector | Effect | Needs |
@@ -62,17 +60,17 @@ With **Thirst Was Reclaimed**, Endurance and Satiety also stop thirst for 3 min.
 | Regeneration | Heals 8 health now (4 hearts), then 1 min Regeneration II | — |
 
 ## Potion injectors
-Empty syringe + a beneficial **vanilla** potion = an injector with the same effects and duration (the bottle is returned). Potions whose effect already has its own injector (Haste, Resistance, Absorption, Dolphin's Grace, Conduit Power, Luck) and harmful potions are not used. Config: `potion_injector_allowed_mods`, `potion_injector_blocked_effects`.
+At the bench (Syringe tab, or the Craft tab): empty syringe + a beneficial **vanilla** potion = an injector with the same effects and duration (the bottle is returned). Potions whose effect already has its own injector (Haste, Resistance, Absorption, Dolphin's Grace, Conduit Power, Luck) and harmful potions are not used. Config: `potion_injector_allowed_mods`, `potion_injector_blocked_effects`.
 
-Evasion, Brute Force and Marksman numbers come from More Potion Effects' own config, so they change if you change that config.
+Evasion chance: config `evasion_chance` (default 0.15).
 
 Bug reports and ideas are always welcome.
 
 ---
 
-# Syrette 주사기 (0.9.1)
+# Syrette 주사기 (0.9.2)
 
-주사기 34종과 효과. 숫자는 게임 설명칸과 같아요. **베타: 숫자와 제작법은 바뀔 수 있어요.**
+주사기 32종과 효과. 전부 **주사기 조제대**에서 만들어요(주사기 + 재료 3개까지). 숫자는 게임 설명칸과 같아요. **베타: 숫자와 제작법은 바뀔 수 있어요.**
 
 **필요한 모드** = 그 모드가 있어야 켜져요. 없으면 크리에이티브 탭·JEI에 안 보이고, 제작법도 없고, 쓸 수도 없어요. "—" = Syrette만 있으면 돼요.
 
@@ -88,11 +86,9 @@ Bug reports and ideas are always welcome.
 | 채굴 주사 | 8분 동안 성급함 I(채굴 빨라짐) | — |
 | 돌고래 주사 | 8분 동안 돌고래의 우아함(수영 빨라짐) | — |
 | 백신 주사 | 5분 동안 The Hordes 감염 면역 | The Hordes |
-| 지혈 주사 | 3분 동안 출혈 1단계 약화(I단계 출혈은 완전히 막음) | More Potion Effects |
-| 경량화 주사 | 3분 동안 이동 속도 +20% / 방어력 −2, 방어 강도 −2 | More Potion Effects |
-| 등반 주사 | 2분 동안 거미처럼 벽을 탐 | More Potion Effects |
-| 내한 주사 | 5분 동안 추운 곳에서 체온이 편한 온도 쪽으로 당겨짐(따뜻함 X), 몸이 차가우면 1초마다 정상 체온 쪽으로 25%씩 돌아옴 | Cold Sweat |
-| 내열 주사 | 5분 동안 더운 곳에서 체온이 편한 온도 쪽으로 당겨짐(시원함 X), 몸이 뜨거우면 1초마다 정상 체온 쪽으로 25%씩 돌아옴 | Cold Sweat |
+| 지혈 주사 | 3분 동안 출혈 면역(어느 모드의 출혈이든), 걸려 있던 출혈도 지움 | — |
+| 경량화 주사 | 3분 동안 이동 속도 +20% / 방어력 −2, 방어 강도 −2 | — |
+| 등반 주사 | 2분 동안 벽에 붙어 점프 키를 누르면 올라감, 웅크리면 붙어 있음 | — |
 
 **Thirst Was Reclaimed**가 있으면 지구력·포만 주사가 3분 동안 갈증도 막아요(갈증 억제).
 
@@ -109,11 +105,11 @@ Bug reports and ideas are always welcome.
 | 전달체 주사 | 8분 동안 전달체의 힘(물속 숨·시야·채굴) | — |
 | 행운 주사 | 8분 동안 행운(상자·낚시 전리품이 좋아짐) | — |
 | 마나 주사 | 20초 동안 마나 회복 +300% | Iron's Spells 'n Spellbooks |
-| 회피 주사 | 1분 30초 동안 공격을 4% 확률로 피함 | More Potion Effects |
-| 진정 주사 | 3분 동안 화면 흔들림 없음, 공포 면역 | More Potion Effects |
-| 은신 주사 | 1분 동안 내가 먼저 공격하기 전까지 몹이 무시함 | More Potion Effects |
-| 괴력 주사 | 3분 동안 근접 피해 +25% | More Potion Effects |
-| 조준 주사 | 3분 동안 투사체(총알·화살) 피해 +25% | More Potion Effects |
+| 회피 주사 | 1분 30초 동안 공격을 15% 확률로 피함 | — |
+| 진정 주사 | Frayed 긴장 완화제: 긴장이 바로 크게 내려가고 3분 동안 잘 안 오름 | Frayed |
+| 은신 주사 | 1분 동안 내가 먼저 공격하기 전까지 몹이 무시함 | — |
+| 괴력 주사 | 3분 동안 근접 피해 +25% | — |
+| 조준 주사 | 3분 동안 투사체(총알·화살) 피해 +25% | — |
 
 ## 4티어
 | 주사기 | 효과 | 필요한 모드 |
@@ -124,7 +120,7 @@ Bug reports and ideas are always welcome.
 | 집중 주사 | 30초 동안 투사체 피해 +20%, 총 반동 −25%* / 시야 15% 당겨짐(좁아짐) | — (*반동은 TaCZ + Gunsmith Lib 필요) |
 | 저항 주사 | 5분 동안 저항 II(받는 피해 −40%) | — |
 | 고급 경험치 증폭 주사 | 8분 동안 얻는 경험치 +100% | — |
-| 중장갑 주사 | 3분 동안 방어력 +3, 방어 강도 +3 / 이동 속도 −20% | More Potion Effects |
+| 중장갑 주사 | 3분 동안 방어력 +3, 방어 강도 +3 / 이동 속도 −20% | — |
 
 ## 5티어
 | 주사기 | 효과 | 필요한 모드 |
@@ -132,8 +128,8 @@ Bug reports and ideas are always welcome.
 | 재생 주사 | 즉시 체력 +8(하트 4칸), 이어서 1분 동안 재생 II | — |
 
 ## 포션 주사기
-빈 주사기 + 이로운 **바닐라** 포션 = 같은 효과·시간의 주사기(병은 돌려받음). 효과가 정식 주사기에 이미 있는 포션(성급함·저항·흡수·돌고래의 우아함·전달체의 힘·행운)과 해로운 포션은 안 돼요. 설정: `potion_injector_allowed_mods`, `potion_injector_blocked_effects`.
+조제대(주사기 탭 또는 조제 탭)에서 빈 주사기 + 이로운 **바닐라** 포션 = 같은 효과·시간의 주사기(병은 돌려받음). 효과가 정식 주사기에 이미 있는 포션(성급함·저항·흡수·돌고래의 우아함·전달체의 힘·행운)과 해로운 포션은 안 돼요. 설정: `potion_injector_allowed_mods`, `potion_injector_blocked_effects`.
 
-회피·괴력·조준 숫자는 More Potion Effects 설정값을 그대로 읽어서, 그 설정을 바꾸면 같이 바뀌어요.
+회피 확률: 설정 `evasion_chance`(기본 0.15).
 
 버그나 아이디어 제보 바랍니다.

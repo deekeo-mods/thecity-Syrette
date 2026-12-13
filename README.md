@@ -40,7 +40,9 @@ Build: plain `javac` against the game jars, see the build section below (Korean)
 | `CaseInjection` | 휠로 고른 주사(서버가 사용 시간 뒤에 놓음) + 패킷 |
 | `Inject` | 주사 한 번(효과·내성·소리). `Inject.Pre`(취소 가능)·`Inject.Post` 이벤트 = 애드온(Frayed) 연결점 |
 | `Tolerance` | 약물 내성(계열별, 시간 따라 줄어듦, 죽으면 0) |
-| `ModEffects` · `Effects` | 상태 효과 7종과 이벤트 처리 |
+| `ModEffects` · `Effects` | 상태 효과와 이벤트 처리 |
+| `bench/` · `client/BenchScreen` · `compat/JeiBenchCategory` | 주사기 조제대(0.9.2): 블록·창(조제 탭 + 주사기 탭)·제작법 `syrette:injecting`·JEI 탭 |
+| `client/Ui` | 둥근 창·칸·버튼 그리기 |
 | `ModAttributes` | `syrette:use_speed` · `tolerance_decay` · `tolerance_cap` (퍽이 코드 없이 올림) |
 | `Unlock` | 제작 해금 표 `data/*/syrette_unlock/*.json` (접두사 설정이 비면 꺼짐) |
 | `Commands` | `/syrette tolerance [reset]`, `/syrette rank` |
