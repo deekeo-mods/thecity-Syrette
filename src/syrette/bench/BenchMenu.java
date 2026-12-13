@@ -37,7 +37,31 @@ public class BenchMenu extends AbstractContainerMenu {
     private RecipeHolder<Recipe<InjectingInput>> current;
     /** 0.9.2(D 12-13): 0 = 조제 탭(칸), 1 = 포션 탭(버튼 하나로 인벤토리의 빈 주사기 + 포션을 전부 포션 주사기로) */
     public int tab = 0;
-    public static final int BTN_TAB_CRAFT = 0, BTN_TAB_POTION = 1, BTN_MAKE_POTIONS = 2;
+    public static final int BTN_TAB_CRAFT = 0, BTN_TAB_POTION = 1;
+    /** 주사기 탭 "제작" 버튼 id = BTN_MAKE + 포션 번호(레지스트리 숫자)×2 + (시프트면 1 = 될 만큼 전부) */
+    public static final int BTN_MAKE = 1000;
+
+    /** 주사기 탭에 보일 포션 종류(허용 포션만, 레지스트리 순서) — 화면과 서버가 같은 표를 씀 */
+    public static java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> potionList() {
+        java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> l = new java.util.ArrayList<>();
+        net.minecraft.core.registries.BuiltInRegistries.POTION.holders().forEach(h -> {
+            if (syrette.PotionInjectorItem.allowed(new net.minecraft.world.item.alchemy.PotionContents(h))) l.add(h);
+        });
+        return l;
+    }
+
+    /** 이 병이 그 포션 종류인가(효과를 덧붙인 병은 안 셈) */
+    public static boolean isPotion(ItemStack s, net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> h) {
+        if (!convertible(s)) return false;
+        var pc = s.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        return pc != null && pc.customEffects().isEmpty() && pc.potion().map(x -> x.is(h)).orElse(false);
+    }
+
+    public static int count(Inventory inv, java.util.function.Predicate<ItemStack> f) {
+        int n = 0;
+        for (ItemStack s : inv.items) if (f.test(s)) n += s.getCount();
+        return n;
+    }
     private long lastMsg = -1000;
 
     public BenchMenu(int id, Inventory inv) { this(id, inv, ContainerLevelAccess.NULL); }
@@ -152,12 +176,18 @@ public class BenchMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player p, int id) {
         if (id == BTN_TAB_CRAFT || id == BTN_TAB_POTION) { tab = id; return true; }
-        if (id == BTN_MAKE_POTIONS && p instanceof ServerPlayer sp) { makePotions(sp); return true; }
+        if (id >= BTN_MAKE && p instanceof ServerPlayer sp) {
+            var h = net.minecraft.core.registries.BuiltInRegistries.POTION.getHolder((id - BTN_MAKE) / 2);
+            if (h.isEmpty() || !syrette.PotionInjectorItem.allowed(new net.minecraft.world.item.alchemy.PotionContents(h.get()))) return false;
+            var holder = h.get();
+            makePotions(sp, s -> isPotion(s, holder), (id - BTN_MAKE) % 2 == 1 ? Integer.MAX_VALUE : 1);
+            return true;
+        }
         return false;
     }
 
-    /** 인벤토리의 빈 주사기 + 포션을 될 만큼 전부 포션 주사기로. 빈 병은 돌려줌(자리가 없으면 바닥에) */
-    private void makePotions(ServerPlayer p) {
+    /** 인벤토리의 빈 주사기 + 그 포션으로 포션 주사기를 max개까지. 빈 병은 돌려줌(자리가 없으면 바닥에) */
+    private void makePotions(ServerPlayer p, java.util.function.Predicate<ItemStack> which, int max) {
         ItemStack sample = new ItemStack(ModItems.POTION_INJECTOR.get());
         int need = Unlock.need(sample);
         if (need > 0 && Unlock.rankOf(p) < need) {
@@ -169,7 +199,7 @@ public class BenchMenu extends AbstractContainerMenu {
         outer:
         for (int i = 0; i < inv.items.size(); i++) {
             ItemStack pot = inv.items.get(i);
-            while (!pot.isEmpty() && convertible(pot)) {
+            while (made < max && !pot.isEmpty() && which.test(pot)) {
                 int syr = -1;
                 for (int j = 0; j < inv.items.size(); j++) if (inv.items.get(j).is(ModItems.EMPTY_SYRINGE.get())) { syr = j; break; }
                 if (syr < 0) break outer;

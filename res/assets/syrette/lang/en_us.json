@@ -177,10 +177,12 @@
   "block.syrette.injector_bench": "Injector Bench",
   "container.syrette.injector_bench": "Injector Bench",
   "gui.syrette.bench.tab_craft": "Craft",
-  "gui.syrette.bench.tab_potion": "Potions",
-  "gui.syrette.bench.make": "Make (%s)",
-  "gui.syrette.bench.potion_hint": "Empty syringes + potions in your inventory",
+  "gui.syrette.bench.tab_potion": "Syringe",
   "message.syrette.potions_made": "Made %s potion injectors",
   "message.syrette.potions_none": "Needs empty syringes and usable potions",
-  "message.syrette.evaded": "Evaded!"
+  "message.syrette.evaded": "Evaded!",
+  "gui.syrette.bench.make_one": "Make",
+  "gui.syrette.bench.make_tip": "Click = 1 / Shift + click = as many as you can",
+  "gui.syrette.bench.tab_craft_tip": "Craft: syringe + up to 3 ingredients",
+  "gui.syrette.bench.tab_potion_tip": "Syringe: empty syringe + potion → potion injector"
 }

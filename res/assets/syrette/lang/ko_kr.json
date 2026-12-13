@@ -177,10 +177,12 @@
   "block.syrette.injector_bench": "주사기 조제대",
   "container.syrette.injector_bench": "주사기 조제대",
   "gui.syrette.bench.tab_craft": "조제",
-  "gui.syrette.bench.tab_potion": "포션",
-  "gui.syrette.bench.make": "만들기 (%s개)",
-  "gui.syrette.bench.potion_hint": "인벤토리의 빈 주사기 + 포션 → 포션 주사기",
+  "gui.syrette.bench.tab_potion": "주사기",
   "message.syrette.potions_made": "포션 주사기 %s개 만듦",
   "message.syrette.potions_none": "빈 주사기와 쓸 수 있는 포션이 필요합니다",
-  "message.syrette.evaded": "회피!"
+  "message.syrette.evaded": "회피!",
+  "gui.syrette.bench.make_one": "제작",
+  "gui.syrette.bench.make_tip": "클릭 = 1개 / 시프트 + 클릭 = 될 만큼 전부",
+  "gui.syrette.bench.tab_craft_tip": "조제: 주사기 + 재료 3개까지",
+  "gui.syrette.bench.tab_potion_tip": "주사기: 빈 주사기 + 포션 → 포션 주사기"
 }
