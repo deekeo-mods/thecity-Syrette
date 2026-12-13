@@ -25,7 +25,10 @@ public class CaseScreen extends AbstractContainerScreen<CaseMenu> {
         int w = imageWidth, h = imageHeight;
         Ui.panel(g, x, y, w, h, 8); // 0.9.2(D 12-13): 둥근 창
         // 칸 테두리(케이스 칸 + 플레이어 인벤토리)
-        for (var s : menu.slots) Ui.slot(g, x + s.x - 1, y + s.y - 1, 18);
+        for (int i = 0; i < menu.slots.size(); i++) {
+            var s = menu.slots.get(i);
+            if (i < menu.size) Ui.slot(g, x + s.x - 1, y + s.y - 1, 18); else Ui.squareSlot(g, x + s.x - 1, y + s.y - 1); // 인벤토리 칸은 네모
+        }
         // 가운데 케이스 그림
         net.minecraft.world.item.ItemStack c = this.minecraft != null && this.minecraft.player != null
                 ? this.minecraft.player.getItemInHand(menu.hand()) : net.minecraft.world.item.ItemStack.EMPTY;

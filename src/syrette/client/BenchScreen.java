@@ -69,7 +69,9 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         for (int i = 0; i < menu.slots.size(); i++) {
             var s = menu.slots.get(i);
             if (!s.isActive()) continue;
-            if (i == 4) Ui.slot(g, x + s.x - 5, y + s.y - 5, 26); else Ui.slot(g, x + s.x - 1, y + s.y - 1, 18);
+            if (i == 4) Ui.slot(g, x + s.x - 5, y + s.y - 5, 26);
+            else if (i < 4) Ui.slot(g, x + s.x - 1, y + s.y - 1, 18);
+            else Ui.squareSlot(g, x + s.x - 1, y + s.y - 1); // D 12-13: 인벤토리 칸은 바닐라 네모
         }
         if (menu.tab == 1) { potionList(g, mx, my); return; }
         int cy = y + BenchMenu.ROW_Y + 8;
@@ -165,9 +167,6 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         super.render(g, mx, my, pt);
         renderTooltip(g, mx, my);
         if (menu.tab == 1) listTooltip(g, mx, my);
-        for (int t = 0; t < 2; t++)
-            if (in(mx, my, tabX(t), topPos - TAB_H, TAB_W, TAB_H))
-                g.renderTooltip(font, Component.translatable(t == 0 ? "gui.syrette.bench.tab_craft_tip" : "gui.syrette.bench.tab_potion_tip"), mx, my);
     }
 
     /** 주사기 탭: 아이콘에 마우스를 올리면 그 아이템 설명, 제작 버튼에는 쓰는 법 */

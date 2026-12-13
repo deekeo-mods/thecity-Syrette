@@ -198,13 +198,12 @@ public final class Effects {
     // 우리 주사기(단계 X = amp 9 이상)로 걸린 동안 1초마다:
     //  ① 몸이 느끼는 바깥 온도(WORLD)에 Cold Sweat SimpleTempModifier를 붙임 — 내한 = MAX(쾌적 온도), 내열 = MIN(쾌적 온도)
     //     → 추운(더운) 곳에서도 온도계가 쾌적 쪽에 머묾. 2초 뒤 저절로 사라지게(expires) 해서 효과가 끝나면 바로 원래대로
-    //  ② 몸 온도(CORE)를 정상(0) 쪽으로 50%씩 당김(이미 얼었거나 더운 상태도 빨리 풀림)
+    //  (D 12-13 저녁: 몸 온도(CORE)는 직접 안 건드림 — 바깥 온도만. DeceasedCraft의 LSO 내한·내열 효과도 같은 방식)
     // Cold Sweat를 컴파일에 안 넣으려고 리플렉션. 실패하면 끔.
-    public static final double BODY_PULL = 0.5; // 1초마다 정상과의 차이의 50%
     private static final String CS_TAG = "syrette_temp";
     private static Object csTemp; // Boolean.FALSE = 못 씀
-    private static java.lang.reflect.Method csGet, csSet, csNeutral, csAdd, csRemove, csExpires, csNbt;
-    private static Object csCore, csWorld, csLast, csMax, csMin;
+    private static java.lang.reflect.Method csNeutral, csAdd, csRemove, csExpires, csNbt;
+    private static Object csWorld, csLast, csMax, csMin;
     private static java.lang.reflect.Constructor<?> csSimple;
 
     private static void bodyTemp(ServerPlayer p) {
@@ -221,13 +220,10 @@ public final class Effects {
                 Class<?> simple = Class.forName(api + "temperature.modifier.SimpleTempModifier");
                 Class<?> op = Class.forName(api + "temperature.modifier.SimpleTempModifier$Operation");
                 Class<?> place = Class.forName(api + "util.placement.Placement");
-                csCore = tr.getField("CORE").get(null);
                 csWorld = tr.getField("WORLD").get(null);
                 csLast = mod.getField("LAST").get(null);
                 csMax = op.getField("MAX").get(null);
                 csMin = op.getField("MIN").get(null);
-                csGet = t.getMethod("get", LivingEntity.class, tr);
-                csSet = t.getMethod("set", LivingEntity.class, tr, double.class);
                 csNeutral = t.getMethod("getNeutralWorldTemp", LivingEntity.class);
                 csAdd = t.getMethod("addModifier", LivingEntity.class, mod, tr, place);
                 csRemove = t.getMethod("removeModifiers", LivingEntity.class, tr, java.util.function.Predicate.class);
@@ -235,7 +231,7 @@ public final class Effects {
                 csNbt = mod.getMethod("getNBT");
                 csSimple = simple.getConstructor(double.class, op);
                 csTemp = t;
-                Log.info("Cold Sweat 연동 켬(내한·내열 = 바깥 온도 쾌적 + 몸 온도 정상 쪽으로)");
+                Log.info("Cold Sweat 연동 켬(내한·내열 = 바깥 온도 쾌적)");
             }
             // ① 바깥 온도
             double neutral = (Double) csNeutral.invoke(null, p);
@@ -247,9 +243,6 @@ public final class Effects {
             ((net.minecraft.nbt.CompoundTag) csNbt.invoke(m)).putBoolean(CS_TAG, true);
             csExpires.invoke(m, 40);
             csAdd.invoke(null, p, m, csWorld, csLast);
-            // ② 몸 온도
-            double core = (Double) csGet.invoke(null, p, csCore);
-            if ((warm && core < 0) || (cool && core > 0)) csSet.invoke(null, p, csCore, core * (1 - BODY_PULL));
         } catch (Throwable e) {
             csTemp = Boolean.FALSE;
             Log.error("Cold Sweat 온도 연동 실패 → 끔: " + e);

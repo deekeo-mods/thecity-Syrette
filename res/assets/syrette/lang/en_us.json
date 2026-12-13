@@ -137,8 +137,6 @@
   "screen.syrette.wheel.empty": "Empty",
   "tooltip.syrette.tier_only": "Tier %s",
   "tooltip.syrette.fx.hordes_immunity": "Also gives The Hordes infection immunity",
-  "tooltip.syrette.fx.body_warm": "When your body is cold, it warms back %s%% of the way to normal every second",
-  "tooltip.syrette.fx.body_cool": "When your body is hot, it cools back %s%% of the way to normal every second",
   "effect.syrette.heart_tonic": "Heart Tonic",
   "effect.syrette.barrier": "Barrier",
   "effect.syrette.xp_boost": "XP Boost",
@@ -181,7 +179,5 @@
   "message.syrette.potions_made": "Made %s potion injectors",
   "message.syrette.potions_none": "Needs empty syringes and usable potions",
   "message.syrette.evaded": "Evaded!",
-  "gui.syrette.bench.make_one": "Make",
-  "gui.syrette.bench.tab_craft_tip": "Craft: syringe + up to 3 ingredients",
-  "gui.syrette.bench.tab_potion_tip": "Syringe: empty syringe + potion → potion injector"
+  "gui.syrette.bench.make_one": "Make"
 }

@@ -52,8 +52,8 @@ public final class InjectorInfo {
             case HEMOSTATIC -> l.add(fx("bleed_immunity", time(t.externalTicks)));
             case LIGHT_LOAD -> { l.add(fx("move_speed", time(t.externalTicks), "+20")); l.add(bad("armor_flat", "-2", "-2")); }
             case CLIMBING -> l.add(fx("climbing", time(t.externalTicks)));
-            case WARMING -> { l.add(fx("warming", time(t.externalTicks))); l.add(fx("body_warm", n(Effects.BODY_PULL * 100))); }
-            case COOLING -> { l.add(fx("cooling", time(t.externalTicks))); l.add(fx("body_cool", n(Effects.BODY_PULL * 100))); }
+            case WARMING -> { l.add(fx("warming", time(t.externalTicks))); }
+            case COOLING -> { l.add(fx("cooling", time(t.externalTicks))); }
             case HEART_TONIC -> l.add(fx("heal_received", time(InjectorType.HEART_TONIC_T), "+" + n(Effects.HEART_TONIC_BONUS * 100)));
             case SHIELD -> l.add(fx("asylum", time(InjectorType.SHIELD_T), n(Effects.BARRIER_INTERVAL / 20f), n(Effects.BARRIER_AMOUNT / 2)));
             case CONDUIT -> l.add(fx("conduit", time(InjectorType.WATER_T)));

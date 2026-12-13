@@ -33,6 +33,15 @@ public final class Ui {
         round(g, x + 1, y + 1, size - 2, size - 2, 3, 0xFF8B8B8B);
     }
 
+    /** 바닐라 네모 칸 18×18 (플레이어 인벤토리) */
+    public static void squareSlot(GuiGraphics g, int x, int y) {
+        g.fill(x, y, x + 18, y + 18, 0xFF8B8B8B);
+        g.fill(x, y, x + 17, y + 1, 0xFF373737);
+        g.fill(x, y, x + 1, y + 17, 0xFF373737);
+        g.fill(x + 1, y + 17, x + 18, y + 18, 0xFFFFFFFF);
+        g.fill(x + 17, y + 1, x + 18, y + 18, 0xFFFFFFFF);
+    }
+
     /** 둥근 버튼 판. 글씨는 부르는 쪽에서 */
     public static void button(GuiGraphics g, int x, int y, int w, int h, boolean active, boolean hover) {
         round(g, x, y, w, h, 5, 0xFF000000);

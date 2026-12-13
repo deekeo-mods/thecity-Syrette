@@ -137,8 +137,6 @@
   "screen.syrette.wheel.empty": "빈 칸",
   "tooltip.syrette.tier_only": "%s티어",
   "tooltip.syrette.fx.hordes_immunity": "The Hordes 감염 면역도 같이 줌",
-  "tooltip.syrette.fx.body_warm": "몸이 차가우면 1초마다 정상 체온 쪽으로 %s%%씩 돌아옴",
-  "tooltip.syrette.fx.body_cool": "몸이 뜨거우면 1초마다 정상 체온 쪽으로 %s%%씩 돌아옴",
   "effect.syrette.heart_tonic": "강심",
   "effect.syrette.barrier": "보호막",
   "effect.syrette.xp_boost": "경험치 증폭",
@@ -181,7 +179,5 @@
   "message.syrette.potions_made": "포션 주사기 %s개 만듦",
   "message.syrette.potions_none": "빈 주사기와 쓸 수 있는 포션이 필요합니다",
   "message.syrette.evaded": "회피!",
-  "gui.syrette.bench.make_one": "제작",
-  "gui.syrette.bench.tab_craft_tip": "조제: 주사기 + 재료 3개까지",
-  "gui.syrette.bench.tab_potion_tip": "주사기: 빈 주사기 + 포션 → 포션 주사기"
+  "gui.syrette.bench.make_one": "제작"
 }
