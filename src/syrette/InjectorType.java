@@ -20,6 +20,7 @@ import java.util.List;
  *
  * 0.9.1(D 12-05): 팩의 옛 More Potion Effects 포션 14종을 정식 주사기로 통합(효과 = 그 모드의 효과 id를 가리킴).
  * 필요한 모드(requiredMod)가 없으면 그 주사기는 창작 탭·JEI에 안 보이고, 제작법도 안 생기고, 써도 안 놓아짐.
+ * 0.9.2(D 12-13): 내한·내열 주사 뺌(Cold Sweat 연동이 애매 — 온도 모드는 팩이 정함).
  * 0.9.2(D 12-13): More Potion Effects를 안 씀 — 그 9종 중 8종은 Syrette 자체 효과(syrette:…), 진정은 애드온 Frayed의 frayed:calm
  * (= Frayed 긴장 완화제, Frayed가 없으면 숨음). "바깥 효과" 칸은 효과 id만 가리키므로 자체 효과도 같은 칸을 씀.
  */
@@ -42,8 +43,6 @@ public enum InjectorType {
     HEMOSTATIC("hemostatic",        2, "heal",   16, 0xC2185B, false, null, "syrette:bleed_guard", 20 * 180, 0),
     LIGHT_LOAD("light_load",        2, "boost",  16, 0xF5B041, false, null, "syrette:light_load", 20 * 180, 0),
     CLIMBING("climbing",            2, "special", 16, 0x229954, false, null, "syrette:climbing", 20 * 120, 0),
-    WARMING("warming",              2, null,     16, 0xE67E22, false, "cold_sweat", "cold_sweat:warmth", 20 * 300, 9),
-    COOLING("cooling",              2, null,     16, 0x3498DB, false, "cold_sweat", "cold_sweat:frigidness", 20 * 300, 9),
     HEART_TONIC("heart_tonic",      3, "heal",   20, 0xE74C3C, false, null, null, 0, 0), // 0.9.1(D 12-06): 자체 효과, 12분
     SHIELD("shield",                3, "heal",   20, 0xF4D03F, false, null, null, 0, 0),  // 0.9.1(D 12-06): 자체 효과(바닐라 흡수)
     EVASION("evasion",              3, "boost",  20, 0x5CF0A0, false, null, "syrette:evasion", 20 * 90, 0),

@@ -190,70 +190,7 @@ public final class Effects {
         // 0.9.1(D 12-06): 지구력의 배고픔은 Farmer's Delight 영양 만점이 맡음. 없으면 지구력 = 포만(바닐라 포화) 주사 → 여기서 막는 건 없앰
         thirst(p);
         if (p.tickCount % 10 == 0) { manaSurge(p); gunsmith(p); }
-        if (p.tickCount % 20 == 0) bodyTemp(p);
         if (p.tickCount % BARRIER_INTERVAL == 0 && p.hasEffect(ModEffects.BARRIER)) barrierFill(p);
-    }
-
-    // ---- 0.9.2(D 12-13: 내한·내열이 애매함 — 경험치바 위 숫자만 조금 움직이고 온도계는 그대로)
-    // 우리 주사기(단계 X = amp 9 이상)로 걸린 동안 1초마다:
-    //  ① 몸이 느끼는 바깥 온도(WORLD)에 Cold Sweat SimpleTempModifier를 붙임 — 내한 = MAX(쾌적 온도), 내열 = MIN(쾌적 온도)
-    //     → 추운(더운) 곳에서도 온도계가 쾌적 쪽에 머묾. 2초 뒤 저절로 사라지게(expires) 해서 효과가 끝나면 바로 원래대로
-    //  (D 12-13 저녁: 몸 온도(CORE)는 직접 안 건드림 — 바깥 온도만. DeceasedCraft의 LSO 내한·내열 효과도 같은 방식)
-    // Cold Sweat를 컴파일에 안 넣으려고 리플렉션. 실패하면 끔.
-    private static final String CS_TAG = "syrette_temp";
-    private static Object csTemp; // Boolean.FALSE = 못 씀
-    private static java.lang.reflect.Method csNeutral, csAdd, csRemove, csExpires, csNbt;
-    private static Object csWorld, csLast, csMax, csMin;
-    private static java.lang.reflect.Constructor<?> csSimple;
-
-    private static void bodyTemp(ServerPlayer p) {
-        if (csTemp == Boolean.FALSE) return;
-        boolean warm = strong(p, "warmth"), cool = strong(p, "frigidness");
-        if (!warm && !cool) return;
-        try {
-            if (csTemp == null) {
-                csTemp = Boolean.FALSE;
-                String api = "com.momosoftworks.coldsweat.api.";
-                Class<?> t = Class.forName(api + "util.Temperature");
-                Class<?> tr = Class.forName(api + "util.Temperature$Trait");
-                Class<?> mod = Class.forName(api + "temperature.modifier.TempModifier");
-                Class<?> simple = Class.forName(api + "temperature.modifier.SimpleTempModifier");
-                Class<?> op = Class.forName(api + "temperature.modifier.SimpleTempModifier$Operation");
-                Class<?> place = Class.forName(api + "util.placement.Placement");
-                csWorld = tr.getField("WORLD").get(null);
-                csLast = mod.getField("LAST").get(null);
-                csMax = op.getField("MAX").get(null);
-                csMin = op.getField("MIN").get(null);
-                csNeutral = t.getMethod("getNeutralWorldTemp", LivingEntity.class);
-                csAdd = t.getMethod("addModifier", LivingEntity.class, mod, tr, place);
-                csRemove = t.getMethod("removeModifiers", LivingEntity.class, tr, java.util.function.Predicate.class);
-                csExpires = mod.getMethod("expires", int.class);
-                csNbt = mod.getMethod("getNBT");
-                csSimple = simple.getConstructor(double.class, op);
-                csTemp = t;
-                Log.info("Cold Sweat 연동 켬(내한·내열 = 바깥 온도 쾌적)");
-            }
-            // ① 바깥 온도
-            double neutral = (Double) csNeutral.invoke(null, p);
-            java.util.function.Predicate<Object> ours = m -> {
-                try { return ((net.minecraft.nbt.CompoundTag) csNbt.invoke(m)).getBoolean(CS_TAG); } catch (Throwable e) { return false; }
-            };
-            csRemove.invoke(null, p, csWorld, ours);
-            Object m = csSimple.newInstance(neutral, warm ? csMax : csMin);
-            ((net.minecraft.nbt.CompoundTag) csNbt.invoke(m)).putBoolean(CS_TAG, true);
-            csExpires.invoke(m, 40);
-            csAdd.invoke(null, p, m, csWorld, csLast);
-        } catch (Throwable e) {
-            csTemp = Boolean.FALSE;
-            Log.error("Cold Sweat 온도 연동 실패 → 끔: " + e);
-        }
-    }
-
-    private static boolean strong(ServerPlayer p, String path) {
-        var h = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath("cold_sweat", path)));
-        if (h.isEmpty()) return false;
-        MobEffectInstance i = p.getEffect(h.get());
-        return i != null && i.getAmplifier() >= 9;
     }
 
     /** 효과 id로 찾기(없으면 null) */

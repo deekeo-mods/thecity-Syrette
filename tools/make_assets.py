@@ -15,7 +15,7 @@ TYPES = [  # id, tier, color  (InjectorType.java와 같게)
     ("regen", 5, 0xF070B0),
     # 0.9.1(D 12-05): 옛 More Potion Effects·Cold Sweat 포션 14종 → 주사기 (색 = 옛 포션 색)
     ("hemostatic", 2, 0xC2185B), ("light_load", 2, 0xF5B041), ("climbing", 2, 0x229954),
-    ("warming", 2, 0xE67E22), ("cooling", 2, 0x3498DB),
+    # 0.9.2(D 12-13): 내한·내열 뺌
     ("heart_tonic", 3, 0xE74C3C), ("shield", 3, 0xF4D03F), ("evasion", 3, 0x5CF0A0), ("calming", 3, 0x6FB7FF),
     ("stealth", 3, 0x34495E), ("brute_force", 3, 0xA04000), ("marksman", 3, 0xA569BD),
     ("heavy_armor", 4, 0x5D6D7E),
@@ -26,7 +26,7 @@ TYPES = [  # id, tier, color  (InjectorType.java와 같게)
 ]
 # 필요한 모드(없으면 제작법이 안 생김)
 # 0.9.2(D 12-13): More Potion Effects 안 씀 — 그 8종은 자체 효과(필요 모드 없음), 진정 = Frayed 긴장 완화제
-NEEDS = {"mana": "irons_spellbooks", "vaccine": "hordes", "warming": "cold_sweat", "cooling": "cold_sweat", "calming": "frayed"}
+NEEDS = {"mana": "irons_spellbooks", "vaccine": "hordes", "calming": "frayed"}
 TIER_CAP = {2: (150, 155, 160), 3: (70, 130, 200), 4: (200, 150, 40), 5: (170, 70, 200)}
 
 
@@ -503,7 +503,6 @@ def recipes():
         "shield": ["minecraft:golden_apple"], "evasion": ["minecraft:feather"], "brute_force": ["minecraft:flint"],
         "marksman": ["minecraft:amethyst_shard"], "calming": ["minecraft:lily_of_the_valley"], "light_load": ["minecraft:leather"],
         "heavy_armor": ["minecraft:iron_block"], "climbing": ["minecraft:vine"], "stealth": ["minecraft:echo_shard"],
-        "warming": ["minecraft:fire_charge"], "cooling": ["minecraft:snowball"],
         # 0.9.1(D 12-06) 임시
         "mining": ["minecraft:sugar", "minecraft:iron_nugget"], "resistance": ["minecraft:golden_apple", "minecraft:iron_block"],
         "xp_boost": ["minecraft:lapis_lazuli", "minecraft:book"],
