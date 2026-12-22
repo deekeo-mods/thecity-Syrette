@@ -1,26 +1,68 @@
-"""0.9.3: 주사 애니메이션 소리 3개를 합성(외부 소리 없음): cap 뚜껑 '톡' · stab 꽂힘 '툭' · pull 빼기 '슥'"""
-import os, subprocess, wave
+"""0.9.3: 주사 애니메이션 소리를 합성(외부 소리 없음). D 12-23: 저음·긴 잡음 없이 짧고 경쾌하게.
+cap 볼펜 뚜껑 뽑는 '뽁/딸깍' · stab '촉' · press 볼펜 버튼 '딸깍' · pull 아주 작은 '톡'
+세트 A 볼펜 느낌 / B 더 딱딱한 플라스틱 / C 가볍고 귀여운 뽁. 고른 것 = SET
+python3 tools/pen_sounds.py [미리듣기 폴더]"""
+import os, subprocess, sys, wave
 import numpy as np
 SR = 44100
-def _noise(n, seed): return np.random.default_rng(seed).uniform(-1, 1, n)
-def _lp(x, k):
-    y = np.zeros_like(x); a = 0.0
-    for i, v in enumerate(x): a += (v - a) * k; y[i] = a
-    return y
-def cap():
-    t = np.arange(int(SR * .13)) / SR
-    pop = np.sin(2 * np.pi * (520 + 900 * np.exp(-t * 90)) * t) * np.exp(-t * 55) * .7
-    return pop + _lp(_noise(len(t), 1), .5) * np.exp(-t * 60) * .5 + np.sin(2 * np.pi * 2100 * t) * np.exp(-t * 160) * .35
-def stab():
-    t = np.arange(int(SR * .16)) / SR
-    return np.sin(2 * np.pi * (95 + 90 * np.exp(-t * 60)) * t) * np.exp(-t * 32) * .9 + _lp(_noise(len(t), 2), .12) * np.exp(-t * 45) * 1.1
-def pull():
-    t = np.arange(int(SR * .16)) / SR
-    return _lp(_noise(len(t), 3), .3) * np.sin(np.pi * np.clip(t / .16, 0, 1)) ** 1.5 * .8
+SET = 'A'
+def T(ms): return np.arange(int(SR * ms / 1000)) / SR
+def band(n, lo, hi, seed):
+    """lo~hi Hz만 남긴 잡음"""
+    f = np.fft.rfft(np.random.default_rng(seed).normal(size=n)); q = np.fft.rfftfreq(n, 1 / SR)
+    f *= 1 / (1 + (lo / np.maximum(q, 1)) ** 8) / (1 + (q / hi) ** 8); x = np.fft.irfft(f, n); return x / np.abs(x).max()
+def modes(t, ms): return sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / (tau / 1000)) for f, tau, a in ms)
+def tick(ms, ns=(3000, 11000, 2, .6), seed=1, n=60):
+    """플라스틱 딸깍 한 번: 짧은 잡음 + 빨리 죽는 울림"""
+    t = T(n); return modes(t, ms) + band(len(t), ns[0], ns[1], seed) * np.exp(-t / (ns[2] / 1000)) * ns[3]
+def pop(f0, f1, glide, tau, n=70):
+    """뽁: 음이 휙 올라가는 짧은 울림"""
+    t = T(n); f = f1 - (f1 - f0) * np.exp(-t / (glide / 1000)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / (tau / 1000)) * np.minimum(1, t / .0008)
+def mix(*p):
+    """(시작 ms, 크기, 소리)"""
+    n = max(int(SR * s / 1000) + len(x) for s, _, x in p); o = np.zeros(n)
+    for s, g, x in p: i = int(SR * s / 1000); o[i:i + len(x)] += x * g
+    return o
+def rub(ms, lo, hi, seed): t = T(ms); return band(len(t), lo, hi, seed) * np.sin(np.pi * t / t[-1]) ** 2
+SETS = {
+ 'A': dict(
+  cap=lambda: mix((0, .16, rub(26, 3500, 9000, 3)), (24, .8, pop(750, 1750, 5, 11)), (24, .6, tick([(2900, 5, .6), (4700, 3, .4)], seed=4))),
+  stab=lambda: mix((0, .9, tick([(2300, 5, .45), (3600, 3, .3)], (2200, 8500, 9, 1), 5)), (14, .25, tick([(3100, 3, .5)], (4000, 10000, 4, .8), 6))),
+  press=lambda: mix((0, .6, tick([(3300, 4, .7), (5200, 2.5, .4)], seed=7)), (52, .9, tick([(2500, 6, .8), (4100, 3.5, .5)], seed=8))),
+  pull=lambda: mix((0, .5, tick([(1900, 5, .5)], (2500, 8000, 6, .8), 9)))),
+ 'B': dict(
+  cap=lambda: mix((0, .5, tick([(3600, 4, .7), (5600, 2, .5)], seed=11)), (30, 1, tick([(2100, 8, .9), (3400, 5, .6), (5100, 3, .3)], seed=12))),
+  stab=lambda: mix((0, 1, tick([(3200, 4, .6), (4800, 2, .4)], (3000, 10000, 5, 1), 13))),
+  press=lambda: mix((0, .8, tick([(4100, 3.5, .8), (6200, 2, .4)], seed=14)), (40, 1, tick([(3000, 5, .9), (4700, 3, .5)], seed=15))),
+  pull=lambda: mix((0, .5, tick([(2700, 4, .6)], seed=16)))),
+ 'C': dict(
+  cap=lambda: mix((0, 1, pop(600, 1500, 9, 17, 90)), (0, .2, tick([(4200, 3, .5)], seed=21))),
+  stab=lambda: mix((0, .8, pop(1500, 2300, 3, 6, 45)), (0, .5, tick([(3400, 3, .3)], (3000, 9000, 6, 1), 22))),
+  press=lambda: mix((0, .5, pop(1700, 2100, 2, 5, 40)), (55, .9, pop(1300, 1700, 2, 7, 45)), (55, .3, tick([(4000, 3, .5)], seed=23))),
+  pull=lambda: mix((0, .5, pop(1500, 1000, 5, 8, 45)))),
+}
+# 게임에서 트는 크기(client/PenPlayer와 같게)와 시각(inject 1.0초 + inject_end)
+VOL = {'cap': .5, 'stab': .5, 'press': .4, 'pull': .25}
+WHEN = {'cap': .26, 'stab': .68, 'press': .77, 'pull': 1.07}
+def sound(s, k):
+    x = SETS[s][k](); m = int(SR * .004); x[-m:] *= np.linspace(1, 0, m); return x / np.abs(x).max() * .85
+def save(x, out):
+    w = out + '.wav'
+    with wave.open(w, 'wb') as o: o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((x * 32000).astype('<i2').tobytes())
+    enc = ['-c:a', 'libvorbis', '-q:a', '6'] if out.endswith('.ogg') else ['-q:a', '2']
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, *enc, out], check=True); os.remove(w)
 def make_all(d):
-    for f in (cap, stab, pull):
-        x = f(); x = x / np.abs(x).max() * .8; w = os.path.join(d, f.__name__ + '.wav')
-        with wave.open(w, 'wb') as o:
-            o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((x * 32000).astype('<i2').tobytes())
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libvorbis', '-q:a', '4', w[:-4] + '.ogg'], check=True); os.remove(w)
-if __name__ == '__main__': make_all(os.path.join('res', 'assets', 'syrette', 'sounds'))
+    for k in VOL: save(sound(SET, k), os.path.join(d, k + '.ogg'))
+def preview(d):
+    os.makedirs(d, exist_ok=True)
+    for s in SETS:
+        o = np.zeros(int(SR * 6.2))
+        for r in range(3):
+            for k in VOL: x = sound(s, k); i = int(SR * (.2 + r * 2 + WHEN[k])); o[i:i + len(x)] += x * VOL[k] * 1.7
+        save(np.clip(o, -1, 1), os.path.join(d, f'주사기-소리-{s}.mp3'))
+        for k in VOL:
+            x = sound(s, k); q = np.abs(np.fft.rfft(x, 8192)) ** 2; f = np.fft.rfftfreq(8192, 1 / SR); e = np.cumsum(x ** 2) / np.sum(x ** 2)
+            print(s, k, f'길이 {len(x)/SR*1000:.0f}ms, 소리의 90%가 {np.searchsorted(e,.9)/SR*1000:.0f}ms 안, 400Hz 아래 {q[f<400].sum()/q.sum()*100:.1f}%, 중심 {np.sum(q*f)/q.sum():.0f}Hz')
+if __name__ == '__main__':
+    make_all(os.path.join('res', 'assets', 'syrette', 'sounds'))
+    if len(sys.argv) > 1: preview(sys.argv[1])

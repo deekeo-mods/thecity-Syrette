@@ -403,7 +403,7 @@ def main():
     make_sound(os.path.join(A, "sounds", "inject.ogg"))
     import pen_sounds
     pen_sounds.make_all(os.path.join(A, "sounds"))
-    w(os.path.join(A, "sounds.json"), {n: {"subtitle": f"subtitles.syrette.{n}", "sounds": [f"syrette:{n}"]} for n in ("inject", "cap", "stab", "pull")})
+    w(os.path.join(A, "sounds.json"), {n: {"subtitle": f"subtitles.syrette.{n}", "sounds": [f"syrette:{n}"]} for n in ("inject", "cap", "stab", "press", "pull")})
 
     # ---------------- 데이터
     ids = [f"syrette:{t[0]}_injector" for t in TYPES]

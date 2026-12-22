@@ -7,7 +7,7 @@
 - **새 1인칭 주사 애니메이션**: 꺼내기 → 뚜껑 뽑아 던지기 → 왼팔에 꽂기 → 버튼(약이 줄어듦) → 빼기. 구급처럼 짧은 주사(10틱 이하)는 뚜껑 없는 짧은 동작. 도중에 그만두면 그 자세로 내려감
   - 재생기 `client/PenRig`(뼈·키 계산) · `client/PenPlayer`(그리기·상태·소리) — 다른 모드 필요 없음, 플레이어 스킨 팔, 왼손잡이 좌우 반전. 파일 = `assets/syrette/syrette_anim/pen.geo.json`·`pen.animation.json`(리소스팩으로 덮어쓰기, F3+T)
   - 옛 1인칭 키프레임(`InjectAnim`·`inject.json`)은 지움. 3인칭은 Player Animator 애니메이션 그대로
-  - 소리 3개 추가(뚜껑·꽂힘·뺌, `tools/pen_sounds.py`로 합성), 다 쓴 빈 주사기는 손이 내려간 뒤(6틱) 떨어짐
+  - 소리 4개 추가(뚜껑·꽂힘·버튼·뺌, `tools/pen_sounds.py`로 합성), 다 쓴 빈 주사기는 손이 내려간 뒤(6틱) 떨어짐
 - 원본 = `tools/model_src/`, 게임 파일로 바꾸기 = `tools/import_models.py`, 확인 그림 = `tools/model_preview.py`
 
 ## 0.9.2 (2026-12-13)

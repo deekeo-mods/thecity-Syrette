@@ -63,6 +63,7 @@
   "subtitles.syrette.inject": "주사 놓는 소리",
   "subtitles.syrette.cap": "주사기 뚜껑 뽑는 소리",
   "subtitles.syrette.stab": "주사기 꽂는 소리",
+  "subtitles.syrette.press": "주사기 버튼 누르는 소리",
   "subtitles.syrette.pull": "주사기 빼는 소리",
   "curios.identifier.injector_case": "주사기 케이스",
   "curios.modifiers.injector_case": "주사기 케이스 칸에 있을 때:",

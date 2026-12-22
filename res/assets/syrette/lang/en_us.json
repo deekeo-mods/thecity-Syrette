@@ -63,6 +63,7 @@
   "subtitles.syrette.inject": "Syringe injects",
   "subtitles.syrette.cap": "Syringe cap pops off",
   "subtitles.syrette.stab": "Syringe jabs",
+  "subtitles.syrette.press": "Syringe button clicks",
   "subtitles.syrette.pull": "Syringe pulls out",
   "curios.identifier.injector_case": "Injector Case",
   "curios.modifiers.injector_case": "When in injector case slot:",

@@ -17,6 +17,12 @@
       "syrette:stab"
     ]
   },
+  "press": {
+    "subtitle": "subtitles.syrette.press",
+    "sounds": [
+      "syrette:press"
+    ]
+  },
   "pull": {
     "subtitle": "subtitles.syrette.pull",
     "sounds": [

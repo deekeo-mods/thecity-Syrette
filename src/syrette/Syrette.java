@@ -24,8 +24,8 @@ public final class Syrette {
     public static final DeferredHolder<SoundEvent, SoundEvent> INJECT_SOUND = SOUNDS.register("inject",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ID, "inject")));
 
-    /** 0.9.3: 1인칭 애니메이션 소리(뚜껑 뽑힘·꽂힘·뺌, 자기 화면에서만) */
-    public static final DeferredHolder<SoundEvent, SoundEvent> CAP_SOUND = sound("cap"), STAB_SOUND = sound("stab"), PULL_SOUND = sound("pull");
+    /** 0.9.3: 1인칭 애니메이션 소리(뚜껑 뽑힘·꽂힘·버튼·뺌, 자기 화면에서만) */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAP_SOUND = sound("cap"), STAB_SOUND = sound("stab"), PRESS_SOUND = sound("press"), PULL_SOUND = sound("pull");
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String n) {
         return SOUNDS.register(n, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ID, n)));
     }

@@ -99,9 +99,9 @@ public final class PenPlayer implements ResourceManagerReloadListener {
             left = rem;
             byCase = fromCase;
             float len = length(), t = use(0.5f) * len;
-            cue(p, t, fast ? -1f : 0.26f, Syrette.CAP_SOUND.get(), 0.35f);
-            cue(p, t, fast ? 0.15f : 0.68f, Syrette.STAB_SOUND.get(), 0.4f);
-            cue(p, t, fast ? 0.21f : 0.77f, Syrette.INJECT_SOUND.get(), 0.15f);
+            cue(p, t, fast ? -1f : 0.26f, Syrette.CAP_SOUND.get(), 0.5f);
+            cue(p, t, fast ? 0.15f : 0.68f, Syrette.STAB_SOUND.get(), 0.5f);
+            cue(p, t, fast ? 0.21f : 0.77f, Syrette.PRESS_SOUND.get(), 0.4f);
             soundAt = Math.max(soundAt, t);
             return;
         }
