@@ -19,11 +19,24 @@ public final class Litter {
     private static final String TAG = "syrette_litter";
 
     public static void init() {
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post.class, e -> { if (e.getEntity() instanceof ServerPlayer sp) tick(sp); });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent.class, e -> WAIT.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener(EntityLeaveLevelEvent.class, e -> {
             if (!(e.getEntity() instanceof ItemEntity it) || !(e.getLevel() instanceof ServerLevel sl)) return;
             if (!it.getTags().contains(TAG) || it.getRemovalReason() == null || !it.getRemovalReason().shouldDestroy()) return;
             sl.sendParticles(ParticleTypes.POOF, it.getX(), it.getY() + 0.1, it.getZ(), 4, 0.05, 0.05, 0.05, 0.01);
         });
+    }
+
+    /** 0.9.3: 빼는 동작(0.45초)에서 손이 내려간 뒤에 떨어지게 6틱 늦춤 */
+    private static final java.util.Map<java.util.UUID, Integer> WAIT = new java.util.HashMap<>();
+    static void later(ServerPlayer p) { WAIT.put(p.getUUID(), 6); }
+    private static void tick(ServerPlayer p) {
+        Integer n = WAIT.get(p.getUUID());
+        if (n == null) return;
+        if (n > 1) { WAIT.put(p.getUUID(), n - 1); return; }
+        WAIT.remove(p.getUUID());
+        if (p.isAlive()) drop(p);
     }
 
     public static void drop(ServerPlayer p) {

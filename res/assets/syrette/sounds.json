@@ -4,5 +4,23 @@
     "sounds": [
       "syrette:inject"
     ]
+  },
+  "cap": {
+    "subtitle": "subtitles.syrette.cap",
+    "sounds": [
+      "syrette:cap"
+    ]
+  },
+  "stab": {
+    "subtitle": "subtitles.syrette.stab",
+    "sounds": [
+      "syrette:stab"
+    ]
+  },
+  "pull": {
+    "subtitle": "subtitles.syrette.pull",
+    "sounds": [
+      "syrette:pull"
+    ]
   }
 }

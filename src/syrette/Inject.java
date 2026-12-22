@@ -55,8 +55,9 @@ public final class Inject {
                 else p.addEffect(new MobEffectInstance(inst));
             });
         }
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), Syrette.INJECT_SOUND.get(), SoundSource.PLAYERS, 0.15f, 0.95f + p.getRandom().nextFloat() * 0.1f);
-        Litter.drop(p);
+        // 0.9.3: 놓는 사람은 1인칭 애니메이션에 맞춰 이미 들었으므로(client/PenPlayer) 주위 사람에게만
+        p.level().playSound(p, p.getX(), p.getY(), p.getZ(), Syrette.INJECT_SOUND.get(), SoundSource.PLAYERS, 0.15f, 0.95f + p.getRandom().nextFloat() * 0.1f);
+        Litter.later(p);
         Log.debug("주사 " + p.getName().getString() + " " + one.getItem() + (fromCase ? " (케이스)" : "") + " 배율 " + String.format("%.2f", mult) + (overdose ? " 과다" : ""));
         NeoForge.EVENT_BUS.post(new Post(p, one, fromCase, mult, overdose));
         return true;

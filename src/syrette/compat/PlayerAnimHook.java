@@ -1,7 +1,6 @@
 package syrette.compat;
 
 import dev.kosmx.playerAnim.api.IPlayable;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration;
 import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
 import dev.kosmx.playerAnim.api.layered.IActualAnimation;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
@@ -159,8 +158,7 @@ public final class PlayerAnimHook {
             if (layer == null) return false;
             int length = anim instanceof KeyframeAnimation ka ? Math.max(1, ka.endTick) : useTicks;
             IActualAnimation<?> a = anim.playAnimation();
-            a.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
-            a.setFirstPersonConfiguration(new FirstPersonConfiguration(true, true, true, false));
+            a.setFirstPersonMode(FirstPersonMode.DISABLED); // 0.9.3: 1인칭은 client/PenPlayer가 그림, 여기는 3인칭만
             while (layer.size() > 0) layer.removeModifier(0);
             layer.addModifierBefore(new ClockModifier(length, useTicks));
             layer.setAnimation(a);

@@ -401,7 +401,9 @@ def main():
         if os.path.exists(f): os.remove(f)
     # 소리
     make_sound(os.path.join(A, "sounds", "inject.ogg"))
-    w(os.path.join(A, "sounds.json"), {"inject": {"subtitle": "subtitles.syrette.inject", "sounds": ["syrette:inject"]}})
+    import pen_sounds
+    pen_sounds.make_all(os.path.join(A, "sounds"))
+    w(os.path.join(A, "sounds.json"), {n: {"subtitle": f"subtitles.syrette.{n}", "sounds": [f"syrette:{n}"]} for n in ("inject", "cap", "stab", "pull")})
 
     # ---------------- 데이터
     ids = [f"syrette:{t[0]}_injector" for t in TYPES]

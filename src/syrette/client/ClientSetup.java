@@ -82,13 +82,16 @@ public final class ClientSetup {
         });
         syrette.Effects.jumpHeld = p -> p == net.minecraft.client.Minecraft.getInstance().player
                 && net.minecraft.client.Minecraft.getInstance().options.keyJump.isDown(); // 0.9.2 등반
-        NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, ClientSetup::onRenderHand);
+        // 0.9.3: 총 모드처럼 손을 직접 그리는 모드보다 먼저(주사 중엔 우리가 그리고 취소)
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, false, RenderHandEvent.class, ClientSetup::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class, PenPlayer::camera);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class, e -> PenPlayer.reset());
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre.class, ClientSetup::swapPenIn);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post.class, ClientSetup::swapPenOut);
         AnimPreview.init();
         if (PANIM) syrette.compat.PlayerAnimHook.init();
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> {
-            e.registerReloadListener(new InjectAnim());
+            e.registerReloadListener(new PenPlayer());
             if (PANIM) e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) syrette.compat.PlayerAnimHook::reload);
         });
         modBus.addListener(RegisterGuiLayersEvent.class, e ->
@@ -104,7 +107,11 @@ public final class ClientSetup {
         LocalPlayer p = mc.player;
         if (p == null) return;
         if (progLeft > 0) { progLeft--; CaseInjection.clientLeft = progLeft; }
-        // Blockbench 주사 애니메이션(Player Animator 있을 때): 손 주사·케이스 주사 시작/끝에 맞춰 틀고 끔
+        // 0.9.3: 1인칭 주사 애니메이션 상태
+        if (injecting(p)) PenPlayer.tick(p, p.getUseItem(), p.getUseItem().getUseDuration(p), p.getUseItemRemainingTicks(), false);
+        else if (caseInjecting()) PenPlayer.tick(p, progIcon, progTotal, progLeft, true);
+        else PenPlayer.tick(p, ItemStack.EMPTY, 0, 0, false);
+        // 3인칭: Blockbench 주사 애니메이션(Player Animator 있을 때): 손 주사·케이스 주사 시작/끝에 맞춰 틀고 끔
         if (PANIM) {
             boolean now = injecting(p) || caseInjecting();
             if (now && !panimOn) {
@@ -160,14 +167,6 @@ public final class ClientSetup {
         g.drawCenteredString(mc.font, net.minecraft.network.chat.Component.translatable("hud.syrette.injecting"), w / 2, y - 10, 0xFFFFFFFF);
     }
 
-    /** 사용 진행도 0~1 (손에 든 주사기를 쓰는 중일 때) */
-    static float useProgress(LocalPlayer p, ItemStack stack, float pt) {
-        int dur = stack.getUseDuration(p);
-        float used = dur - (p.getUseItemRemainingTicks() - pt + 1.0f);
-        return Mth.clamp(used / Math.max(1, dur), 0f, 1f);
-    }
-
-    static float seg(float t, float a, float b) { return Mth.clamp((t - a) / (b - a), 0f, 1f); }
     static float ease(float t) { return t * t * (3 - 2 * t); }
 
     private static boolean injecting(LocalPlayer p) {
@@ -228,88 +227,13 @@ public final class ClientSetup {
 
     private static boolean caseInjecting() { return progLeft > 0 && progTotal > 0 && !progIcon.isEmpty(); }
 
-    /** 다른 팔(팔뚝)의 자세. f = 그 팔 쪽(오른팔 1, 왼팔 -1), a = 올라온 정도 0~1. 바닐라 맨손 자세 앞에 화면 이동·회전을 붙임 */
-    private static void armPose(PoseStack ps, float f, float a) {
-        ps.translate(-f * InjectAnim.shiftX * a, InjectAnim.shiftY * a - 0.7f * (1f - a), 0f);
-        ps.mulPose(Axis.ZP.rotationDegrees(f * InjectAnim.angle * a));
-        ps.translate(f * 0.64f, -0.6f, -0.72f);
-        ps.mulPose(Axis.YP.rotationDegrees(f * 45f));
-        ps.translate(f * -1.0f, 3.6f, 3.5f);
-        ps.mulPose(Axis.ZP.rotationDegrees(f * 120f));
-        ps.mulPose(Axis.XP.rotationDegrees(200f));
-        ps.mulPose(Axis.YP.rotationDegrees(f * -135f));
-        ps.translate(f * 5.6f, 0f, 0f);
-    }
-
-    /**
-     * 주사 중 1인칭은 우리가 직접 그림(다른 1인칭 모드가 손 그리기를 바꿔도 같게).
-     * 움직임은 키프레임 파일 assets/syrette/syrette_anim/inject.json(InjectAnim)대로 — 다른 손 차례 = 팔뚝, 주로 쓰는 손 차례 = 펜.
-     */
+    /** 1인칭: 주사 중(과 미리보기)이면 PenPlayer가 팔·주사기를 다 그림, 아니면 들고 있는 모습 */
     private static void onRenderHand(RenderHandEvent e) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null) return;
-        ItemStack pen;
-        float prog;
-        if (injecting(p)) {
-            pen = p.getUseItem();
-            prog = useProgress(p, pen, e.getPartialTick());
-        } else if (caseInjecting()) { // 케이스 휠로 고른 주사: 손에 뭘 들었든 같은 모션
-            pen = progIcon;
-            prog = Mth.clamp(1f - (progLeft - e.getPartialTick()) / progTotal, 0f, 1f);
-        } else if (AnimPreview.progress(p.getMainHandItem()) >= 0f) { // 모션 만들기 미리보기(/syrette_anim)
-            pen = p.getMainHandItem();
-            prog = AnimPreview.progress(pen);
-        } else { idleHold(e, mc, p); return; }
-        if (panimUsed) return; // Blockbench 애니메이션이 팔·펜을 그림
-        e.setCanceled(true);
-        if (p.isInvisible()) return;
-        HumanoidArm other = p.getMainArm().getOpposite();
-        float f = other == HumanoidArm.RIGHT ? 1f : -1f; // 팔뚝 쪽
-        PoseStack ps = e.getPoseStack();
-        if (e.getHand() == InteractionHand.OFF_HAND) {
-            ps.pushPose();
-            armPose(ps, f, InjectAnim.raise(prog));
-            if (mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r) {
-                if (other == HumanoidArm.RIGHT) r.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
-                else r.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
-            }
-            ps.popPose();
-            return;
-        }
-        // 0.9.0: 주손 차례 — 다른 손이 비어 있으면 바닐라가 그 손 차례를 안 불러서 팔뚝이 안 보였음 → 여기서 같이 그림
-        if (p.getOffhandItem().isEmpty() && mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r0) {
-            ps.pushPose();
-            armPose(ps, f, InjectAnim.raise(prog));
-            if (other == HumanoidArm.RIGHT) r0.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
-            else r0.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), p);
-            ps.popPose();
-        }
-        // 0.9.0: 펜만 떠다니지 않게 — 펜을 쥔 주손 팔을 그리고, 팔을 다른 팔뚝 쪽으로 가져감(들기 자세 + 주사 진행)
-        if (mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r1) {
-            float a = InjectAnim.raise(prog);
-            float stab = prog > 0.55f ? Mth.clamp((prog - 0.55f) / 0.15f, 0f, 1f) : 0f;
-            ps.pushPose();
-            ps.translate(f * 0.55f * a, 0.12f * a, -0.15f * a - 0.08f * stab);
-            ps.mulPose(Axis.ZP.rotationDegrees(-f * 28f * a));
-            heldArm(ps, mc, p, r1, p.getMainArm(), pen, e, e.getEquipProgress());
-            ps.popPose();
-        }
-        if (true) return;
-        InjectAnim.PenKey k = InjectAnim.penAt(prog);
-        if (k == null) return;
-        float side = -f; // 오른손잡이 = 1 (파일 값 그대로), 왼손잡이 = -1 (좌우 반전)
-        Vector3f pos = new Vector3f(k.pos());
-        Quaternionf q = new Quaternionf(k.rot());
-        if (side < 0) { pos.x = -pos.x; q.y = -q.y; q.z = -q.z; }
-        if (prog > InjectAnim.shakeFrom) pos.add(0f, (float) Math.sin(prog * 90) * InjectAnim.shake, 0f);
-        ps.pushPose();
-        ps.translate(pos.x, pos.y, pos.z);
-        ps.mulPose(q);
-        ps.scale(k.scale(), k.scale(), k.scale());
-        if (InjectAnim.penFlip) ps.mulPose(Axis.XP.rotationDegrees(180f));
-        mc.getItemRenderer().renderStatic(p, pen, ItemDisplayContext.NONE, false, ps, e.getMultiBufferSource(), p.level(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p.getId());
-        ps.popPose();
+        if (PenPlayer.render(e, p, AnimPreview.progress(p.getMainHandItem()))) return;
+        idleHold(e, mc, p);
     }
 
     /** 3인칭: 주사 중엔 두 팔을 앞으로(쇠뇌 장전 자세) */
@@ -334,8 +258,6 @@ public final class ClientSetup {
     private static void idleHold(RenderHandEvent e, Minecraft mc, LocalPlayer p) {
         ItemStack s = e.getItemStack();
         if (!isPen(s) || p.isInvisible()) return;
-        // Blockbench 애니메이션이 돌 때는 Player Animator가 1인칭 팔·펜을 그림 → 우리 팔은 안 그림(0.6.5: 두 개가 따로 놀던 것)
-        if (panimUsed || (PANIM && syrette.compat.PlayerAnimHook.active(p))) return;
         if (!(mc.getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r)) return;
         e.setCanceled(true);
         HumanoidArm arm = e.getHand() == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();

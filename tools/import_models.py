@@ -60,3 +60,6 @@ for p in sorted(glob.glob(A+'models/item/*_injector.json')):
 d=json.load(open(S+'syrette_bench.json',encoding='utf-8')); d['textures']={k:'syrette:block/injector_bench' for k in d['textures']}; d.pop('groups',None)
 W(A+'models/block/injector_bench.json',d); Image.open(S+'syrette_bench.png').save(A+'textures/block/injector_bench.png')
 print({k:len(v) for k,v in parts.items()})
+# 1인칭 애니메이션(client/PenPlayer): 모델·동작 그대로 복사
+for a,b in (('syrette_pen.geo.json','pen.geo.json'),('syrette_pen.animation.json','pen.animation.json')):
+    json.dump(json.load(open(S+a,encoding='utf-8')),open(A+'syrette_anim/'+b,'w',encoding='utf-8'),separators=(',',':'))
