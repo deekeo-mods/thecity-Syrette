@@ -1,5 +1,5 @@
 """0.9.0(D 12-04 15:58): 주사기 케이스 아이콘 — 열린 하드 케이스(안경집 모양), 주사기와 같은 그림체(굵은 테두리 + 단순 명암, 직접 그린 SVG → 64×64).
-뚜껑이 뒤로 열려 있고, 회색 스펀지 안에 주사기가 누워 있음. 6칸 = 짙은 회색(주사기 2개), 9칸 = 남색 + 주황 줄(주사기 3개). 앞면에 흰 십자.
+뚜껑이 뒤로 열려 있고, 회색 스펀지 안에 주사기가 누워 있음. 6칸 = 짙은 회색(주사기 2개), 9칸 = 남색 + 주황 줄(주사기 3개). 앞면에 약 방울 표시.
 (D가 보여 준 안경집 사진은 모양 참고만, 그림은 직접 그림)"""
 import os
 import anime_icon as A
@@ -8,14 +8,16 @@ INK = A.INK
 
 
 def pen(x, y, length, band):
-    """누운 주사기(같은 그림체 단순판): 회색 손잡이 · 흰 몸통 · 색 띠 · 바늘"""
-    s = f'stroke="{INK}" stroke-width="6" stroke-linejoin="round"'
+    """누운 주사기(0.9.3 새 모양 단순판): 종류 색 버튼 · 짙은 몸통 · 약 창 · 밝은 받침 · 바늘"""
+    s = f'stroke="{INK}" stroke-width="5" stroke-linejoin="round"'
+    e = x + length
     return (f'<g {s}>'
-            f'<path d="M{x + length} {y + 9} L{x + length + 34} {y + 13} L{x + length} {y + 17} Z" fill="#dfe3ea" stroke-width="4"/>'
-            f'<rect x="{x}" y="{y}" width="34" height="26" rx="8" fill="url(#grip)"/>'
-            f'<rect x="{x + 30}" y="{y + 1}" width="{length - 30}" height="24" rx="10" fill="#f4f7fb"/>'
-            f'<rect x="{x + 30 + (length - 30) * 0.45:.0f}" y="{y - 2}" width="26" height="30" rx="7" fill="{band}"/></g>'
-            f'<rect x="{x + 40}" y="{y + 5}" width="{(length - 50) * 0.4:.0f}" height="5" rx="2.5" fill="#ffffff"/>')
+            f'<path d="M{e} {y + 10} L{e + 32} {y + 13} L{e} {y + 16} Z" fill="#dfe3ea" stroke-width="4"/>'
+            f'<rect x="{e - 22}" y="{y + 5}" width="24" height="16" rx="4" fill="#eef1f5"/>'
+            f'<rect x="{x}" y="{y + 3}" width="26" height="20" rx="6" fill="{band}"/>'
+            f'<rect x="{x + 20}" y="{y}" width="{length - 40}" height="26" rx="6" fill="#59626f"/>'
+            f'<rect x="{x + 58}" y="{y + 6}" width="{length - 104}" height="14" rx="4" fill="{band}"/></g>'
+            f'<rect x="{x + 64}" y="{y + 9}" width="{length - 130}" height="4" rx="2" fill="#ffffff" opacity="0.8"/>')
 
 
 def case_svg(big):
@@ -41,8 +43,9 @@ def case_svg(big):
     if stripe:
         front += f'<rect x="64" y="350" width="384" height="18" fill="#ff8a1c" stroke="{INK}" stroke-width="5"/>'
     cx, cy = 256, 372 if not big else 384
+    # 앞면 표시 = 약 방울(0.9.3: 빨간 십자는 적십자 표장이라 뺌)
     front += (f'<rect x="{cx - 26}" y="{cy - 22}" width="52" height="44" rx="10" fill="#ffffff" stroke="{INK}" stroke-width="5"/>'
-              f'<path d="M{cx - 7} {cy - 15} h14 v8 h9 v14 h-9 v8 h-14 v-8 h-9 v-14 h9 Z" fill="#e8343a"/>')
+              f'<path d="M{cx} {cy - 17} C {cx + 8} {cy - 5} {cx + 13} {cy} {cx + 13} {cy + 6} A13 12 0 0 1 {cx - 13} {cy + 6} C {cx - 13} {cy} {cx - 8} {cy - 5} {cx} {cy - 17} Z" fill="#1fa3b8"/>')
     shine = f'<rect x="96" y="104" width="160" height="10" rx="5" fill="#ffffff" opacity="0.25"/>'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
 <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="0.5" stop-color="{c0}"/><stop offset="1" stop-color="{c2}"/></linearGradient>

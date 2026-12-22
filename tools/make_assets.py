@@ -394,6 +394,11 @@ def main():
     import bench_icon
     bench_icon.make_all(os.path.join(tex, "block"))
     bench_assets()
+    # 0.9.3(D 12-23): 주사기·조제대 3D 모델은 Blockbench 모델(tools/model_src)로 덮어씀, 안 쓰는 옛 그림은 지움
+    subprocess.run([sys.executable, os.path.join("tools", "import_models.py")], check=True, cwd=os.path.join(ROOT, ".."))
+    for old in ["item/syringe_parts"] + [f"block/injector_bench_{k}" for k in ("front", "rack", "side", "top")]:
+        f = os.path.join(tex, old + ".png")
+        if os.path.exists(f): os.remove(f)
     # 소리
     make_sound(os.path.join(A, "sounds", "inject.ogg"))
     w(os.path.join(A, "sounds.json"), {"inject": {"subtitle": "subtitles.syrette.inject", "sounds": ["syrette:inject"]}})
