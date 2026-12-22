@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/deekeo-mods/thecity-Syrette/issues"
 
 [[mods]]
 modId = "syrette"
-version = "0.9.2"
+version = "0.9.3"
 displayName = "Syrette"
 authors = "D (Deekeo)"
 logoFile = "logo.png"

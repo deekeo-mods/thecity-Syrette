@@ -1,15 +1,23 @@
 {
-  "loader": "neoforge:separate_transforms",
-  "gui_light": "front",
-  "base": {
-    "parent": "syrette:item/syringe_3d_t4"
+ "loader": "neoforge:separate_transforms",
+ "gui_light": "front",
+ "base": {
+  "parent": "syrette:item/syringe_3d_t4"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "syrette:item/icon/focus_injector"
   },
-  "perspectives": {
-    "gui": {
-      "parent": "syrette:item/icon/focus_injector"
-    },
-    "fixed": {
-      "parent": "syrette:item/icon/focus_injector"
-    }
+  "fixed": {
+   "parent": "syrette:item/icon/focus_injector"
   }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "syrette:injecting": 1
+   },
+   "model": "syrette:item/open/focus_injector"
+  }
+ ]
 }

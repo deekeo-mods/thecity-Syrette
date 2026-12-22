@@ -61,6 +61,13 @@ public final class ClientSetup {
             items.add(ModItems.POTION_INJECTOR.get());
             e.registerItem(new InjectMotion(), items.toArray(new Item[0]));
         });
+        // 0.9.3(D 12-23): 새 주사기 모델 — 주사하는 동안에는 뚜껑 없는 모델(models/item/open/*)로 바뀜
+        modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, e -> e.enqueueWork(() -> {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Syrette.ID, "injecting");
+            net.minecraft.client.renderer.item.ClampedItemPropertyFunction f = (stack, level, who, seed) -> penOpen(stack, who) ? 1f : 0f;
+            ModItems.INJECTORS.values().forEach(d -> net.minecraft.client.renderer.item.ItemProperties.register(d.get(), id, f));
+            net.minecraft.client.renderer.item.ItemProperties.register(ModItems.POTION_INJECTOR.get(), id, f);
+        }));
         // 0.9.1(D 12-05): 포션 주사기 = 칸 그림 왼쪽 위에 그 포션의 버프 아이콘 + 포션 병
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent.class, e ->
                 e.register(ModItems.POTION_INJECTOR.get(), (g, font, stack, x, y) -> { PotionBadge.draw(g, stack, x, y); return true; }));
@@ -211,6 +218,12 @@ public final class ClientSetup {
         if (t < 0.15f) return ease(t / 0.15f);
         if (t > 0.75f) return ease((1f - t) / 0.25f);
         return 1f;
+    }
+
+    /** 이 주사기를 지금 놓는 중인가(뚜껑 없는 모델을 쓸 때). 케이스 휠 주사는 progIcon을 그대로 그리므로 같은 물건인지로 봄 */
+    private static boolean penOpen(ItemStack stack, LivingEntity who) {
+        if (who != null && who.isUsingItem() && who.getUseItem() == stack) return true;
+        return stack == progIcon && caseInjecting() || who instanceof LocalPlayer && AnimPreview.progress(stack) >= 0f;
     }
 
     private static boolean caseInjecting() { return progLeft > 0 && progTotal > 0 && !progIcon.isEmpty(); }
