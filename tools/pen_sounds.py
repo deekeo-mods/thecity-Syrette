@@ -42,7 +42,7 @@ SETS = {
   pull=lambda: mix((0, .5, pop(1500, 1000, 5, 8, 45)))),
 }
 # 게임에서 트는 크기(client/PenPlayer와 같게)와 시각(inject 1.0초 + inject_end)
-VOL = {'cap': .5, 'stab': .5, 'press': .4, 'pull': .25}
+VOL = {'cap': .5, 'stab': .25, 'press': .4, 'pull': .25}
 WHEN = {'cap': .26, 'stab': .68, 'press': .77, 'pull': 1.07}
 def sound(s, k):
     x = SETS[s][k](); m = int(SR * .004); x[-m:] *= np.linspace(1, 0, m); return x / np.abs(x).max() * .85
@@ -51,8 +51,10 @@ def save(x, out):
     with wave.open(w, 'wb') as o: o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((x * 32000).astype('<i2').tobytes())
     enc = ['-c:a', 'libvorbis', '-q:a', '6'] if out.endswith('.ogg') else ['-q:a', '2']
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, *enc, out], check=True); os.remove(w)
+# D 12-23: 꽂는 소리는 크게 날 이유가 없음 → 뺄 때와 같은 작은 '톡'
+PICK = {'cap': 'cap', 'stab': 'pull', 'press': 'press', 'pull': 'pull'}
 def make_all(d):
-    for k in VOL: save(sound(SET, k), os.path.join(d, k + '.ogg'))
+    for k, src in PICK.items(): save(sound(SET, src), os.path.join(d, k + '.ogg'))
 def preview(d):
     os.makedirs(d, exist_ok=True)
     for s in SETS:
