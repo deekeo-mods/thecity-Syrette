@@ -5,7 +5,10 @@
   },
   "reagents": [
     {
-      "item": "minecraft:echo_shard"
+      "item": "minecraft:fermented_spider_eye"
+    },
+    {
+      "item": "minecraft:nether_wart"
     }
   ],
   "result": {

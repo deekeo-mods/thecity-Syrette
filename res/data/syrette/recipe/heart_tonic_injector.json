@@ -6,6 +6,9 @@
   "reagents": [
     {
       "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "minecraft:nether_wart"
     }
   ],
   "result": {

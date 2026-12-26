@@ -486,7 +486,7 @@ def shapeless(out, items, count=1):
 
 
 def recipes():
-    # 임시 제작법(5단계 밸런스에서 바꿈). 바닐라 재료만 씀
+    # 제작법(D 12-25 확정, 문서 01.K). 바닐라 재료만: 2티어 = 오버월드 · 3티어 = 지옥 재료 1개 이상 · 4·5티어 = 더 귀한 재료
     S = "syrette:empty_syringe"
     rcp("empty_syringe", {"type": "minecraft:crafting_shaped", "category": "misc",
                           "pattern": ["  N", " G ", "I  "],
@@ -498,22 +498,22 @@ def recipes():
         "vaccine": ["minecraft:rotten_flesh", "minecraft:glistering_melon_slice"],
         "endurance": ["minecraft:sugar", "minecraft:bread"],
         "painkiller": ["minecraft:poppy", "minecraft:glowstone_dust"],
-        "stimulant": ["minecraft:sugar", "minecraft:redstone"],
+        "stimulant": ["minecraft:sugar", "minecraft:redstone", "minecraft:nether_wart"],
         "cleanse": ["minecraft:milk_bucket", "minecraft:glowstone_dust"],
-        "mana": ["minecraft:lapis_lazuli", "minecraft:amethyst_shard"],
-        "combat": ["minecraft:golden_apple", "minecraft:iron_ingot"],
+        "mana": ["minecraft:lapis_lazuli", "minecraft:amethyst_shard", "minecraft:glowstone_dust"],
+        "combat": ["minecraft:golden_apple", "minecraft:iron_ingot", "minecraft:blaze_powder"],
         "berserk": ["minecraft:blaze_powder", "minecraft:nether_wart", "minecraft:rabbit_foot"],
         "focus": ["minecraft:ender_pearl", "minecraft:glowstone_dust", "minecraft:spider_eye"],
         "regen": ["minecraft:ghast_tear", "minecraft:golden_apple", "minecraft:glistering_melon_slice"],
         # 0.9.1 포션 통합 14종: 임시로 "빈 주사기 + 옛 포션 재료 1개"(의약품-설계 3-2, 5단계에서 티어에 맞게)
-        "hemostatic": ["minecraft:honeycomb"], "heart_tonic": ["minecraft:sweet_berries"],
-        "shield": ["minecraft:golden_apple"], "evasion": ["minecraft:feather"], "brute_force": ["minecraft:flint"],
-        "marksman": ["minecraft:amethyst_shard"], "calming": ["minecraft:lily_of_the_valley"], "light_load": ["minecraft:leather"],
-        "heavy_armor": ["minecraft:iron_block"], "climbing": ["minecraft:vine"], "stealth": ["minecraft:echo_shard"],
+        "hemostatic": ["minecraft:honeycomb"], "heart_tonic": ["minecraft:sweet_berries", "minecraft:nether_wart"],
+        "shield": ["minecraft:golden_apple", "minecraft:quartz"], "evasion": ["minecraft:feather", "minecraft:rabbit_foot", "minecraft:glowstone_dust"], "brute_force": ["minecraft:flint", "minecraft:blaze_powder"],
+        "marksman": ["minecraft:amethyst_shard", "minecraft:glowstone_dust"], "calming": ["minecraft:lily_of_the_valley", "minecraft:nether_wart"], "light_load": ["minecraft:leather"],
+        "heavy_armor": ["minecraft:iron_block", "minecraft:obsidian"], "climbing": ["minecraft:vine"], "stealth": ["minecraft:fermented_spider_eye", "minecraft:nether_wart"],
         # 0.9.1(D 12-06) 임시
         "mining": ["minecraft:sugar", "minecraft:iron_nugget"], "resistance": ["minecraft:golden_apple", "minecraft:iron_block"],
-        "xp_boost": ["minecraft:lapis_lazuli", "minecraft:book"],
-        "conduit": ["minecraft:prismarine_crystals", "minecraft:nautilus_shell"], "dolphin": ["minecraft:cod", "minecraft:prismarine_shard"],
+        "xp_boost": ["minecraft:lapis_lazuli", "minecraft:book", "minecraft:quartz"],
+        "conduit": ["minecraft:prismarine_crystals", "minecraft:nautilus_shell"], "dolphin": ["minecraft:cod", "minecraft:kelp"],
         "luck": ["minecraft:rabbit_foot", "minecraft:emerald"],
     }
     # 0.9.2(D 12-13): 약 주사기는 조제대에서만 — 바탕(빈 주사기 또는 아래 단계 주사기) + 재료 3개까지

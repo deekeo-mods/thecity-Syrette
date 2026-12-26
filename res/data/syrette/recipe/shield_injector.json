@@ -6,6 +6,9 @@
   "reagents": [
     {
       "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "minecraft:quartz"
     }
   ],
   "result": {

@@ -6,6 +6,9 @@
   "reagents": [
     {
       "item": "minecraft:flint"
+    },
+    {
+      "item": "minecraft:blaze_powder"
     }
   ],
   "result": {

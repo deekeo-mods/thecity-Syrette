@@ -9,6 +9,9 @@
     },
     {
       "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:nether_wart"
     }
   ],
   "result": {

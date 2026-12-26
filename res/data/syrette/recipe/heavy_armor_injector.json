@@ -6,6 +6,9 @@
   "reagents": [
     {
       "item": "minecraft:iron_block"
+    },
+    {
+      "item": "minecraft:obsidian"
     }
   ],
   "result": {
