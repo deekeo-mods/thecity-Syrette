@@ -32,7 +32,7 @@ public final class ModItems {
     }
     public static final DeferredItem<PotionInjectorItem> POTION_INJECTOR = ITEMS.register("potion_injector", () -> new PotionInjectorItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<CaseItem> INJECTOR_CASE = ITEMS.register("injector_case", () -> new CaseItem(6, new Item.Properties()));
-    public static final DeferredItem<CaseItem> LARGE_INJECTOR_CASE = ITEMS.register("large_injector_case", () -> new CaseItem(9, new Item.Properties()));
+    public static final DeferredItem<CaseItem> LARGE_INJECTOR_CASE = ITEMS.register("large_injector_case", () -> new CaseItem(8, new Item.Properties()));
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PotionInjectorRecipe>> POTION_INJECTOR_RECIPE =
             SERIALIZERS.register("potion_injector", () -> new SimpleCraftingRecipeSerializer<>(PotionInjectorRecipe::new));

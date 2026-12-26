@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 import syrette.CaseMenu;
 
 /**
- * 케이스 창 그림. 0.9.1(D 12-05): 케이스 칸을 원 둘레에(6칸 = 6방향, 9칸 = 9방향, 0번 = 12시부터 시계 방향) — H 휠과 같은 자리.
+ * 케이스 창 그림. 0.9.1(D 12-05): 케이스 칸을 원 둘레에(0~3번 = 12·3·6·9시, 나머지는 그 사이 — CaseRing) — H 휠과 같은 자리.
  * 바탕·칸 테두리는 바닐라 창 색으로 직접 칠함(그림 파일 없음), 가운데에 케이스 그림.
  */
 public class CaseScreen extends AbstractContainerScreen<CaseMenu> {

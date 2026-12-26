@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 import syrette.CaseInjection;
+import syrette.CaseRing;
 
 import java.util.List;
 
@@ -37,18 +38,16 @@ public class WheelScreen extends Screen {
         this.busy = busy;
     }
 
-    /** 0.9.1(D 12-05): 칸 수 = 케이스 칸 수로 고정(6 또는 9), 방향 = 케이스 창의 칸 자리와 같음. 빈 칸은 '빈 칸'으로 보임 */
+    /** 0.9.1(D 12-05): 칸 수 = 케이스 칸 수로 고정, 방향(CaseRing, 0~3번 = 12·3·6·9시) = 케이스 창의 칸 자리와 같음. 빈 칸은 '빈 칸'으로 보임 */
     private int n() { return contents.size(); }
     private boolean empty(int i) { return contents.get(i).isEmpty(); }
-    private double angleOf(int i) { return -Math.PI / 2 + i * 2 * Math.PI / n(); }
+    private double angleOf(int i) { return CaseRing.angle(i); }
 
     private int pick(double mx, double my) {
         if (n() == 0) return -1;
         double dx = mx - this.width / 2.0, dy = my - this.height / 2.0;
         if (dx * dx + dy * dy < DEAD * DEAD) return -1;
-        double a = Math.atan2(dy, dx) + Math.PI / 2 + Math.PI / n();
-        a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-        return (int) (a / (2 * Math.PI / n())) % n();
+        return CaseRing.nearest(Math.toDegrees(Math.atan2(dy, dx)) + 90, n());
     }
 
     @Override
@@ -63,13 +62,13 @@ public class WheelScreen extends Screen {
         hover = pick(mx, my);
         int n = n();
         if (n > 0) {
-            double step = 2 * Math.PI / n;
             Matrix4f m = g.pose().last().pose();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             for (int i = 0; i < n; i++) {
-                double a0 = angleOf(i) - step / 2 + 0.015, a1 = angleOf(i) + step / 2 - 0.015;
+                double[] sp = CaseRing.span(i, n);
+                double a0 = Math.toRadians(sp[0] - 90) + 0.015, a1 = Math.toRadians(sp[1] - 90) - 0.015;
                 boolean hv = i == hover && !empty(i);
                 sector(m, cx, cy, INNER, hv ? OUTER + 6 : OUTER, a0, a1, hv ? 0xB0E8E8E8 : empty(i) ? 0x60181C22 : 0xA0181C22);
             }

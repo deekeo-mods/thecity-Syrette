@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 케이스 창(손에 든 케이스를 우클릭하면 열림). 6칸 = 3×2, 9칸 = 3×3, 칸마다 주사기만 16개까지.
+ * 케이스 창(손에 든 케이스를 우클릭하면 열림). 칸은 원 모양(자리 = CaseRing), 칸마다 주사기만 16개까지.
  * 바꾼 내용은 바로 케이스 아이템(minecraft:container 성분)에 씀. 케이스가 손에서 바뀌면 창이 닫힘.
  * 들고 있는 케이스 칸은 창 안에서 못 집음(케이스를 케이스에 넣는 사고 방지).
  * 시프트 클릭: 인벤토리 주사기 → 케이스 / 케이스 → 인벤토리.
@@ -42,12 +42,12 @@ public class CaseMenu extends AbstractContainerMenu {
     /** 창 크기(케이스 칸이 원으로 놓여서 바닐라 상자 창보다 큼) */
     public static final int WIDTH = 176, HEIGHT = 194, INV_Y = 112, RING_CX = 88, RING_CY = 56, RING_R = 31;
 
-    /** i번 칸의 왼쪽 위(아이템 16×16 자리). 0번 = 12시, 시계 방향으로 size등분 — WheelScreen과 같은 각도 */
     /** 이 창을 연 손(클라이언트에서 가운데 케이스 그림용) */
     public InteractionHand hand() { return hand; }
 
-    public static int[] ringPos(int i, int size) {
-        double a = -Math.PI / 2 + i * 2 * Math.PI / size;
+    /** i번 칸의 왼쪽 위(아이템 16×16 자리). 방향은 CaseRing — H 휠과 같음 */
+    public static int[] ringPos(int i) {
+        double a = CaseRing.angle(i);
         return new int[]{(int) Math.round(RING_CX + Math.cos(a) * RING_R) - 8, (int) Math.round(RING_CY + Math.sin(a) * RING_R) - 8};
     }
 
@@ -65,7 +65,7 @@ public class CaseMenu extends AbstractContainerMenu {
             for (int i = 0; i < size; i++) box.setItem(i, l.get(i));
         }
         for (int i = 0; i < size; i++) {
-            int[] xy = ringPos(i, size); // 0.9.1(D 12-05): 칸을 원 둘레에(6칸 = 6방향, 9칸 = 9방향) — H 휠과 같은 방향
+            int[] xy = ringPos(i); // 0~3번 = 12·3·6·9시, 나머지는 그 사이(D 12-26) — H 휠과 같은 방향
             addSlot(new Slot(box, i, xy[0], xy[1]) {
                 @Override public boolean mayPlace(ItemStack s) { return Inject.isInjector(s); }
                 @Override public int getMaxStackSize(ItemStack s) { return Math.min(CaseItem.PER_SLOT, s.getMaxStackSize()); }

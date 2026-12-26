@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -57,7 +59,25 @@ public class CaseItem extends Item {
     }
 
     public static void write(ItemStack c, List<ItemStack> l) {
+        ItemContainerContents old = c.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        int n = slotsOf(c);
+        if (old.getSlots() > n) { // 칸 수보다 뒤에 남은 옛 주사기(0.9.4까지 대형 9칸)는 지우지 않고 그대로 둠 → inventoryTick이 돌려줌
+            l = new ArrayList<>(l);
+            for (int i = n; i < old.getSlots(); i++) l.add(old.getStackInSlot(i));
+        }
         c.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(l));
+    }
+
+    /** 0.9.5: 대형 케이스가 9칸 → 8칸. 옛 9번째 칸에 있던 주사기는 인벤토리로 돌려줌(자리가 없으면 발밑에) */
+    @Override
+    public void inventoryTick(ItemStack c, Level level, Entity e, int slot, boolean selected) {
+        if (level.isClientSide || !(e instanceof Player p)) return;
+        ItemContainerContents old = c.get(DataComponents.CONTAINER);
+        if (old == null || old.getSlots() <= slots) return;
+        List<ItemStack> extra = new ArrayList<>();
+        for (int i = slots; i < old.getSlots(); i++) extra.add(old.getStackInSlot(i).copy());
+        c.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(read(c)));
+        for (ItemStack s : extra) if (!s.isEmpty()) p.getInventory().placeItemBackInInventory(s);
     }
 
     private static int limit(ItemStack s) { return Math.min(PER_SLOT, s.getMaxStackSize()); }

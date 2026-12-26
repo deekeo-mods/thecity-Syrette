@@ -7,7 +7,7 @@ Made for the "the city" modpack, but works on its own. **0.9.0 is the first publ
 
 - **13 injectors** in four tiers (first aid, antidote, vaccine, stamina / painkiller, stimulant, cleanse, mana / combat, advanced stimulant, berserk, focus / regeneration)
 - **Potion → injector**: empty syringe + any drinkable potion = injector with the same effects and duration (bottle returned)
-- **Injector cases** (6 / 9 slots, 16 per slot): hold **H** for a radial wheel and inject without opening the inventory; own **Curios** slot (optional)
+- **Injector cases** (6 / 8 slots, 16 per slot): hold **H** for a radial wheel and inject without opening the inventory; own **Curios** slot (optional)
 - **Drug tolerance** per family (using the same kind again and again makes it weaker for a while)
 - **Injection animation** made in Blockbench (needs Player Animator; a simple built-in motion is used without it)
 - Attributes `syrette:use_speed`, `syrette:tolerance_decay`, `syrette:tolerance_cap`; crafting unlock table driven by player tags (off by default)
@@ -35,7 +35,8 @@ Build: plain `javac` against the game jars, see the build section below (Korean)
 | `InjectorType` | 주사기 13종 정의(티어·계열·사용 시간·색)와 효과 |
 | `InjectorItem` · `PotionInjectorItem` | 손에 든 주사기 사용(우클릭 꾹) |
 | `PotionInjectorRecipe` | 빈 주사기 + 마시는 포션 → 포션 주사기(효과·시간 그대로, 병 돌려줌) |
-| `CaseItem` · `CaseMenu` · `client/CaseScreen` | 케이스 6칸/9칸, 칸당 16개. 손에 들고 우클릭 = 케이스 창, 인벤토리에서 번들처럼 우클릭도 됨 |
+| `CaseItem` · `CaseMenu` · `client/CaseScreen` | 케이스 6칸/8칸, 칸당 16개. 손에 들고 우클릭 = 케이스 창, 인벤토리에서 번들처럼 우클릭도 됨 |
+| `CaseRing` | 케이스 칸 번호 → 방향(0~3번 = 12·3·6·9시 고정, 나머지는 사이). 케이스 창과 휠이 같이 씀 |
 | `CaseFinder` · `compat/CuriosHook` | 케이스 찾기: Curios `injector_case` 칸 → 왼손 → 인벤토리 |
 | `CaseInjection` | 휠로 고른 주사(서버가 사용 시간 뒤에 놓음) + 패킷 |
 | `Inject` | 주사 한 번(효과·내성·소리). `Inject.Pre`(취소 가능)·`Inject.Post` 이벤트 = 애드온(Frayed) 연결점 |
