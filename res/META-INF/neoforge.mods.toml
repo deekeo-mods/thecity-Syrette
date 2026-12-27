@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/deekeo-mods/thecity-Syrette/issues"
 
 [[mods]]
 modId = "syrette"
-version = "0.9.8"
+version = "0.9.9"
 displayName = "Syrette"
 authors = "D (Deekeo)"
 logoFile = "logo.png"
@@ -13,7 +13,7 @@ displayURL = "https://github.com/deekeo-mods/thecity-Syrette"
 description = '''Beta. Auto-injector syringes and medicine.
 - 32 injectors, made at the Injector Bench (syringe + up to 3 ingredients)
 - Turn good vanilla potions into injectors at the bench (same effects and duration)
-- Injector cases (6 / 9 slots, 16 per slot) with a hold-key radial wheel and their own Curios slot
+- Injector cases (6 / 8 slots, 16 per slot) with a hold-key radial wheel and their own Curios slot
 - Optional: Curios, Player Animator (Blockbench injection animation), JEI, Iron's Spells, The Hordes, Farmer's Delight, Thirst Was Reclaimed, TaCZ + Gunsmith Lib
 Numbers and recipes are not final.'''
 

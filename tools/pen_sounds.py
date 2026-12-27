@@ -60,6 +60,36 @@ CASES = {
   case_take=lambda: tick([(3900, 7, .6), (6100, 5, .35)], (4000, 11000, 2, .5), 53),
   case_close=lambda: mix((0, 1, tick([(2350, 11, .6), (3980, 9, .45), (6400, 6, .3)], (2500, 10000, 5, 1), 54, 90)), (26, .5, tick([(4600, 6, .6), (7200, 4, .3)], seed=55)))),
 }
+# 1.0 준비(D 12-28): '뽁뽁' 말고 둔탁한 툭·탁. 음이 들리는 맑은 울림 대신 낮은 잡음 덩어리 + 서로 안 맞는 낮은 울림. 고른 것 = THUD_SET
+THUD_SET = 'A'
+def thud(ms, lo, hi, tau, body, seed, n=110):
+    """둔탁한 한 번: lo~hi Hz 잡음(tau ms에 죽음)이 주인공, ms 울림은 body 크기로만. 시작을 1ms 눌러 날카로움을 뺌"""
+    t = T(n); return (band(len(t), lo, hi, seed) * np.exp(-t / (tau / 1000)) + body * modes(t, ms)) * np.minimum(1, t / .001)
+THUDS = {
+ # A 단단한 플라스틱: 툭(빼기) · 탁(놓기)
+ 'A': dict(
+  case_take=lambda: thud([(210, 14, 1), (337, 10, .6), (560, 6, .3)], 150, 1100, 14, .5, 61),
+  stab=lambda: mix((0, 1, thud([(260, 12, 1), (430, 8, .6), (790, 5, .3)], 200, 1900, 10, .45, 62)), (0, .12, tick([], (1500, 4000, 3, 1), 63)))),
+ # B 더 묵직하게: 고무·천에 닿는 느낌
+ 'B': dict(
+  case_take=lambda: thud([(150, 20, 1), (241, 13, .5)], 100, 700, 18, .6, 64),
+  stab=lambda: thud([(180, 18, 1), (290, 12, .6)], 120, 1000, 15, .6, 65)),
+ # C 더 짧고 마른 탁
+ 'C': dict(
+  case_take=lambda: thud([(330, 8, 1), (520, 6, .6)], 250, 1800, 8, .35, 66),
+  stab=lambda: mix((0, 1, thud([(390, 7, 1), (640, 5, .6)], 300, 2600, 7, .35, 67)), (0, .15, tick([], (2000, 5000, 2, 1), 68)))),
+}
+THUD_VOL = .5   # 낮은 소리는 작게 들려서 전(.25)보다 키움. client/PenPlayer와 같게
+def thud_sound(s, k):
+    x = THUDS[s][k](); m = int(SR * .01); x[-m:] *= np.linspace(1, 0, m); return x / np.abs(x).max() * .85
+def thud_preview(out):
+    """A·B·C 차례로, 세트마다 케이스 주사(툭 … 탁) 두 번"""
+    o = np.zeros(int(SR * 12.6))
+    for i, s in enumerate(THUDS):
+        for r in range(2):
+            for k, w in (('case_take', .36), ('stab', 1.03)):
+                x = thud_sound(s, k); j = int(SR * (.4 + i * 4.2 + r * 1.9 + w)); o[j:j + len(x)] += x * THUD_VOL * 1.7
+    save(np.clip(o, -1, 1), out)
 # 게임에서 트는 크기(client/PenPlayer와 같게)와 시각(inject 1.0초 + inject_end)
 VOL = {'cap': .5, 'stab': .25, 'press': .4, 'pull': .25}
 WHEN = {'cap': .26, 'stab': .68, 'press': .77, 'pull': 1.07}
@@ -74,8 +104,8 @@ def save(x, out):
 PICK = {'cap': 'cap', 'stab': 'pull', 'press': 'press', 'pull': 'pull'}
 def make_all(d):
     # 0.9.8(D 12-28): 게임에는 둘만 — 주사 놓는 소리(stab) · 케이스에서 빼는 소리(case_take). 나머지는 후보로만 남김
-    save(sound(SET, PICK['stab']), os.path.join(d, 'stab.ogg'))
-    save(sound(CASE_SET, 'case_take'), os.path.join(d, 'case_take.ogg'))
+    save(thud_sound(THUD_SET, 'stab'), os.path.join(d, 'stab.ogg'))
+    save(thud_sound(THUD_SET, 'case_take'), os.path.join(d, 'case_take.ogg'))
 CASE_VOL = {'case_open': .4, 'case_take': .25, 'case_close': .35}
 CASE_WHEN = {'case_open': .19, 'case_take': .36, 'case_close': .52, 'cap': .61, 'stab': 1.03, 'press': 1.12, 'pull': 1.42}
 def case_track(s, n):
@@ -96,4 +126,4 @@ def preview(d):
             print(s, k, f'길이 {len(x)/SR*1000:.0f}ms, 소리의 90%가 {np.searchsorted(e,.9)/SR*1000:.0f}ms 안, 400Hz 아래 {q[f<400].sum()/q.sum()*100:.1f}%, 중심 {np.sum(q*f)/q.sum():.0f}Hz')
 if __name__ == '__main__':
     make_all(os.path.join('res', 'assets', 'syrette', 'sounds'))
-    if len(sys.argv) > 1: preview(sys.argv[1])
+    if len(sys.argv) > 1: preview(sys.argv[1]); thud_preview(os.path.join(sys.argv[1], '둔탁한-소리-ABC.mp3'))
