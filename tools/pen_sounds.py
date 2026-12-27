@@ -29,9 +29,7 @@ SETS = {
   cap=lambda: mix((0, .16, rub(26, 3500, 9000, 3)), (24, .8, pop(750, 1750, 5, 11)), (24, .6, tick([(2900, 5, .6), (4700, 3, .4)], seed=4))),
   stab=lambda: mix((0, .9, tick([(2300, 5, .45), (3600, 3, .3)], (2200, 8500, 9, 1), 5)), (14, .25, tick([(3100, 3, .5)], (4000, 10000, 4, .8), 6))),
   press=lambda: mix((0, .6, tick([(3300, 4, .7), (5200, 2.5, .4)], seed=7)), (52, .9, tick([(2500, 6, .8), (4100, 3.5, .5)], seed=8))),
-  pull=lambda: mix((0, .5, tick([(1900, 5, .5)], (2500, 8000, 6, .8), 9))),
-  case_open=lambda: mix((0, .9, tick([(2100, 7, .8), (3500, 4, .5)], seed=31)), (75, .35, tick([(1300, 9, .7), (2300, 5, .4)], (1800, 7000, 5, .6), 32))),
-  case_close=lambda: mix((0, .8, tick([(1200, 10, .9), (2100, 6, .5)], (1500, 6500, 6, .8), 33)), (22, .7, tick([(2600, 5, .7), (4200, 3, .4)], seed=34)))),
+  pull=lambda: mix((0, .5, tick([(1900, 5, .5)], (2500, 8000, 6, .8), 9)))),
  'B': dict(
   cap=lambda: mix((0, .5, tick([(3600, 4, .7), (5600, 2, .5)], seed=11)), (30, 1, tick([(2100, 8, .9), (3400, 5, .6), (5100, 3, .3)], seed=12))),
   stab=lambda: mix((0, 1, tick([(3200, 4, .6), (4800, 2, .4)], (3000, 10000, 5, 1), 13))),
@@ -43,20 +41,48 @@ SETS = {
   press=lambda: mix((0, .5, pop(1700, 2100, 2, 5, 40)), (55, .9, pop(1300, 1700, 2, 7, 45)), (55, .3, tick([(4000, 3, .5)], seed=23))),
   pull=lambda: mix((0, .5, pop(1500, 1000, 5, 8, 45)))),
 }
+# 0.9.7(D 12-28): 케이스 소리(열기 · 주사기 꺼내기 · 닫기). 고른 것 = CASE_SET
+CASE_SET = 'A'
+CASES = {
+ # A 플라스틱 걸쇠: 가볍게 '딸깍' → 톡 → '탁'
+ 'A': dict(
+  case_open=lambda: mix((0, .55, tick([(3000, 3.5, .7), (4800, 2, .4)], seed=31)), (34, .9, tick([(2200, 6, .8), (3700, 3.5, .5)], seed=32)), (95, .25, tick([(1700, 6, .6)], (2000, 7000, 4, .5), 33))),
+  case_take=lambda: mix((0, .3, rub(22, 3500, 9000, 34)), (20, .8, tick([(2100, 4.5, .7), (3300, 3, .3)], (2500, 8000, 4, .5), 35))),
+  case_close=lambda: mix((0, .9, tick([(1600, 7, .9), (2700, 4, .5)], (1800, 7000, 5, .7), 36)), (30, .6, tick([(3100, 4, .7), (4700, 2.5, .4)], seed=37)))),
+ # B 조용한 안경집: 부드러운 '톡' → 스윽 → '톡'
+ 'B': dict(
+  case_open=lambda: mix((0, .8, pop(900, 1300, 5, 9, 50)), (0, .25, tick([(2600, 3, .5)], seed=41)), (30, .16, rub(70, 2000, 6000, 42))),
+  case_take=lambda: mix((0, .35, rub(45, 2500, 7000, 43)), (42, .7, pop(1300, 1700, 3, 6, 40))),
+  case_close=lambda: mix((0, .14, rub(40, 2000, 6000, 44)), (38, .9, pop(1250, 950, 5, 10, 55)), (38, .25, tick([(2400, 3, .5)], seed=45)))),
+ # C 얇은 금속 통: '찰칵' → 틱 → '착' (울림은 짧게)
+ 'C': dict(
+  case_open=lambda: mix((0, .5, tick([(4300, 7, .6), (6900, 5, .4)], (4000, 12000, 2, .6), 51)), (40, .9, tick([(2950, 13, .5), (4870, 10, .45), (7310, 7, .3)], (3500, 12000, 3, .8), 52, 90))),
+  case_take=lambda: tick([(3900, 7, .6), (6100, 5, .35)], (4000, 11000, 2, .5), 53),
+  case_close=lambda: mix((0, 1, tick([(2350, 11, .6), (3980, 9, .45), (6400, 6, .3)], (2500, 10000, 5, 1), 54, 90)), (26, .5, tick([(4600, 6, .6), (7200, 4, .3)], seed=55)))),
+}
 # 게임에서 트는 크기(client/PenPlayer와 같게)와 시각(inject 1.0초 + inject_end)
 VOL = {'cap': .5, 'stab': .25, 'press': .4, 'pull': .25}
 WHEN = {'cap': .26, 'stab': .68, 'press': .77, 'pull': 1.07}
 def sound(s, k):
-    x = SETS[s][k](); m = int(SR * .004); x[-m:] *= np.linspace(1, 0, m); return x / np.abs(x).max() * .85
+    x = (CASES if k.startswith('case_') else SETS)[s][k](); m = int(SR * .004); x[-m:] *= np.linspace(1, 0, m); return x / np.abs(x).max() * .85
 def save(x, out):
     w = out + '.wav'
     with wave.open(w, 'wb') as o: o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((x * 32000).astype('<i2').tobytes())
     enc = ['-c:a', 'libvorbis', '-q:a', '6'] if out.endswith('.ogg') else ['-q:a', '2']
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, *enc, out], check=True); os.remove(w)
 # D 12-23: 꽂는 소리는 크게 날 이유가 없음 → 뺄 때와 같은 작은 '톡'
-PICK = {'cap': 'cap', 'stab': 'pull', 'press': 'press', 'pull': 'pull', 'case_open': 'case_open', 'case_close': 'case_close'}
+PICK = {'cap': 'cap', 'stab': 'pull', 'press': 'press', 'pull': 'pull'}
 def make_all(d):
     for k, src in PICK.items(): save(sound(SET, src), os.path.join(d, k + '.ogg'))
+    for k in CASES[CASE_SET]: save(sound(CASE_SET, k), os.path.join(d, k + '.ogg'))
+CASE_VOL = {'case_open': .4, 'case_take': .25, 'case_close': .35}
+CASE_WHEN = {'case_open': .19, 'case_take': .36, 'case_close': .52, 'cap': .61, 'stab': 1.03, 'press': 1.12, 'pull': 1.42}
+def case_track(s, n):
+    """케이스 주사 한 번(inject_case 1.35초 + inject_end)의 소리 n초. 케이스 소리만 세트 s, 나머지는 게임과 같음"""
+    o = np.zeros(int(SR * n))
+    for k, t in CASE_WHEN.items():
+        x = sound(s, k) if k in CASE_VOL else sound(SET, PICK[k]); i = int(SR * t); o[i:i + len(x)] += x * {**VOL, **CASE_VOL}[k] * 1.7
+    return np.clip(o, -1, 1)
 def preview(d):
     os.makedirs(d, exist_ok=True)
     for s in SETS:

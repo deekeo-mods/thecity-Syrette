@@ -40,5 +40,11 @@
     "sounds": [
       "syrette:case_close"
     ]
+  },
+  "case_take": {
+    "subtitle": "subtitles.syrette.case_take",
+    "sounds": [
+      "syrette:case_take"
+    ]
   }
 }

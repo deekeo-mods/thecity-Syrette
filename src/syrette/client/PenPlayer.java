@@ -143,7 +143,7 @@ public final class PenPlayer implements ResourceManagerReloadListener {
             if (anim.equals(CASE)) {
                 late = CASE_SHIFT;
                 cue(p, t, 0.19f, Syrette.CASE_OPEN_SOUND.get(), 0.4f);
-                cue(p, t, 0.36f, Syrette.PULL_SOUND.get(), 0.2f);
+                cue(p, t, 0.36f, Syrette.CASE_TAKE_SOUND.get(), 0.25f);
                 cue(p, t, 0.52f, Syrette.CASE_CLOSE_SOUND.get(), 0.35f);
             }
             cue(p, t, fast ? -1f : 0.26f + late, Syrette.CAP_SOUND.get(), 0.5f);
