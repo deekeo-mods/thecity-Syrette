@@ -47,7 +47,7 @@ Build: plain `javac` against the game jars, see the build section below (Korean)
 | `ModAttributes` | `syrette:use_speed` · `tolerance_decay` · `tolerance_cap` (퍽이 코드 없이 올림) |
 | `Unlock` | 제작 해금 표 `data/*/syrette_unlock/*.json` (접두사 설정이 비면 꺼짐) |
 | `Commands` | `/syrette tolerance [reset]`, `/syrette rank` |
-| `client/InjectAnim` | 1인칭 주사 모션 키프레임 읽기(`assets/syrette/syrette_anim/inject.json`, F3+T로 다시 읽음) |
+| `client/PenRig` · `client/PenPlayer` | 1인칭 주사 애니메이션(뼈·키 계산 · 그리기·소리). `assets/syrette/syrette_anim/`의 `pen.*`와 케이스 `case_large`·`case_small`(0.9.6, 휠 주사 = 케이스에서 꺼내기), F3+T로 다시 읽음 |
 | `client/ClientSetup` · `client/WheelScreen` | 휠 키(기본 H), 팔뚝 꽂기 모션(다른 팔 그리기 포함), 진행 막대, 포션 색, 진통제·집중 화면 효과 |
 
 데이터: 태그 `syrette:injectors` · `tier_2`~`tier_5` · `cases`, Curios 칸 `injector_case`, 해금 표 `syrette_unlock/pharma.json`.

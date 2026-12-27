@@ -154,7 +154,7 @@ public final class PenPlayer implements ResourceManagerReloadListener {
         }
         if (mode == Mode.USE) {
             boolean done = left <= (byCase ? 3 : 2); // 서버 소식이 한두 틱 먼저 와도 '다 놓음'으로 봄
-            cutAt = done ? 1f : use(0f);
+            cutAt = done ? 1f : use(1f); // 마지막으로 그린 자세에서 이어지게
             mode = done ? Mode.END : Mode.CANCEL;
             since = System.nanoTime();
             if (done) play(p, Syrette.PULL_SOUND.get(), 0.25f);
