@@ -83,13 +83,11 @@ public final class Effects {
         LivingEntity t = e.getEntity();
         float before = e.getAmount();
         if (t.hasEffect(ModEffects.PAINKILLER)) e.setAmount(e.getAmount() * 0.8f);
-        if (e.getSource().getEntity() instanceof LivingEntity a && a.hasEffect(ModEffects.FOCUS)
+        // 0.9.12(D 12-28): 집중과 조준은 더해서 한 번만 곱함(둘 다 = +45%)
+        if (e.getSource().getEntity() instanceof LivingEntity a
                 && e.getSource().getDirectEntity() != null && e.getSource().getDirectEntity() != a) {
-            e.setAmount(e.getAmount() * 1.2f);
-        }
-        if (e.getSource().getEntity() instanceof LivingEntity a && a.hasEffect(ModEffects.MARKSMAN)
-                && e.getSource().getDirectEntity() != null && e.getSource().getDirectEntity() != a) {
-            e.setAmount(e.getAmount() * (1f + MARKSMAN_BONUS));
+            float bonus = (a.hasEffect(ModEffects.FOCUS) ? FOCUS_BONUS : 0f) + (a.hasEffect(ModEffects.MARKSMAN) ? MARKSMAN_BONUS : 0f);
+            if (bonus > 0f) e.setAmount(e.getAmount() * (1f + bonus));
         }
         // 0.9.2: 회피 — 빈사·공허 같은 피할 수 없는 피해는 그대로
         if (t.hasEffect(ModEffects.EVASION) && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
@@ -115,6 +113,7 @@ public final class Effects {
     // ---- 0.9.2(D 12-13): More Potion Effects 대신 자체 효과 (숫자는 임시, 5단계)
     public static final float BRUTE_BONUS = 0.25f;     // 괴력: 근접 +25%
     public static final float MARKSMAN_BONUS = 0.25f;  // 조준: 투사체 +25%
+    public static final float FOCUS_BONUS = 0.20f;     // 집중: 투사체 +20%
     public static final double CLIMB_SPEED = 0.2;      // 등반: 사다리와 같은 속도
     /** 회피 확률(설정 evasion_chance, 기본 0.15) */
     public static float evasionChance() { return (float) Math.max(0, Math.min(1, Cfg.num("evasion_chance"))); }

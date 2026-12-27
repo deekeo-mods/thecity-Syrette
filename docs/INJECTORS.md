@@ -1,4 +1,4 @@
-# Syrette injectors (0.9.11)
+# Syrette injectors (0.9.12)
 
 All 32 injectors are made at the **Injector Bench** (syringe + up to 3 ingredients). All 32 injectors and what they do. Numbers are from the game's tooltips. **Beta: numbers and recipes may still change.**
 
@@ -62,13 +62,15 @@ With **Thirst Was Reclaimed**, Endurance and Satiety also stop thirst for 10 min
 ## Potion injectors
 At the bench (Syringe tab, or the Craft tab): empty syringe + a beneficial **vanilla** potion = an injector with the same effects and duration (the bottle is returned). Potions whose effect already has its own injector (Haste, Resistance, Absorption, Dolphin's Grace, Conduit Power, Luck) and harmful potions are not used. Config: `potion_injector_allowed_mods`, `potion_injector_blocked_effects`.
 
+Focus and Marksman add up: +45% projectile damage with both.
+
 Evasion chance: config `evasion_chance` (default 0.15).
 
 Bug reports and ideas are always welcome.
 
 ---
 
-# Syrette 주사기 (0.9.11)
+# Syrette 주사기 (0.9.12)
 
 주사기 32종과 효과. 전부 **주사기 조제대**에서 만들어요(주사기 + 재료 3개까지). 숫자는 게임 설명칸과 같아요. **베타: 숫자와 제작법은 바뀔 수 있어요.**
 
@@ -129,6 +131,8 @@ Bug reports and ideas are always welcome.
 
 ## 포션 주사기
 조제대(주사기 탭 또는 조제 탭)에서 빈 주사기 + 이로운 **바닐라** 포션 = 같은 효과·시간의 주사기(병은 돌려받음). 효과가 정식 주사기에 이미 있는 포션(성급함·저항·흡수·돌고래의 우아함·전달체의 힘·행운)과 해로운 포션은 안 돼요. 설정: `potion_injector_allowed_mods`, `potion_injector_blocked_effects`.
+
+집중과 조준을 같이 쓰면 더해져서 투사체 피해 +45%예요.
 
 회피 확률: 설정 `evasion_chance`(기본 0.15).
 
