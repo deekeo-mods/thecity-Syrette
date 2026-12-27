@@ -40,17 +40,17 @@ public enum InjectorType {
     FOCUS("focus",                  4, "risk",   24, 0xC040E0, true, null, null, 0, 0),
     REGEN("regen",                  5, "heal",   28, 0xF070B0, false, null, null, 0, 0),
     // ---- 0.9.1: 포션 통합 14종 (색 = 옛 포션 색, 너무 옅거나 다른 주사기와 겹치는 7개는 같은 계통으로 진하게)
-    HEMOSTATIC("hemostatic",        2, "heal",   16, 0xC2185B, false, null, "syrette:bleed_guard", 20 * 180, 0),
-    LIGHT_LOAD("light_load",        2, "boost",  16, 0xF5B041, false, null, "syrette:light_load", 20 * 180, 0),
-    CLIMBING("climbing",            2, "special", 16, 0x229954, false, null, "syrette:climbing", 20 * 120, 0),
-    HEART_TONIC("heart_tonic",      3, "heal",   20, 0xE74C3C, false, null, null, 0, 0), // 0.9.1(D 12-06): 자체 효과, 12분
+    HEMOSTATIC("hemostatic",        2, "heal",   16, 0xC2185B, false, null, "syrette:bleed_guard", 20 * 300, 0),
+    LIGHT_LOAD("light_load",        2, "boost",  16, 0xF5B041, false, null, "syrette:light_load", 20 * 300, 0),
+    CLIMBING("climbing",            2, "special", 16, 0x229954, false, null, "syrette:climbing", 20 * 300, 0),
+    HEART_TONIC("heart_tonic",      3, "heal",   20, 0xE74C3C, false, null, null, 0, 0), // 0.9.1(D 12-06): 자체 효과, 0.9.11부터 15분
     SHIELD("shield",                3, "heal",   20, 0xF4D03F, false, null, null, 0, 0),  // 0.9.1(D 12-06): 자체 효과(바닐라 흡수)
-    EVASION("evasion",              3, "boost",  20, 0x5CF0A0, false, null, "syrette:evasion", 20 * 90, 0),
-    CALMING("calming",              3, "pain",   20, 0x6FB7FF, false, "frayed", "frayed:calm", 20 * 180, 0),
-    STEALTH("stealth",              3, "special", 20, 0x34495E, false, null, "syrette:stealth", 20 * 60, 0),
-    BRUTE_FORCE("brute_force",      3, "boost",  20, 0xA04000, false, null, "syrette:brute_force", 20 * 180, 0),
-    MARKSMAN("marksman",            3, "boost",  20, 0xA569BD, false, null, "syrette:marksman", 20 * 180, 0),
-    HEAVY_ARMOR("heavy_armor",      4, "boost",  24, 0x5D6D7E, false, null, "syrette:heavy_armor", 20 * 180, 0),
+    EVASION("evasion",              3, "boost",  20, 0x5CF0A0, false, null, "syrette:evasion", 20 * 180, 0),
+    CALMING("calming",              3, "pain",   20, 0x6FB7FF, false, "frayed", "frayed:calm", 20 * 300, 0),
+    STEALTH("stealth",              3, "special", 20, 0x34495E, false, null, "syrette:stealth", 20 * 120, 0),
+    BRUTE_FORCE("brute_force",      3, "boost",  20, 0xA04000, false, null, "syrette:brute_force", 20 * 300, 0),
+    MARKSMAN("marksman",            3, "boost",  20, 0xA569BD, false, null, "syrette:marksman", 20 * 300, 0),
+    HEAVY_ARMOR("heavy_armor",      4, "boost",  24, 0x5D6D7E, false, null, "syrette:heavy_armor", 20 * 300, 0),
     // 0.9.1(D 12-06): 바닐라·자체 효과 새 주사기 (다른 모드 필요 없음)
     MINING("mining",                2, "boost",  16, 0xE6C229, false, null, null, 0, 0),
     STRONG_MINING("strong_mining",  3, "boost",  20, 0xF0A500, false, null, null, 0, 0),
@@ -109,10 +109,10 @@ public enum InjectorType {
 
     // ---- 숫자(설명칸과 같이 씀)
     static final float FIRST_AID_HEAL = 6, COMBAT_HEAL = 12, REGEN_HEAL = 8;
-    static final int VACCINE_T = 20 * 60 * 5, ENDURANCE_T = 20 * 60 * 3, PAINKILLER_T = 20 * 45, STIMULANT_T = 20 * 60,
-            MANA_T = 20 * 20, COMBAT_RES_T = 20 * 10, STRONG_STIM_T = 20 * 60, BERSERK_T = 20 * 20, FOCUS_T = 20 * 60 * 5, REGEN_T = 20 * 60,
-            HEART_TONIC_T = 20 * 60 * 12, SHIELD_T = 20 * 120, MINING_T = 20 * 60 * 8, RESISTANCE_T = 20 * 60 * 5, XP_T = 20 * 60 * 8,
-            WATER_T = 20 * 60 * 8, SATIETY_T = 20; // 포화 I 20틱 = 배고픔 20칸 꽉
+    static final int VACCINE_T = 20 * 60 * 10, ENDURANCE_T = 20 * 60 * 10, PAINKILLER_T = 20 * 60 * 2, STIMULANT_T = 20 * 60,
+            MANA_T = 20 * 60, COMBAT_RES_T = 20 * 10, STRONG_STIM_T = 20 * 60, BERSERK_T = 20 * 60, FOCUS_T = 20 * 60 * 5, REGEN_T = 20 * 60,
+            HEART_TONIC_T = 20 * 60 * 15, SHIELD_T = 20 * 180, MINING_T = 20 * 60 * 15, RESISTANCE_T = 20 * 60 * 5, XP_T = 20 * 60 * 15,
+            WATER_T = 20 * 60 * 15, SATIETY_T = 20; // 포화 I 20틱 = 배고픔 20칸 꽉
 
     /** 효과 적용. 서버에서만 부름 */
     public void apply(ServerPlayer p, double mult) {

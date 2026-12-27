@@ -27,7 +27,7 @@
 | JEI | Injector Bench recipe tab (incl. one recipe per potion), with the + transfer button |
 | Iron's Spells 'n Spellbooks | Mana injector |
 | The Hordes | Vaccine injector (infection immunity) |
-| Farmer's Delight | Endurance injector (no hunger for 3 min) instead of Satiety |
+| Farmer's Delight | Endurance injector (no hunger for 10 min) instead of Satiety |
 | Thirst Was Reclaimed | Endurance / Satiety also stops thirst |
 | TaCZ + Gunsmith Lib | Focus: less gun recoil · Strong Stimulant: faster reload |
 
@@ -78,7 +78,7 @@ AI disclosure: the code, icons, logo and sounds were made with AI assistance (Cl
 | JEI | 주사기 조제대 제작법 탭(포션마다 한 줄 포함), + 버튼으로 재료 옮기기 |
 | Iron's Spells 'n Spellbooks | 마나 주사 |
 | The Hordes | 백신 주사(감염 면역) |
-| Farmer's Delight | 지구력 주사(3분 배고픔 안 닳음), 없으면 포만 주사 |
+| Farmer's Delight | 지구력 주사(10분 배고픔 안 닳음), 없으면 포만 주사 |
 | Thirst Was Reclaimed | 지구력·포만 주사에 갈증 억제 |
 | TaCZ + Gunsmith Lib | 집중: 총 반동 감소 · 고급 자극제: 재장전 빨라짐 |
 
