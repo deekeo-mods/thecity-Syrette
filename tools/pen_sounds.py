@@ -29,7 +29,9 @@ SETS = {
   cap=lambda: mix((0, .16, rub(26, 3500, 9000, 3)), (24, .8, pop(750, 1750, 5, 11)), (24, .6, tick([(2900, 5, .6), (4700, 3, .4)], seed=4))),
   stab=lambda: mix((0, .9, tick([(2300, 5, .45), (3600, 3, .3)], (2200, 8500, 9, 1), 5)), (14, .25, tick([(3100, 3, .5)], (4000, 10000, 4, .8), 6))),
   press=lambda: mix((0, .6, tick([(3300, 4, .7), (5200, 2.5, .4)], seed=7)), (52, .9, tick([(2500, 6, .8), (4100, 3.5, .5)], seed=8))),
-  pull=lambda: mix((0, .5, tick([(1900, 5, .5)], (2500, 8000, 6, .8), 9)))),
+  pull=lambda: mix((0, .5, tick([(1900, 5, .5)], (2500, 8000, 6, .8), 9))),
+  case_open=lambda: mix((0, .9, tick([(2100, 7, .8), (3500, 4, .5)], seed=31)), (75, .35, tick([(1300, 9, .7), (2300, 5, .4)], (1800, 7000, 5, .6), 32))),
+  case_close=lambda: mix((0, .8, tick([(1200, 10, .9), (2100, 6, .5)], (1500, 6500, 6, .8), 33)), (22, .7, tick([(2600, 5, .7), (4200, 3, .4)], seed=34)))),
  'B': dict(
   cap=lambda: mix((0, .5, tick([(3600, 4, .7), (5600, 2, .5)], seed=11)), (30, 1, tick([(2100, 8, .9), (3400, 5, .6), (5100, 3, .3)], seed=12))),
   stab=lambda: mix((0, 1, tick([(3200, 4, .6), (4800, 2, .4)], (3000, 10000, 5, 1), 13))),
@@ -52,7 +54,7 @@ def save(x, out):
     enc = ['-c:a', 'libvorbis', '-q:a', '6'] if out.endswith('.ogg') else ['-q:a', '2']
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, *enc, out], check=True); os.remove(w)
 # D 12-23: 꽂는 소리는 크게 날 이유가 없음 → 뺄 때와 같은 작은 '톡'
-PICK = {'cap': 'cap', 'stab': 'pull', 'press': 'press', 'pull': 'pull'}
+PICK = {'cap': 'cap', 'stab': 'pull', 'press': 'press', 'pull': 'pull', 'case_open': 'case_open', 'case_close': 'case_close'}
 def make_all(d):
     for k, src in PICK.items(): save(sound(SET, src), os.path.join(d, k + '.ogg'))
 def preview(d):

@@ -1,6 +1,15 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "syrette:item/large_injector_case"
+ "loader": "neoforge:separate_transforms",
+ "gui_light": "front",
+ "base": {
+  "parent": "syrette:item/case_3d_large"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "syrette:item/icon/large_injector_case"
+  },
+  "fixed": {
+   "parent": "syrette:item/icon/large_injector_case"
   }
+ }
 }

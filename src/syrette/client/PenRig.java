@@ -32,7 +32,18 @@ public final class PenRig {
 
     // ------------------------------------------------------------ 읽기
 
+    /** 모델만 읽고 동작은 다른 PenRig 것을 같이 씀(케이스 = 주사기와 같은 inject_case) */
+    public PenRig(String geoJson, PenRig animsOf) {
+        geo(geoJson);
+        anims.putAll(animsOf.anims);
+    }
+
     public PenRig(String geoJson, String animJson) {
+        geo(geoJson);
+        anims(animJson);
+    }
+
+    private void geo(String geoJson) {
         Object g0 = JsonLite.arr(JsonLite.parse(geoJson), "minecraft:geometry").get(0);
         Map<String, Object> desc = JsonLite.obj(g0, "description");
         float tw = num(desc.get("texture_width"), 64), th = num(desc.get("texture_height"), 64);
@@ -48,6 +59,9 @@ public final class PenRig {
             if (cubes != null) for (Object c : cubes) cube(b, (Map<?, ?>) c, tw, th);
             bones.put(b.name, b);
         }
+    }
+
+    private void anims(String animJson) {
         for (Map.Entry<String, Object> e : JsonLite.obj(JsonLite.parse(animJson), "animations").entrySet()) {
             Anim a = new Anim();
             a.length = num(((Map<?, ?>) e.getValue()).get("animation_length"), 1);
@@ -139,17 +153,27 @@ public final class PenRig {
     }
 
     /** 애니메이션 a의 t초일 때 모든 뼈의 행렬(모델 칸 → 모델 칸). 크기 0인 뼈와 그 자식은 빠짐 */
-    public Map<String, Matrix4f> pose(Anim a, float t) {
+    public Map<String, Matrix4f> pose(Anim a, float t) { return pose(a, t, null, 0f); }
+
+    /** 위와 같고, turn 뼈만 위에서 봐서 시계 방향으로 deg도 더 돌림(케이스 tray) */
+    public Map<String, Matrix4f> pose(Anim a, float t, String turn, float deg) {
         Map<String, Matrix4f> out = new HashMap<>();
         for (Bone b : bones.values()) {
             Matrix4f p = b.parent == null ? new Matrix4f() : out.get(b.parent.name);
             if (p == null) continue;
             float[] r = at(a, b.name, "rotation", t, 0), o = at(a, b.name, "position", t, 0), s = at(a, b.name, "scale", t, 1);
             if (Math.abs(s[0]) < 1e-3f || Math.abs(s[1]) < 1e-3f || Math.abs(s[2]) < 1e-3f) continue;
+            if (b.name.equals(turn)) r = new float[]{r[0], r[1] - deg, r[2]};
             out.put(b.name, new Matrix4f(p).translate(b.pivot.x + o[0], b.pivot.y + o[1], b.pivot.z + o[2])
                     .mul(euler(b.rot.x + r[0], b.rot.y + r[1], b.rot.z + r[2])).scale(s[0], s[1], s[2]).translate(-b.pivot.x, -b.pivot.y, -b.pivot.z));
         }
         return out;
+    }
+
+    /** 케이스 칸(slot 뼈)에 누운 주사기: 바늘이 케이스 가운데, 약 창이 위. clock = 칸의 시계각(도). 주사기 모델 칸 → 케이스 모델 칸 */
+    public static Matrix4f lying(Matrix4f slot, Vector3f pivot, float clock) {
+        return new Matrix4f(slot).translate(pivot.x, pivot.y, pivot.z).rotateY((float) Math.toRadians(-clock))
+                .rotateX((float) Math.toRadians(-90)).scale(0.47f).translate(0f, -0.925f, 0f);
     }
 
     /** 화면 튐(camera 뼈 회전, 도) */

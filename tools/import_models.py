@@ -17,8 +17,7 @@ for n in bb['outliner']: walk(n,None)
 TW,TH=bb['resolution']['width'],bb['resolution']['height']
 OY=4.8  # 몸통 가운데(y 3.2)가 모델 가운데(8,8,8)
 r=lambda v:round(v,5)
-def conv(e,tex,tint):
-    off=(8,OY,8)
+def conv(e,tex,tint,off=(8,OY,8),TW=TW,TH=TH):
     o={'from':[r(a+b) for a,b in zip(e['from'],off)],'to':[r(a+b) for a,b in zip(e['to'],off)]}
     rot=[(ax,a) for ax,a in zip('xyz',e.get('rotation',[0,0,0])) if abs(a)>1e-6]
     assert len(rot)<=1,e
@@ -60,6 +59,16 @@ for p in sorted(glob.glob(A+'models/item/*_injector.json')):
 d=json.load(open(S+'syrette_bench.json',encoding='utf-8')); d['textures']={k:'syrette:block/injector_bench' for k in d['textures']}; d.pop('groups',None)
 W(A+'models/block/injector_bench.json',d); Image.open(S+'syrette_bench.png').save(A+'textures/block/injector_bench.png')
 print({k:len(v) for k,v in parts.items()})
+# 주사기 케이스(0.9.6): 손에 든·바닥 = 닫힌 3D 모델, 인벤토리·액자 = 평면 그림. 그림은 1인칭 케이스(client/PenPlayer)와 같이 씀
+CASE_DISP=json.load(open(S+'case_display.json'))
+for size,item in (('large','large_injector_case'),('small','injector_case')):
+    c=json.load(open(S+f'syrette_case_{size}.bbmodel',encoding='utf-8')); t=f'syrette:item/injector_case_3d_{size}'
+    Image.open(S+f'syrette_case_{size}.png').convert('RGBA').save(A+f'textures/item/injector_case_3d_{size}.png')
+    E=[conv(e,'#case',None,(8,5.75,8),c['resolution']['width'],c['resolution']['height']) for e in c['elements']]
+    W(A+f'models/item/case_3d_{size}.json',{'credit':'Syrette (tools/import_models.py)','gui_light':'front','textures':{'case':t,'particle':t},'elements':E,'display':CASE_DISP})
+    W(A+f'models/item/icon/{item}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'syrette:item/{item}'}})
+    W(A+f'models/item/{item}.json',{'loader':'neoforge:separate_transforms','gui_light':'front','base':{'parent':f'syrette:item/case_3d_{size}'},
+        'perspectives':{k:{'parent':f'syrette:item/icon/{item}'} for k in ('gui','fixed')}})
 # 1인칭 애니메이션(client/PenPlayer): 모델·동작 그대로 복사
-for a,b in (('syrette_pen.geo.json','pen.geo.json'),('syrette_pen.animation.json','pen.animation.json')):
+for a,b in (('syrette_pen.geo.json','pen.geo.json'),('syrette_pen.animation.json','pen.animation.json'),('syrette_case_large.geo.json','case_large.geo.json'),('syrette_case_small.geo.json','case_small.geo.json')):
     json.dump(json.load(open(S+a,encoding='utf-8')),open(A+'syrette_anim/'+b,'w',encoding='utf-8'),separators=(',',':'))

@@ -35,11 +35,11 @@ public final class CaseInjection {
 
     static void init(IEventBus modBus) {
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> {
-            var r = e.registrar("1");
+            var r = e.registrar("2");
             r.playToServer(UseSlot.TYPE, UseSlot.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof ServerPlayer sp) request(sp, p.slot());
             }));
-            r.playToClient(Progress.TYPE, Progress.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.progress(p.icon(), p.total())));
+            r.playToClient(Progress.TYPE, Progress.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.progress(p.icon(), p.total(), p.slot())));
         });
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, e -> { if (e.getEntity() instanceof ServerPlayer sp) tick(sp); });
         NeoForge.EVENT_BUS.addListener(LivingDeathEvent.class, e -> { if (e.getEntity() instanceof ServerPlayer sp) cancel(sp); });
@@ -63,12 +63,12 @@ public final class CaseInjection {
         if (p.getCooldowns().isOnCooldown(what.getItem())) return;
         int t = Inject.useTicks(p, what);
         PENDING.put(p.getUUID(), new Pending(slot, what, t, new int[]{t}));
-        PacketDistributor.sendToPlayer(p, new Progress(what, t));
+        PacketDistributor.sendToPlayer(p, new Progress(what, t, slot));
         Log.debug("케이스 주사 시작 " + p.getName().getString() + " 칸 " + slot + " " + what.getItem() + " " + t + "틱");
     }
 
     static void cancel(ServerPlayer p) {
-        if (PENDING.remove(p.getUUID()) != null) PacketDistributor.sendToPlayer(p, new Progress(ItemStack.EMPTY, 0));
+        if (PENDING.remove(p.getUUID()) != null) PacketDistributor.sendToPlayer(p, new Progress(ItemStack.EMPTY, 0, 0));
     }
 
     private static void tick(ServerPlayer p) {
@@ -76,7 +76,7 @@ public final class CaseInjection {
         if (pd == null) return;
         if (--pd.left()[0] > 0) return;
         PENDING.remove(p.getUUID());
-        PacketDistributor.sendToPlayer(p, new Progress(ItemStack.EMPTY, 0));
+        PacketDistributor.sendToPlayer(p, new Progress(ItemStack.EMPTY, 0, 0));
         ItemStack c = CaseFinder.find(p);
         var l = CaseItem.read(c);
         if (pd.slot() >= l.size() || !ItemStack.isSameItemSameComponents(l.get(pd.slot()), pd.what())) {
@@ -97,18 +97,18 @@ public final class CaseInjection {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record Progress(ItemStack icon, int total) implements CustomPacketPayload {
+    public record Progress(ItemStack icon, int total, int slot) implements CustomPacketPayload {
         public static final Type<Progress> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Syrette.ID, "progress"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Progress> CODEC = StreamCodec.composite(
-                ItemStack.OPTIONAL_STREAM_CODEC, Progress::icon, ByteBufCodecs.VAR_INT, Progress::total, Progress::new);
+                ItemStack.OPTIONAL_STREAM_CODEC, Progress::icon, ByteBufCodecs.VAR_INT, Progress::total, ByteBufCodecs.VAR_INT, Progress::slot, Progress::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
     /** 클라이언트 쪽 처리(서버에서 클라이언트 클래스를 안 읽게 한 번 감쌈) */
     static final class ClientBridge {
-        static void progress(ItemStack icon, int total) {
+        static void progress(ItemStack icon, int total, int slot) {
             clientLeft = total;
-            syrette.client.ClientSetup.onProgress(icon, total);
+            syrette.client.ClientSetup.onProgress(icon, total, slot);
         }
     }
 }

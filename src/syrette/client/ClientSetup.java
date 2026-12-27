@@ -144,7 +144,9 @@ public final class ClientSetup {
         mc.setScreen(new WheelScreen(l, slots, progLeft > 0));
     }
 
-    public static void onProgress(ItemStack icon, int total) {
+    public static void onProgress(ItemStack icon, int total, int slot) {
+        // 서버가 케이스에서 하나 빼는 건 주사가 끝난 뒤라 지금 내용 = 고를 때 내용
+        if (!icon.isEmpty()) PenPlayer.openCase(CaseFinder.find(Minecraft.getInstance().player), slot);
         progIcon = icon;
         progTotal = total;
         progLeft = total;

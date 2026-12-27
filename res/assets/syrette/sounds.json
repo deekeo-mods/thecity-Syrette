@@ -28,5 +28,17 @@
     "sounds": [
       "syrette:pull"
     ]
+  },
+  "case_open": {
+    "subtitle": "subtitles.syrette.case_open",
+    "sounds": [
+      "syrette:case_open"
+    ]
+  },
+  "case_close": {
+    "subtitle": "subtitles.syrette.case_close",
+    "sounds": [
+      "syrette:case_close"
+    ]
   }
 }
