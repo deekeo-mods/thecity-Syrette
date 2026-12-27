@@ -28,7 +28,7 @@ With **Thirst Was Reclaimed**, Endurance and Satiety also stop thirst for 3 min.
 | Injector | Effect | Needs |
 |---|---|---|
 | Painkiller | 45 s: damage taken −20%, knockback resistance +100%, no screen shake when hit | — |
-| Stimulant | 30 s: movement speed +20%, attack speed +15% | — |
+| Stimulant | 1 min: movement speed +20%, attack speed +15% | — |
 | Cleansing | Removes infection effects and every harmful effect | — |
 | Heart Tonic | 12 min: healing received +25% | — |
 | Shield | 2 min: every 5 s, refills yellow hearts (Absorption) up to 2 hearts | — |
@@ -46,10 +46,10 @@ With **Thirst Was Reclaimed**, Endurance and Satiety also stop thirst for 3 min.
 ## Tier 4
 | Injector | Effect | Needs |
 |---|---|---|
-| Combat | Heals 10 health now (5 hearts), removes bleeding, 10 s Resistance I (damage taken −20%) | — |
-| Strong Stimulant | 40 s: movement speed +40%, attack speed +30%, gun reload speed +25%* | — (*reload needs TaCZ + Gunsmith Lib) |
+| Combat | Heals 12 health now (6 hearts), removes bleeding, 10 s Resistance I (damage taken −20%) | — |
+| Strong Stimulant | 1 min: movement speed +40%, attack speed +30%, gun reload speed +25%* | — (*reload needs TaCZ + Gunsmith Lib) |
 | Berserk | 20 s: melee damage +40% / armor −50% | — |
-| Focus | 30 s: projectile damage +20%, gun recoil −25%* / view zooms in 15% | — (*recoil needs TaCZ + Gunsmith Lib) |
+| Focus | 5 min: projectile damage +20%, gun recoil −25%* / view zooms in 15% | — (*recoil needs TaCZ + Gunsmith Lib) |
 | Resistance | 5 min: Resistance II (damage taken −40%) | — |
 | Advanced XP Boost | 8 min: experience gained +100% | — |
 | Heavy Armor | 3 min: armor +3, armor toughness +3 / movement speed −20% | — |
@@ -96,7 +96,7 @@ Bug reports and ideas are always welcome.
 | 주사기 | 효과 | 필요한 모드 |
 |---|---|---|
 | 진통제 주사 | 45초 동안 받는 피해 −20%, 넉백 저항 +100%, 맞아도 화면이 안 흔들림 | — |
-| 자극제 주사 | 30초 동안 이동 속도 +20%, 공격 속도 +15% | — |
+| 자극제 주사 | 1분 동안 이동 속도 +20%, 공격 속도 +15% | — |
 | 정화 주사 | 감염 효과와 해로운 효과 전부 제거 | — |
 | 강심 주사 | 12분 동안 받는 회복량 +25% | — |
 | 보호막 주사 | 2분 동안 5초마다 노란 하트(흡수)를 2칸까지 다시 채움 | — |
@@ -114,10 +114,10 @@ Bug reports and ideas are always welcome.
 ## 4티어
 | 주사기 | 효과 | 필요한 모드 |
 |---|---|---|
-| 전투 주사 | 즉시 체력 +10(하트 5칸), 출혈 효과 제거, 10초 동안 저항 I(받는 피해 −20%) | — |
-| 고급 자극제 주사 | 40초 동안 이동 속도 +40%, 공격 속도 +30%, 총 재장전 속도 +25%* | — (*재장전은 TaCZ + Gunsmith Lib 필요) |
+| 전투 주사 | 즉시 체력 +12(하트 6칸), 출혈 효과 제거, 10초 동안 저항 I(받는 피해 −20%) | — |
+| 고급 자극제 주사 | 1분 동안 이동 속도 +40%, 공격 속도 +30%, 총 재장전 속도 +25%* | — (*재장전은 TaCZ + Gunsmith Lib 필요) |
 | 광폭화 주사 | 20초 동안 근접 피해 +40% / 방어력 −50% | — |
-| 집중 주사 | 30초 동안 투사체 피해 +20%, 총 반동 −25%* / 시야 15% 당겨짐(좁아짐) | — (*반동은 TaCZ + Gunsmith Lib 필요) |
+| 집중 주사 | 5분 동안 투사체 피해 +20%, 총 반동 −25%* / 시야 15% 당겨짐(좁아짐) | — (*반동은 TaCZ + Gunsmith Lib 필요) |
 | 저항 주사 | 5분 동안 저항 II(받는 피해 −40%) | — |
 | 고급 경험치 증폭 주사 | 8분 동안 얻는 경험치 +100% | — |
 | 중장갑 주사 | 3분 동안 방어력 +3, 방어 강도 +3 / 이동 속도 −20% | — |

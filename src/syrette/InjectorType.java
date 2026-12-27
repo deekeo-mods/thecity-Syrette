@@ -108,9 +108,9 @@ public enum InjectorType {
     }
 
     // ---- 숫자(설명칸과 같이 씀)
-    static final float FIRST_AID_HEAL = 6, COMBAT_HEAL = 10, REGEN_HEAL = 8;
-    static final int VACCINE_T = 20 * 60 * 5, ENDURANCE_T = 20 * 60 * 3, PAINKILLER_T = 20 * 45, STIMULANT_T = 20 * 30,
-            MANA_T = 20 * 20, COMBAT_RES_T = 20 * 10, STRONG_STIM_T = 20 * 40, BERSERK_T = 20 * 20, FOCUS_T = 20 * 30, REGEN_T = 20 * 60,
+    static final float FIRST_AID_HEAL = 6, COMBAT_HEAL = 12, REGEN_HEAL = 8;
+    static final int VACCINE_T = 20 * 60 * 5, ENDURANCE_T = 20 * 60 * 3, PAINKILLER_T = 20 * 45, STIMULANT_T = 20 * 60,
+            MANA_T = 20 * 20, COMBAT_RES_T = 20 * 10, STRONG_STIM_T = 20 * 60, BERSERK_T = 20 * 20, FOCUS_T = 20 * 60 * 5, REGEN_T = 20 * 60,
             HEART_TONIC_T = 20 * 60 * 12, SHIELD_T = 20 * 120, MINING_T = 20 * 60 * 8, RESISTANCE_T = 20 * 60 * 5, XP_T = 20 * 60 * 8,
             WATER_T = 20 * 60 * 8, SATIETY_T = 20; // 포화 I 20틱 = 배고픔 20칸 꽉
 
