@@ -18,15 +18,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @Mod(Syrette.ID)
 public final class Syrette {
     public static final String ID = "syrette";
-    public static final String VERSION = "0.9.7";
+    public static final String VERSION = "0.9.8";
 
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, ID);
     public static final DeferredHolder<SoundEvent, SoundEvent> INJECT_SOUND = SOUNDS.register("inject",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ID, "inject")));
 
-    /** 0.9.3: 1인칭 애니메이션 소리(뚜껑 뽑힘·꽂힘·버튼·뺌, 자기 화면에서만) */
-    public static final DeferredHolder<SoundEvent, SoundEvent> CAP_SOUND = sound("cap"), STAB_SOUND = sound("stab"), PRESS_SOUND = sound("press"), PULL_SOUND = sound("pull"),
-            CASE_OPEN_SOUND = sound("case_open"), CASE_TAKE_SOUND = sound("case_take"), CASE_CLOSE_SOUND = sound("case_close");
+    /** 1인칭 애니메이션 소리(꽂힘 · 케이스에서 꺼냄, 자기 화면에서만) */
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAB_SOUND = sound("stab"), CASE_TAKE_SOUND = sound("case_take");
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String n) {
         return SOUNDS.register(n, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ID, n)));
     }

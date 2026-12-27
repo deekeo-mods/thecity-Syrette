@@ -138,17 +138,10 @@ public final class PenPlayer implements ResourceManagerReloadListener {
             left = rem;
             byCase = fromCase;
             float len = length(), t = use(0.5f) * len;
-            boolean fast = anim.equals(FAST);
-            float late = 0f;
-            if (anim.equals(CASE)) {
-                late = CASE_SHIFT;
-                cue(p, t, 0.19f, Syrette.CASE_OPEN_SOUND.get(), 0.4f);
-                cue(p, t, 0.36f, Syrette.CASE_TAKE_SOUND.get(), 0.25f);
-                cue(p, t, 0.52f, Syrette.CASE_CLOSE_SOUND.get(), 0.35f);
-            }
-            cue(p, t, fast ? -1f : 0.26f + late, Syrette.CAP_SOUND.get(), 0.5f);
-            cue(p, t, fast ? 0.15f : 0.68f + late, Syrette.STAB_SOUND.get(), 0.25f);
-            cue(p, t, fast ? 0.21f : 0.77f + late, Syrette.PRESS_SOUND.get(), 0.4f);
+            // 0.9.8(D 12-28): 소리는 둘만 — 케이스에서 빼는 소리, 주사 놓는 소리
+            boolean box = anim.equals(CASE);
+            if (box) cue(p, t, 0.36f, Syrette.CASE_TAKE_SOUND.get(), 0.25f);
+            cue(p, t, anim.equals(FAST) ? 0.15f : box ? 0.68f + CASE_SHIFT : 0.68f, Syrette.STAB_SOUND.get(), 0.25f);
             soundAt = Math.max(soundAt, t);
             return;
         }
@@ -157,7 +150,6 @@ public final class PenPlayer implements ResourceManagerReloadListener {
             cutAt = done ? 1f : use(1f); // 마지막으로 그린 자세에서 이어지게
             mode = done ? Mode.END : Mode.CANCEL;
             since = System.nanoTime();
-            if (done) play(p, Syrette.PULL_SOUND.get(), 0.25f);
         } else if (mode == Mode.END && sec() >= rig.anims.get("inject_end").length || mode == Mode.CANCEL && sec() >= CANCEL_SEC) {
             mode = Mode.NONE;
             // 원래 들고 있던 것이 아래에서 올라오게(바닐라 '바꿔 들기')

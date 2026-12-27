@@ -73,8 +73,9 @@ def save(x, out):
 # D 12-23: 꽂는 소리는 크게 날 이유가 없음 → 뺄 때와 같은 작은 '톡'
 PICK = {'cap': 'cap', 'stab': 'pull', 'press': 'press', 'pull': 'pull'}
 def make_all(d):
-    for k, src in PICK.items(): save(sound(SET, src), os.path.join(d, k + '.ogg'))
-    for k in CASES[CASE_SET]: save(sound(CASE_SET, k), os.path.join(d, k + '.ogg'))
+    # 0.9.8(D 12-28): 게임에는 둘만 — 주사 놓는 소리(stab) · 케이스에서 빼는 소리(case_take). 나머지는 후보로만 남김
+    save(sound(SET, PICK['stab']), os.path.join(d, 'stab.ogg'))
+    save(sound(CASE_SET, 'case_take'), os.path.join(d, 'case_take.ogg'))
 CASE_VOL = {'case_open': .4, 'case_take': .25, 'case_close': .35}
 CASE_WHEN = {'case_open': .19, 'case_take': .36, 'case_close': .52, 'cap': .61, 'stab': 1.03, 'press': 1.12, 'pull': 1.42}
 def case_track(s, n):
