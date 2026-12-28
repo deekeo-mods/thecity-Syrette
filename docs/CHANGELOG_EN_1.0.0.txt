@@ -24,7 +24,7 @@ Numbers
   - 5 min: Hemostatic, Light Load, Climbing, Brute Force, Marksman, Heavy Armor, Focus, Calming
   - 3 min: Evasion, Shield
   - 2 min: Painkiller, Stealth
-  - 1 min: Stimulant, Advanced Stimulant, Berserk, Mana
+  - 1 min: Stimulant, Strong Stimulant, Berserk, Mana
 
 Server and client must both use 1.0.0.
 Full injector table: https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md
