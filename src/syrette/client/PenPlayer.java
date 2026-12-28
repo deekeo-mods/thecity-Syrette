@@ -138,9 +138,10 @@ public final class PenPlayer implements ResourceManagerReloadListener {
             left = rem;
             byCase = fromCase;
             float len = length(), t = use(0.5f) * len;
-            // 0.9.8(D 12-28): 소리는 둘만 — 케이스에서 빼는 소리, 주사 놓는 소리
+            // 0.9.13(D 12-29): D가 구한 소리 셋 — 케이스에서 빼기, 뚜껑 뽑기, 주사 놓기
             boolean box = anim.equals(CASE);
             if (box) cue(p, t, 0.36f, Syrette.CASE_TAKE_SOUND.get(), 0.5f);
+            if (!anim.equals(FAST)) cue(p, t, box ? 0.26f + CASE_SHIFT : 0.26f, Syrette.CAP_SOUND.get(), 0.5f); // 응급은 뚜껑 동작이 없음
             cue(p, t, anim.equals(FAST) ? 0.15f : box ? 0.68f + CASE_SHIFT : 0.68f, Syrette.STAB_SOUND.get(), 0.5f);
             soundAt = Math.max(soundAt, t);
             return;

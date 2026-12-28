@@ -61,6 +61,7 @@
   "key.syrette.wheel": "Injector wheel (hold)",
   "key.categories.syrette": "Syrette",
   "subtitles.syrette.inject": "Syringe injects",
+  "subtitles.syrette.cap": "Syringe cap pops off",
   "subtitles.syrette.stab": "Syringe jabs",
   "subtitles.syrette.case_take": "Syringe taken from case",
   "curios.identifier.injector_case": "Injector Case",

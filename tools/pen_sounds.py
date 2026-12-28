@@ -125,5 +125,5 @@ def preview(d):
             x = sound(s, k); q = np.abs(np.fft.rfft(x, 8192)) ** 2; f = np.fft.rfftfreq(8192, 1 / SR); e = np.cumsum(x ** 2) / np.sum(x ** 2)
             print(s, k, f'길이 {len(x)/SR*1000:.0f}ms, 소리의 90%가 {np.searchsorted(e,.9)/SR*1000:.0f}ms 안, 400Hz 아래 {q[f<400].sum()/q.sum()*100:.1f}%, 중심 {np.sum(q*f)/q.sum():.0f}Hz')
 if __name__ == '__main__':
-    make_all(os.path.join('res', 'assets', 'syrette', 'sounds'))
+    # 0.9.13부터 게임 소리는 tools/import_sounds.py(D가 구한 것). 여기는 옛 합성 소리 미리듣기만
     if len(sys.argv) > 1: preview(sys.argv[1]); thud_preview(os.path.join(sys.argv[1], '둔탁한-소리-ABC.mp3'))
