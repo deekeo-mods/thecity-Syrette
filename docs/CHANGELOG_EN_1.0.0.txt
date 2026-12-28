@@ -1,0 +1,31 @@
+Syrette 1.0.0 - first full release
+
+Recipes and numbers are now final. Changes since 0.9.2:
+
+New look
+- New 3D models for the injectors, the Injector Bench and the injector cases, and new icons to match
+- New first-person animation: take the injector out, pull the cap, inject. It needs no other mod
+- Injecting from the wheel (hold H) now starts with taking the injector out of a 3D case. The case shows the injectors that are really inside
+- New sounds: taking an injector from the case, pulling the cap, injecting
+
+Injector cases
+- The first four slots are always at 12, 3, 6 and 9 o'clock, so you can learn them by direction
+- The large case has 8 slots instead of 9. An injector left in the old 9th slot is returned to your inventory
+
+Recipes
+- 13 injectors have new recipes: most tier 3 injectors now need a Nether ingredient, and Stealth no longer needs an echo shard
+
+Numbers
+- Combat heals 12 instead of 10
+- Focus and Marksman now add up (+45% projectile damage) instead of multiplying (+50%)
+- Most effects last longer:
+  - 15 min: Mining, Advanced Mining, Dolphin, Conduit, Luck, XP Boost, Advanced XP Boost, Heart Tonic
+  - 10 min: Endurance, Vaccine
+  - 5 min: Hemostatic, Light Load, Climbing, Brute Force, Marksman, Heavy Armor, Focus, Calming
+  - 3 min: Evasion, Shield
+  - 2 min: Painkiller, Stealth
+  - 1 min: Stimulant, Advanced Stimulant, Berserk, Mana
+
+Server and client must both use 1.0.0.
+Full injector table: https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md
+Bug reports and ideas are always welcome.

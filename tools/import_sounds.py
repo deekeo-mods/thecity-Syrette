@@ -1,4 +1,4 @@
-"""0.9.13(D 12-29): D가 구해 온 효과음(tools/sound_src/*.wav)을 잘라 게임 소리로. 음색은 안 건드리고 앞뒤 자르기·크기 맞추기만.
+"""0.9.13(D 12-29): D가 만든 효과음(tools/sound_src/*.wav — 제미나이가 짠 Web Audio 합성 코드로 뽑음, 녹음 샘플 없음)을 잘라 게임 소리로. 음색은 안 건드리고 앞뒤 자르기·크기 맞추기만.
 python3 tools/import_sounds.py"""
 import os, subprocess
 import numpy as np

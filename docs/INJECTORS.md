@@ -1,12 +1,12 @@
-# Syrette injectors (0.9.12)
+# Syrette injectors (1.0.0)
 
-All 32 injectors are made at the **Injector Bench** (syringe + up to 3 ingredients). All 32 injectors and what they do. Numbers are from the game's tooltips. **Beta: numbers and recipes may still change.**
+All 32 injectors and what they do. They are made at the **Injector Bench** (syringe + up to 3 ingredients). Numbers are from the game's tooltips.
 
 **Needs** = the injector only turns on when that mod is installed. Without it the injector is hidden from the creative tab and JEI, has no recipe, and cannot be used. "—" = works with Syrette alone.
 
 Use time: tier 2 = 0.8 s, tier 3 = 1 s, tier 4 = 1.2 s, tier 5 = 1.4 s (First Aid = 0.3 s).
 
-[한국어는 아래에 있어요](#syrette-주사기-092)
+[한국어는 아래에 있어요](#syrette-주사기-100)
 
 ## Tier 2
 | Injector | Effect | Needs |
@@ -70,9 +70,9 @@ Bug reports and ideas are always welcome.
 
 ---
 
-# Syrette 주사기 (0.9.12)
+# Syrette 주사기 (1.0.0)
 
-주사기 32종과 효과. 전부 **주사기 조제대**에서 만들어요(주사기 + 재료 3개까지). 숫자는 게임 설명칸과 같아요. **베타: 숫자와 제작법은 바뀔 수 있어요.**
+주사기 32종과 효과. 전부 **주사기 조제대**에서 만들어요(주사기 + 재료 3개까지). 숫자는 게임 설명칸과 같아요.
 
 **필요한 모드** = 그 모드가 있어야 켜져요. 없으면 크리에이티브 탭·JEI에 안 보이고, 제작법도 없고, 쓸 수도 없어요. "—" = Syrette만 있으면 돼요.
 

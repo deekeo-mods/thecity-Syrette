@@ -3,16 +3,14 @@
 **English** · [한국어](#한국어)
 
 Auto-injector syringes and medicine for Minecraft 1.21.1 (NeoForge 21.1). MIT license.
-Made for the "the city" modpack, but works on its own. **0.9.0 is the first public beta** — recipes and numbers are not final.
+Made for the "the city" modpack, but works on its own.
 
-- **13 injectors** in four tiers (first aid, antidote, vaccine, stamina / painkiller, stimulant, cleanse, mana / combat, advanced stimulant, berserk, focus / regeneration)
-- **Potion → injector**: empty syringe + any drinkable potion = injector with the same effects and duration (bottle returned)
+- **32 injectors** in four tiers, 29 of them with Syrette alone. Full table: `docs/INJECTORS.md`
+- **Injector Bench**: syringe + up to 3 ingredients, or empty syringe + vanilla potion = potion injector
 - **Injector cases** (6 / 8 slots, 16 per slot): hold **H** for a radial wheel and inject without opening the inventory; own **Curios** slot (optional)
-- **Drug tolerance** per family (using the same kind again and again makes it weaker for a while)
-- **Injection animation** made in Blockbench (needs Player Animator; a simple built-in motion is used without it)
-- Attributes `syrette:use_speed`, `syrette:tolerance_decay`, `syrette:tolerance_cap`; crafting unlock table driven by player tags (off by default)
-- Event hooks `Inject.Pre` / `Inject.Post` for add-ons (Frayed)
-- Optional mods: Curios API, Player Animator, JEI, Iron's Spells 'n Spellbooks (mana injector)
+- **Injection animation** in first person (no other mod needed) and third person (needs Player Animator; a simple built-in motion is used without it)
+- Attribute `syrette:use_speed`; crafting unlock table driven by player tags (off by default)
+- Event hooks `Inject.Pre` / `Inject.Post` for add-ons
 - Config: `config/syrette.properties`
 
 Build: plain `javac` against the game jars, see the build section below (Korean) and `build.sh`. Changes: `CHANGELOG.md` (Korean). CurseForge page text: `docs/CURSEFORGE.md` (English + Korean).
@@ -22,8 +20,8 @@ Build: plain `javac` against the game jars, see the build section below (Korean)
 <a id="한국어"></a>
 # Syrette
 
-주사기·의약품 모드 (Minecraft 1.21.1 · NeoForge 21.1, MIT). the city 모드팩용이지만 단독으로도 씀. **0.9.0 = 첫 공개 베타**, CurseForge 소개 글은 `docs/CURSEFORGE.md`, 로고 `res/logo.png`(`tools/make_logo.py`).
-주사기 13종 · 포션 → 주사기 · 케이스(전용 Curios 칸·휠) · 약물 내성 · 제작 해금 표(기본 꺼짐).
+주사기·의약품 모드 (Minecraft 1.21.1 · NeoForge 21.1, MIT). the city 모드팩용이지만 단독으로도 씀. CurseForge 소개 글은 `docs/CURSEFORGE.md`, 로고 `res/logo.png`(`tools/make_logo.py`).
+주사기 32종(`docs/INJECTORS.md`) · 조제대 · 포션 → 주사기 · 케이스(전용 Curios 칸·휠) · 제작 해금 표(기본 꺼짐).
 애드온 Frayed가 `Inject.Pre/Post` 이벤트에 붙음. 변경 기록은 `CHANGELOG.md`.
 
 ## 파일 안내
@@ -32,7 +30,7 @@ Build: plain `javac` against the game jars, see the build section below (Korean)
 |---|---|
 | `Syrette` | 시작점. 등록·각 기능 init |
 | `Cfg` | 설정 `config/syrette.properties` (debug, unlock_tag_prefix, 효과 이름 키워드, 내성 수치) |
-| `InjectorType` | 주사기 13종 정의(티어·계열·사용 시간·색)와 효과 |
+| `InjectorType` | 주사기 32종 정의(티어·계열·사용 시간·색)와 효과 |
 | `InjectorItem` · `PotionInjectorItem` | 손에 든 주사기 사용(우클릭 꾹) |
 | `PotionInjectorRecipe` | 빈 주사기 + 마시는 포션 → 포션 주사기(효과·시간 그대로, 병 돌려줌) |
 | `CaseItem` · `CaseMenu` · `client/CaseScreen` | 케이스 6칸/8칸, 칸당 16개. 손에 들고 우클릭 = 케이스 창, 인벤토리에서 번들처럼 우클릭도 됨 |
