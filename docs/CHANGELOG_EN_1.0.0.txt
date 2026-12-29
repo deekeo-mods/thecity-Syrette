@@ -27,9 +27,6 @@ Numbers
   - 2 min: Painkiller, Stealth
   - 1 min: Stimulant, Strong Stimulant, Berserk, Mana
 
-Injector Bench
-- Fixed text overlapping the last row in the Syringe tab, and the tab name touching the tab edge
-
 Server and client must both use 1.0.0.
 Full injector table: https://github.com/deekeo-mods/thecity-Syrette/blob/main/docs/INJECTORS.md
 Bug reports and ideas are always welcome.

@@ -1,4 +1,4 @@
-# Syrette injectors (1.0.0)
+# Syrette injectors (1.0.1)
 
 All 32 injectors and what they do. They are made at the **Injector Bench** (syringe + up to 3 ingredients). Numbers are from the game's tooltips.
 
@@ -70,7 +70,7 @@ Bug reports and ideas are always welcome.
 
 ---
 
-# Syrette 주사기 (1.0.0)
+# Syrette 주사기 (1.0.1)
 
 주사기 32종과 효과. 전부 **주사기 조제대**에서 만들어요(주사기 + 재료 3개까지). 숫자는 게임 설명칸과 같아요.
 

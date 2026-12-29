@@ -158,7 +158,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        if (menu.tab != 0) return; // 주사기 탭은 목록이 "인벤토리" 글자 자리까지 내려옴(1.0.0: 겹쳐 보이던 것)
+        if (menu.tab != 0) return; // 주사기 탭은 목록이 "인벤토리" 글자 자리까지 내려옴(1.0.1: 겹쳐 보이던 것)
         g.drawString(font, title, titleLabelX, titleLabelY, 0xFF404040, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
     }

@@ -1,0 +1,6 @@
+Syrette 1.0.1 - small fix
+
+- Injector Bench: "Inventory" no longer overlaps the last row in the Syringe tab
+- Injector Bench: tabs are a little wider, so the tab name no longer touches the edge
+
+Only the bench screen changed. Recipes, numbers and items are the same as 1.0.0.
