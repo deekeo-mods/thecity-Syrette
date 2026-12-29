@@ -10,6 +10,7 @@ New look
 
 Injector cases
 - The first four slots are always at 12, 3, 6 and 9 o'clock, so you can learn them by direction
+- The Curios slot now shows a case outline when empty
 - The large case has 8 slots instead of 9. An injector left in the old 9th slot is returned to your inventory
 
 Recipes
