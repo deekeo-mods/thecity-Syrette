@@ -24,7 +24,7 @@ import java.util.List;
  * (빈 주사기 + 포션 → 포션 주사기 [제작]), 마우스 휠·막대로 스크롤. 제작 = 1개, 시프트 + 제작 = 될 만큼 전부.
  */
 public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
-    private static final int TAB_W = 62, TAB_H = 22, ROW_H = 20, LIST_X = 7, LIST_Y = 17, LIST_W = 162, ROWS = 3;
+    private static final int TAB_W = 70, TAB_H = 22, ROW_H = 20, LIST_X = 7, LIST_Y = 17, LIST_W = 162, ROWS = 3;
     private static final int BTN_W = 34, BTN_H = 16;
     private List<Holder<Potion>> potions = List.of();
     private int scroll;
@@ -158,7 +158,8 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        if (menu.tab == 0) g.drawString(font, title, titleLabelX, titleLabelY, 0xFF404040, false);
+        if (menu.tab != 0) return; // 주사기 탭은 목록이 "인벤토리" 글자 자리까지 내려옴(1.0.0: 겹쳐 보이던 것)
+        g.drawString(font, title, titleLabelX, titleLabelY, 0xFF404040, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
     }
 
