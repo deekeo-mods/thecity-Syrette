@@ -40,7 +40,7 @@ Bug reports and ideas are always welcome.
 ## License
 MIT. All art, models, sounds and code were made for this mod, nothing is taken from other mods (see THIRD_PARTY_NOTICES in the jar).
 
-AI disclosure: the code, icons, logo, 3D models, animations and sounds were made with AI assistance. Icons are drawn by scripts (Claude), sounds are synthesized by code (Claude and Google Gemini), and the models and animations were made in Blockbench with help from Claude. No AI image or audio generator was used.
+AI disclosure: AI was used for parts of this mod's creation.
 
 ---
 
@@ -86,4 +86,4 @@ AI disclosure: the code, icons, logo, 3D models, animations and sounds were made
 ## 라이선스
 MIT. 그림·모델·소리·코드는 모두 이 모드용으로 만든 것이고 다른 모드에서 가져온 것은 없어요(jar 안 THIRD_PARTY_NOTICES).
 
-AI 사용 안내: 코드·아이콘·로고·3D 모델·애니메이션·소리는 AI의 도움으로 만들었어요. 아이콘은 스크립트로 그렸고(Claude), 소리는 코드로 합성했고(Claude·구글 제미나이), 모델과 애니메이션은 Claude의 도움으로 Blockbench에서 만들었어요. AI 그림·소리 생성기는 쓰지 않았어요.
+AI 사용 안내: 제작의 일부분에 AI를 사용했습니다.
